@@ -1,0 +1,553 @@
+[
+  {
+    "id": "13-1",
+    "q": "Una empresa tiene una aplicación web ejecutándose en 20 instancias EC2 que operan 24/7 con un uso constante. Las instancias llevan 2 años ejecutándose y se espera que continúen al menos 2 años más. ¿Cuál es el modelo de precios MÁS rentable?",
+    "options": {
+      "A": "On-Demand Instances",
+      "B": "Reserved Instances a 1 año con pago No Upfront",
+      "C": "Reserved Instances a 3 años con pago All Upfront",
+      "D": "Spot Instances"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Una carga de trabajo estable ejecutándose 24/7 es perfecta para Reserved Instances\n• El plazo de 3 años proporciona el mayor descuento (hasta 72%)\n• El pago All Upfront proporciona el máximo ahorro\n• Se espera que funcione más de 2 años, por lo que el compromiso de 3 años está justificado\n• On-Demand es la opción más costosa\n• Las Spot Instances pueden ser interrumpidas\n• Una RI de 1 año ofrece un descuento menor que una de 3 años",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Una carga de trabajo estable ejecutándose 24/7 es perfecta para Reserved Instances.",
+      "El plazo de 3 años proporciona el mayor descuento (hasta 72%).",
+      "El pago All Upfront proporciona el máximo ahorro.",
+      "Se espera que funcione más de 2 años, por lo que el compromiso de 3 años está justificado.",
+      "On-Demand es la opción más costosa.",
+      "Las Spot Instances pueden ser interrumpidas.",
+      "Una RI de 1 año ofrece un descuento menor que una de 3 años."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-2",
+    "q": "Una empresa ejecuta trabajos de procesamiento por lotes que pueden interrumpirse y reanudarse sin pérdida de datos. Los trabajos se ejecutan de 4 a 6 horas diarias. ¿Cuál es la opción de cómputo MÁS rentable?",
+    "options": {
+      "A": "On-Demand Instances",
+      "B": "Reserved Instances",
+      "C": "Spot Instances",
+      "D": "Dedicated Hosts"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las Spot Instances ofrecen hasta un 90% de ahorro frente a On-Demand\n• El procesamiento por lotes es tolerante a fallos (puede manejar interrupciones)\n• Los trabajos pueden guardar puntos de control (checkpoint) y reanudarse\n• Caso de uso perfecto para Spot\n• On-Demand es demasiado costoso\n• Reserved requiere compromiso (no necesario para 4-6 horas diarias)\n• Dedicated Hosts es la opción más costosa",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "El procesamiento por lotes es tolerante a fallos (puede manejar interrupciones).",
+      "Los trabajos pueden guardar puntos de control (checkpoint) y reanudarse.",
+      "Caso de uso perfecto para Spot.",
+      "On-Demand es demasiado costoso.",
+      "Reserved requiere compromiso (no necesario para 4-6 horas diarias).",
+      "Dedicated Hosts es la opción más costosa."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-3",
+    "q": "Un arquitecto de soluciones necesita reducir los costos de almacenamiento en S3 para 500 TB de datos de registros. Los registros con más de 30 días rara vez se acceden, pero deben conservarse durante 7 años por cumplimiento normativo. ¿Qué se debe hacer?",
+    "options": {
+      "A": "Mantener todos los datos en S3 Standard",
+      "B": "Usar políticas de ciclo de vida de S3 para transicionar los datos a S3 Glacier Deep Archive después de 30 días",
+      "C": "Eliminar los registros después de 30 días",
+      "D": "Usar S3 Intelligent-Tiering para todos los datos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Glacier Deep Archive es la clase de almacenamiento más económica ($0.00099/GB/mes)\n• Las políticas de ciclo de vida transicionan automáticamente los objetos\n• Cumple con el requisito de retención de 7 años\n• Transiciona después de 30 días cuando el acceso se vuelve poco frecuente\n• S3 Standard cuesta $0.023/GB/mes (23 veces más caro)\n• Eliminar viola el cumplimiento normativo\n• Intelligent-Tiering cuesta más que Glacier Deep Archive\nAhorro: 500 TB × ($0.023 - $0.00099) × 12 meses = ~$132,000/año",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "S3 Glacier Deep Archive es la clase de almacenamiento más económica ($0.00099/GB/mes).",
+      "Las políticas de ciclo de vida transicionan automáticamente los objetos.",
+      "Cumple con el requisito de retención de 7 años.",
+      "Transiciona después de 30 días cuando el acceso se vuelve poco frecuente.",
+      "S3 Standard cuesta $0.023/GB/mes (23 veces más caro).",
+      "Eliminar viola el cumplimiento normativo.",
+      "Intelligent-Tiering cuesta más que Glacier Deep Archive.",
+      "Ahorro: 500 TB × ($0.023 - $0.00099) × 12 meses = ~$132,000/año."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-4",
+    "q": "Una aplicación utiliza una combinación de instancias EC2 (diferentes familias y tamaños) en múltiples regiones, junto con Fargate y Lambda. El uso es constante y predecible. ¿Qué modelo de precios ofrece la MAYOR flexibilidad y ahorro?",
+    "options": {
+      "A": "EC2 Reserved Instances",
+      "B": "Compute Savings Plans",
+      "C": "EC2 Instance Savings Plans",
+      "D": "On-Demand Instances"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Compute Savings Plans aplica a EC2, Fargate y Lambda\n• Es el más flexible (cualquier familia de instancia, región y tamaño)\n• Hasta 66% de descuento\n• Se aplica automáticamente al uso elegible\n• Las EC2 RIs solo cubren EC2, no Fargate ni Lambda\n• Los EC2 Instance Savings Plans están limitados a una familia de instancias específica\n• On-Demand no ofrece descuento",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Es el más flexible (cualquier familia de instancia, región y tamaño).",
+      "Hasta 66% de descuento.",
+      "Se aplica automáticamente al uso elegible.",
+      "Las EC2 RIs solo cubren EC2, no Fargate ni Lambda.",
+      "Los EC2 Instance Savings Plans están limitados a una familia de instancias específica.",
+      "On-Demand no ofrece descuento."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-5",
+    "q": "Una empresa desea identificar qué instancias EC2 están subutilizadas y podrían reducirse de tamaño para disminuir costos. ¿Qué herramienta de AWS proporciona esta recomendación?",
+    "options": {
+      "A": "AWS Budgets",
+      "B": "AWS Cost Explorer con recomendaciones de Right-Sizing",
+      "C": "AWS Trusted Advisor",
+      "D": "Tanto B como C"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "• Cost Explorer proporciona recomendaciones de right-sizing\n• Trusted Advisor también ofrece recomendaciones sobre instancias subutilizadas\n• Ambos analizan métricas de CloudWatch (CPU, memoria, red)\n• Ambos sugieren tipos de instancias más pequeños y estiman el ahorro\n• Budgets establece límites de gasto, pero no analiza la utilización\n• Usar ambas herramientas brinda una visión integral",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Cost Explorer proporciona recomendaciones de right-sizing.",
+      "Trusted Advisor también ofrece recomendaciones sobre instancias subutilizadas.",
+      "Ambos analizan métricas de CloudWatch (CPU, memoria, red).",
+      "Ambos sugieren tipos de instancias más pequeños y estiman el ahorro.",
+      "Budgets establece límites de gasto, pero no analiza la utilización.",
+      "Usar ambas herramientas brinda una visión integral."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-6",
+    "q": "Un equipo de desarrollo ejecuta instancias EC2 de lunes a viernes, de 9 AM a 6 PM. Las instancias permanecen inactivas fuera del horario laboral. ¿Cuál es el enfoque MÁS rentable?",
+    "options": {
+      "A": "Usar Reserved Instances",
+      "B": "Usar Spot Instances",
+      "C": "Usar Instance Scheduler para detener automáticamente las instancias fuera del horario laboral",
+      "D": "Detener manualmente las instancias todos los días"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Instance Scheduler automatiza el inicio y la detención según horarios\n• Ejecutar solo 45 horas/semana en lugar de 168 horas ahorra ~73%\n• No requiere intervención manual\n• Las Reserved Instances cobran 24/7 estén o no en ejecución\n• Las Spot Instances podrían interrumpirse durante el horario laboral\n• La detención manual es propensa a errores y requiere esfuerzo\nAhorro: Ejecutar 45/168 horas = 73% de ahorro en tiempo",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Instance Scheduler automatiza el inicio y la detención según horarios.",
+      "Ejecutar solo 45 horas/semana en lugar de 168 horas ahorra ~73%.",
+      "No requiere intervención manual.",
+      "Las Reserved Instances cobran 24/7 estén o no en ejecución.",
+      "Las Spot Instances podrían interrumpirse durante el horario laboral.",
+      "La detención manual es propensa a errores y requiere esfuerzo.",
+      "Ahorro: Ejecutar 45/168 horas = 73% de ahorro en tiempo."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-7",
+    "q": "Una empresa tiene múltiples cuentas de AWS y desea obtener descuentos por volumen y facturación consolidada. ¿Qué debe implementar?",
+    "options": {
+      "A": "AWS Budgets",
+      "B": "AWS Cost Explorer",
+      "C": "AWS Organizations con facturación consolidada",
+      "D": "AWS Marketplace"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• AWS Organizations habilita la facturación consolidada\n• Combina el uso de todas las cuentas para obtener descuentos por volumen\n• Una sola factura para todas las cuentas\n• Reserved Instances y Savings Plans compartidos\n• Cost Explorer y Budgets son herramientas de informes y alertas\n• Marketplace es para comprar software",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "AWS Organizations habilita la facturación consolidada.",
+      "Combina el uso de todas las cuentas para obtener descuentos por volumen.",
+      "Una sola factura para todas las cuentas.",
+      "Reserved Instances y Savings Plans compartidos.",
+      "Cost Explorer y Budgets son herramientas de informes y alertas.",
+      "Marketplace es para comprar software."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-8",
+    "q": "Una aplicación almacena 1 PB de datos en S3 con patrones de acceso impredecibles. Algunos objetos se acceden con frecuencia y otros rara vez. ¿Cuál es la solución de almacenamiento MÁS rentable?",
+    "options": {
+      "A": "S3 Standard para todos los objetos",
+      "B": "S3 Intelligent-Tiering",
+      "C": "Mover manualmente los objetos a diferentes clases de almacenamiento",
+      "D": "S3 Glacier para todos los objetos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Intelligent-Tiering mueve automáticamente los objetos entre niveles de acceso\n• Optimiza costos sin intervención manual\n• Tarifa de monitoreo: $0.0025 por cada 1,000 objetos\n• Sin tarifas de recuperación para los niveles de acceso frecuente e infrecuente\n• S3 Standard desperdicia dinero en datos de acceso poco frecuente\n• La gestión manual es operativamente intensiva\n• Glacier tiene retrasos de recuperación para acceso frecuente",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Optimiza costos sin intervención manual.",
+      "Tarifa de monitoreo: $0.0025 por cada 1,000 objetos.",
+      "Sin tarifas de recuperación para los niveles de acceso frecuente e infrecuente.",
+      "S3 Standard desperdicia dinero en datos de acceso poco frecuente.",
+      "La gestión manual es operativamente intensiva.",
+      "Glacier tiene retrasos de recuperación para acceso frecuente."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-9",
+    "q": "Una empresa desea pronosticar sus costos de AWS para los próximos 6 meses basándose en las tendencias de uso actuales. ¿Qué herramienta debe utilizar?",
+    "options": {
+      "A": "AWS Budgets",
+      "B": "AWS Cost Explorer con pronósticos (forecasting)",
+      "C": "AWS Trusted Advisor",
+      "D": "AWS Cost and Usage Report"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Cost Explorer proporciona pronósticos de costos hasta por 12 meses\n• Basado en patrones históricos de uso\n• Gráficos interactivos que muestran predicciones\n• Intervalo de confianza del 80%\n• Budgets establece alertas, pero no realiza pronósticos exploratorios\n• Trusted Advisor proporciona recomendaciones\n• Cost and Usage Report es para análisis detallado",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Cost Explorer proporciona pronósticos de costos hasta por 12 meses.",
+      "Basado en patrones históricos de uso.",
+      "Gráficos interactivos que muestran predicciones.",
+      "Intervalo de confianza del 80%.",
+      "Budgets establece alertas, pero no realiza pronósticos exploratorios.",
+      "Trusted Advisor proporciona recomendaciones.",
+      "Cost and Usage Report es para análisis detallado."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-10",
+    "q": "Una empresa tiene 50 instancias m5.large ejecutándose continuamente en us-east-1 con uso constante. Desean adquirir Reserved Instances. ¿Qué tipo proporciona el mayor descuento?",
+    "options": {
+      "A": "Standard RI, 1 año, No Upfront",
+      "B": "Standard RI, 3 años, All Upfront",
+      "C": "Convertible RI, 3 años, All Upfront",
+      "D": "Convertible RI, 1 año, Partial Upfront"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las Standard RIs ofrecen un mayor descuento que las Convertible RIs (hasta 72%)\n• El plazo de 3 años proporciona un mayor descuento que el de 1 año\n• El pago All Upfront proporciona el mayor descuento\n• El uso constante hace viable el compromiso de 3 años\n• Las Convertible RIs tienen un descuento menor (hasta 54%)\n• Partial y No Upfront tienen descuentos menores",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Las Standard RIs ofrecen un mayor descuento que las Convertible RIs (hasta 72%).",
+      "El plazo de 3 años proporciona un mayor descuento que el de 1 año.",
+      "El pago All Upfront proporciona el mayor descuento.",
+      "El uso constante hace viable el compromiso de 3 años.",
+      "Las Convertible RIs tienen un descuento menor (hasta 54%).",
+      "Partial y No Upfront tienen descuentos menores."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-11",
+    "q": "Una base de datos RDS se ejecuta de forma continua, pero solo necesita Multi-AZ durante el horario laboral para alta disponibilidad. ¿Cómo se pueden optimizar los costos?",
+    "options": {
+      "A": "Esto no es posible; Multi-AZ no se puede alternar",
+      "B": "Deshabilitar Multi-AZ fuera del horario laboral y volver a habilitarlo durante el horario laboral",
+      "C": "Usar Aurora Serverless",
+      "D": "Usar Read Replicas en lugar de Multi-AZ"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Multi-AZ se puede habilitar/deshabilitar (causa una breve interrupción)\n• Para bases de datos que no son de producción, se puede deshabilitar fuera del horario laboral\n• Reduce los costos en ~50% cuando está deshabilitado\n• Se puede automatizar con scripts/Lambda\n• Aurora Serverless tiene un caso de uso diferente\n• Las Read Replicas no proporcionan failover automático\nNota: Esto solo es adecuado para cargas de trabajo que no sean de producción",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Multi-AZ se puede habilitar/deshabilitar (causa una breve interrupción).",
+      "Para bases de datos que no son de producción, se puede deshabilitar fuera del horario laboral.",
+      "Reduce los costos en ~50% cuando está deshabilitado.",
+      "Se puede automatizar con scripts/Lambda.",
+      "Aurora Serverless tiene un caso de uso diferente.",
+      "Las Read Replicas no proporcionan failover automático.",
+      "Nota: Esto solo es adecuado para cargas de trabajo que no sean de producción."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-12",
+    "q": "Una empresa desea rastrear los costos por departamento (Ingeniería, Marketing, Finanzas). ¿Cómo debe implementar esto?",
+    "options": {
+      "A": "Crear cuentas de AWS separadas para cada departamento",
+      "B": "Usar Cost Allocation Tags y activarlas en la consola de Billing",
+      "C": "Usar diferentes regiones para cada departamento",
+      "D": "Crear VPCs separadas para cada departamento"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las Cost Allocation Tags permiten rastrear costos por dimensiones personalizadas\n• Etiquete los recursos con la clave \"Department\" y sus valores\n• Active las etiquetas en la consola de Billing para que aparezcan en los informes\n• Visualice los costos agrupados por departamento en Cost Explorer\n• Las cuentas separadas agregan sobrecarga de administración\n• Las regiones no resuelven el seguimiento de costos por departamento\n• Las VPCs no habilitan el seguimiento de costos",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Las Cost Allocation Tags permiten rastrear costos por dimensiones personalizadas.",
+      "Etiquete los recursos con la clave \"Department\" y sus valores.",
+      "Active las etiquetas en la consola de Billing para que aparezcan en los informes.",
+      "Visualice los costos agrupados por departamento en Cost Explorer.",
+      "Las cuentas separadas agregan sobrecarga de administración.",
+      "Las regiones no resuelven el seguimiento de costos por departamento.",
+      "Las VPCs no habilitan el seguimiento de costos."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-13",
+    "q": "Una función Lambda está configurada con 3008 MB de memoria, pero solo utiliza 512 MB. La función se ejecuta 10 millones de veces al mes. ¿Qué se debe hacer para optimizar los costos?",
+    "options": {
+      "A": "Aumentar la memoria a 10 GB",
+      "B": "Reducir la asignación de memoria a 512 MB",
+      "C": "Cambiar a EC2",
+      "D": "Mantener la configuración actual"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Lambda cobra en función de GB-segundos (memoria × duración)\n• Asignar 3008 MB cuando solo se usan 512 MB desperdicia dinero\n• Reducir a 512 MB disminuye los costos ~6x\n• Ajustar correctamente la memoria (right-sizing) es fundamental para optimizar costos en Lambda\n• Aumentar la memoria incrementa los costos\n• EC2 agrega sobrecarga operativa\n• La configuración actual genera desperdicio\nCálculo: 3008 MB frente a 512 MB = reducción de costos de 5.86x",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Lambda cobra en función de GB-segundos (memoria × duración).",
+      "Asignar 3008 MB cuando solo se usan 512 MB desperdicia dinero.",
+      "Reducir a 512 MB disminuye los costos ~6x.",
+      "Ajustar correctamente la memoria (right-sizing) es fundamental para optimizar costos en Lambda.",
+      "Aumentar la memoria incrementa los costos.",
+      "EC2 agrega sobrecarga operativa.",
+      "La configuración actual genera desperdicio.",
+      "Cálculo: 3008 MB frente a 512 MB = reducción de costos de 5.86x."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-14",
+    "q": "Una empresa tiene Reserved Instances que están próximas a vencer. Quieren saber si deben renovarlas. ¿Qué característica de Cost Explorer ayuda a tomar esta decisión?",
+    "options": {
+      "A": "Pronóstico de costos (Cost forecasting)",
+      "B": "Informe de utilización de Reserved Instances (RI Utilization report)",
+      "C": "Recomendaciones de right-sizing",
+      "D": "Recomendaciones de Savings Plans"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El informe RI Utilization muestra cuánta capacidad reservada se está utilizando\n• Una alta utilización (>80%) indica que la RI debe renovarse\n• Una baja utilización sugiere reducir tamaño o no renovar\n• También muestra la cobertura de RI (RI Coverage: qué % del uso está cubierto)\n• El pronóstico de costos predice costos futuros\n• Right-sizing es para optimizar el tamaño de instancias\n• Las recomendaciones de Savings Plans comparan opciones frente a RIs",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "El informe RI Utilization muestra cuánta capacidad reservada se está utilizando.",
+      "Una alta utilización (>80%) indica que la RI debe renovarse.",
+      "Una baja utilización sugiere reducir tamaño o no renovar.",
+      "También muestra la cobertura de RI (RI Coverage: qué % del uso está cubierto).",
+      "El pronóstico de costos predice costos futuros.",
+      "Right-sizing es para optimizar el tamaño de instancias.",
+      "Las recomendaciones de Savings Plans comparan opciones frente a RIs."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-15",
+    "q": "Los costos de transferencia de datos son elevados para una aplicación web que sirve contenido estático a nivel global. ¿Cómo se pueden reducir los costos de transferencia de datos?",
+    "options": {
+      "A": "Usar S3 Transfer Acceleration",
+      "B": "Usar CloudFront como CDN",
+      "C": "Mover los datos a Glacier",
+      "D": "Usar instancias EC2 más grandes"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• CloudFront reduce la transferencia de datos desde el origen\n• Almacena contenido en caché en Edge Locations a nivel global\n• La transferencia de datos desde CloudFront hacia los usuarios es más económica que desde EC2/S3\n• Transferencia de datos gratuita desde S3/EC2 hacia CloudFront\n• S3 Transfer Acceleration acelera cargas, no reduce costos\n• Glacier es para archivado, no para contenido activo\n• El tamaño de la instancia no afecta los costos de transferencia",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "CloudFront reduce la transferencia de datos desde el origen.",
+      "Almacena contenido en caché en Edge Locations a nivel global.",
+      "La transferencia de datos desde CloudFront hacia los usuarios es más económica que desde EC2/S3.",
+      "Transferencia de datos gratuita desde S3/EC2 hacia CloudFront.",
+      "S3 Transfer Acceleration acelera cargas, no reduce costos.",
+      "Glacier es para archivado, no para contenido activo.",
+      "El tamaño de la instancia no afecta los costos de transferencia."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-16",
+    "q": "Una empresa desea establecer un presupuesto de $10,000/mes y recibir alertas al alcanzar el 80% y el 100% del presupuesto. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "AWS Cost Explorer",
+      "B": "AWS Budgets",
+      "C": "CloudWatch Alarms",
+      "D": "AWS Trusted Advisor"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Budgets crea presupuestos personalizados de costos y uso\n• Permite configurar umbrales (80%, 100%) para alertas\n• Envía notificaciones SNS cuando se superan los umbrales\n• Permite establecer presupuestos mensuales, trimestrales o anuales\n• Cost Explorer analiza costos, pero no envía alertas\n• CloudWatch monitorea recursos, no presupuestos de costos\n• Trusted Advisor proporciona recomendaciones",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Permite configurar umbrales (80%, 100%) para alertas.",
+      "Envía notificaciones SNS cuando se superan los umbrales.",
+      "Permite establecer presupuestos mensuales, trimestrales o anuales.",
+      "Cost Explorer analiza costos, pero no envía alertas.",
+      "CloudWatch monitorea recursos, no presupuestos de costos.",
+      "Trusted Advisor proporciona recomendaciones."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-17",
+    "q": "Una empresa tiene una combinación de Convertible Reserved Instances y Standard Reserved Instances. Desean cambiar de familia de instancias debido a cambios en la aplicación. ¿Qué RIs se pueden modificar?",
+    "options": {
+      "A": "Solo Standard RIs",
+      "B": "Solo Convertible RIs",
+      "C": "Ambas se pueden modificar",
+      "D": "Ninguna se puede modificar"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las Convertible RIs permiten cambiar la familia de instancias, el sistema operativo y la tenencia\n• Ofrecen flexibilidad ante requisitos cambiantes\n• Las Standard RIs no pueden cambiar de familia de instancias\n• Las Standard RIs solo pueden cambiar el tamaño dentro de la misma familia\n• Compensación: las Convertible RIs ofrecen un descuento menor (54% frente a 72%)",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Las Convertible RIs permiten cambiar la familia de instancias, el sistema operativo y la tenencia.",
+      "Ofrecen flexibilidad ante requisitos cambiantes.",
+      "Las Standard RIs no pueden cambiar de familia de instancias.",
+      "Las Standard RIs solo pueden cambiar el tamaño dentro de la misma familia.",
+      "Compensación: las Convertible RIs ofrecen un descuento menor (54% frente a 72%)."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-18",
+    "q": "Una base de datos requiere 3,000 IOPS de forma constante. Actualmente utiliza GP3 con 16,000 IOPS aprovisionados. ¿Qué se debe hacer para optimizar los costos?",
+    "options": {
+      "A": "Cambiar a GP2",
+      "B": "Reducir los IOPS aprovisionados a 3,000 en GP3",
+      "C": "Cambiar a almacenamiento magnético",
+      "D": "Mantener la configuración actual"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• GP3 permite aprovisionar IOPS de manera independiente\n• Reducir de 16,000 a 3,000 IOPS disminuye los costos\n• Sigue ofreciendo el rendimiento requerido\n• En GP2 los IOPS escalan con el tamaño del volumen (menos flexible)\n• El almacenamiento magnético tiene un rendimiento impredecible\n• La configuración actual está sobreaprovisionada en 5x",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "GP3 permite aprovisionar IOPS de manera independiente.",
+      "Reducir de 16,000 a 3,000 IOPS disminuye los costos.",
+      "Sigue ofreciendo el rendimiento requerido.",
+      "En GP2 los IOPS escalan con el tamaño del volumen (menos flexible).",
+      "El almacenamiento magnético tiene un rendimiento impredecible.",
+      "La configuración actual está sobreaprovisionada en 5x."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-19",
+    "q": "Una empresa desea identificar volúmenes EBS sin usar e instantáneas antiguas para reducir costos. ¿Qué herramientas pueden ayudar?",
+    "options": {
+      "A": "Solo AWS Trusted Advisor",
+      "B": "Solo AWS Cost Explorer",
+      "C": "Tanto Trusted Advisor como scripts personalizados/AWS Config",
+      "D": "AWS Budgets"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Trusted Advisor identifica volúmenes EBS no adjuntos\n• Los scripts personalizados pueden identificar instantáneas antiguas\n• Las reglas de AWS Config pueden detectar volúmenes no adjuntos\n• Combinar múltiples enfoques permite una limpieza integral\n• Cost Explorer muestra costos, pero no identifica recursos sin usar\n• Budgets establece límites, pero no identifica desperdicio",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Trusted Advisor identifica volúmenes EBS no adjuntos.",
+      "Los scripts personalizados pueden identificar instantáneas antiguas.",
+      "Las reglas de AWS Config pueden detectar volúmenes no adjuntos.",
+      "Combinar múltiples enfoques permite una limpieza integral.",
+      "Cost Explorer muestra costos, pero no identifica recursos sin usar.",
+      "Budgets establece límites, pero no identifica desperdicio."
+    ],
+    "others": []
+  },
+  {
+    "id": "13-20",
+    "q": "Una empresa ejecuta una aplicación web con tráfico impredecible que puede aumentar 10x de manera instantánea. Desean minimizar costos asegurando el rendimiento. ¿Qué arquitectura se debe utilizar?",
+    "options": {
+      "A": "Número fijo de instancias EC2 On-Demand",
+      "B": "EC2 Auto Scaling con target tracking + Spot Instances",
+      "C": "Reserved Instances grandes",
+      "D": "Escalado manual con alarmas de CloudWatch"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Auto Scaling ajusta automáticamente la capacidad según la demanda\n• Target tracking escala en función de métricas (CPU, solicitudes, etc.)\n• Las Spot Instances reducen costos (hasta 90%) para la capacidad de escalado horizontal\n• Se puede combinar On-Demand (línea base) + Spot (picos)\n• La capacidad fija desperdicia dinero durante tráfico bajo\n• Las Reserved Instances cobran por capacidad aunque no se utilice\n• El escalado manual es lento y propenso a errores",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Auto Scaling ajusta automáticamente la capacidad según la demanda.",
+      "Target tracking escala en función de métricas (CPU, solicitudes, etc.).",
+      "Las Spot Instances reducen costos (hasta 90%) para la capacidad de escalado horizontal.",
+      "Se puede combinar On-Demand (línea base) + Spot (picos).",
+      "La capacidad fija desperdicia dinero durante tráfico bajo.",
+      "Las Reserved Instances cobran por capacidad aunque no se utilice.",
+      "El escalado manual es lento y propenso a errores."
+    ],
+    "others": []
+  },
+  {
+    "id": "14-13",
+    "q": "¿Qué servicios identifican instancias EC2 subutilizadas? (Elija 2)",
+    "options": {
+      "A": "CloudWatch",
+      "B": "SNS",
+      "C": "Trusted Advisor",
+      "D": "CloudTrail",
+      "E": "Config"
+    },
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "Las métricas de CloudWatch y las verificaciones de Trusted Advisor identifican instancias con baja utilización.",
+    "module": "Cost Optimization",
+    "multi": true,
+    "why": [],
+    "others": []
+  },
+  {
+    "id": "14-14",
+    "q": "¿Cuál es la conectividad más rentable para que un equipo pequeño de un proveedor externo acceda a bases de datos en una VPC?",
+    "options": {
+      "A": "AWS Client VPN",
+      "B": "Direct Connect",
+      "C": "Site-to-Site VPN hacia VGW",
+      "D": "Site-to-Site VPN hacia Transit Gateway"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "Client VPN proporciona autenticación a nivel de usuario, precios de pago por uso y configuración mínima.",
+    "module": "Cost Optimization",
+    "multi": false,
+    "why": [
+      "Client VPN proporciona autenticación a nivel de usuario, precios de pago por uso y configuración mínima."
+    ],
+    "others": []
+  }
+]

@@ -1,0 +1,757 @@
+[
+  {
+    "id": "04-1",
+    "q": "Una empresa necesita almacenar datos a los que se accede con frecuencia con la menor latencia y el mayor throughput posibles. El costo no es la principal preocupación. ¿Qué clase de almacenamiento de S3 debe utilizarse?",
+    "options": {
+      "A": "S3 Standard",
+      "B": "S3 Intelligent-Tiering",
+      "C": "S3 Standard-IA",
+      "D": "S3 One Zone-IA"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• S3 Standard ofrece:\n• Latencia de milisegundos\n• Alto throughput\n• 99.99% de disponibilidad\n• Durabilidad de 11 nueves (99.999999999%)\n• Diseñado para datos de acceso frecuente\nComparación de clases de almacenamiento de S3:\n• Standard: Acceso frecuente, costo más alto\n• Intelligent-Tiering: Patrones desconocidos o cambiantes, clasificación automática en niveles\n• Standard-IA: Acceso poco frecuente, menor costo, tarifas de recuperación\n• One Zone-IA: Poco frecuente, una sola AZ, menor costo de IA\n• Glacier: Archivo, recuperación en minutos a horas\n• Glacier Deep Archive: Archivo a largo plazo, recuperación en 12+ horas",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Latencia de milisegundos.",
+      "Alto throughput.",
+      "99.99% de disponibilidad.",
+      "Durabilidad de 11 nueves (99.999999999%).",
+      "Diseñado para datos de acceso frecuente.",
+      "Comparación de clases de almacenamiento de S3:.",
+      "Standard: Acceso frecuente, costo más alto.",
+      "Intelligent-Tiering: Patrones desconocidos o cambiantes, clasificación automática en niveles.",
+      "Standard-IA: Acceso poco frecuente, menor costo, tarifas de recuperación.",
+      "One Zone-IA: Poco frecuente, una sola AZ, menor costo de IA.",
+      "Glacier: Archivo, recuperación en minutos a horas.",
+      "Glacier Deep Archive: Archivo a largo plazo, recuperación en 12+ horas."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-2",
+    "q": "Una empresa almacena datos de acceso poco frecuente en S3 Standard-IA. Necesitan acceder a estos datos de forma inmediata cuando se requiera. ¿Cuál es el tiempo de recuperación?",
+    "options": {
+      "A": "12 horas",
+      "B": "3-5 horas",
+      "C": "1-5 minutos",
+      "D": "Milisegundos (inmediato)"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "• S3 Standard-IA ofrece acceso inmediato (milisegundos)\n• \"IA\" significa Infrequent Access (acceso poco frecuente), no acceso lento\n• Menor costo de almacenamiento que Standard\n• Se aplican tarifas de recuperación por GB\n• Duración mínima de almacenamiento: 30 días\n• Tamaño mínimo de objeto: 128 KB\nTiempos de recuperación de S3:\n• Standard/Standard-IA/One Zone-IA: Milisegundos\n• Intelligent-Tiering: Milisegundos\n• Glacier Instant Retrieval: Milisegundos\n• Glacier Flexible Retrieval:\n• Expedited: 1-5 minutos\n• Standard: 3-5 horas\n• Bulk: 5-12 horas\n• Glacier Deep Archive:\n• Standard: 12 horas\n• Bulk: 48 horas",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "S3 Standard-IA ofrece acceso inmediato (milisegundos)",
+      "\"IA\" significa Infrequent Access (acceso poco frecuente), no acceso lento.",
+      "Menor costo de almacenamiento que Standard.",
+      "Se aplican tarifas de recuperación por GB.",
+      "Duración mínima de almacenamiento: 30 días.",
+      "Tamaño mínimo de objeto: 128 KB.",
+      "Tiempos de recuperación de S3:.",
+      "Standard/Standard-IA/One Zone-IA: Milisegundos.",
+      "Intelligent-Tiering: Milisegundos.",
+      "Glacier Instant Retrieval: Milisegundos.",
+      "Glacier Flexible Retrieval:.",
+      "Expedited: 1-5 minutos.",
+      "Standard: 3-5 horas.",
+      "Bulk: 5-12 horas.",
+      "Glacier Deep Archive:.",
+      "Standard: 12 horas.",
+      "Bulk: 48 horas."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-3",
+    "q": "Una empresa necesita almacenar datos de cumplimiento normativo que deben conservarse durante 7 años y a los que se accede una o dos veces al año. La optimización de costos es crítica. ¿Qué solución de almacenamiento es MÁS rentable?",
+    "options": {
+      "A": "S3 Standard",
+      "B": "S3 Glacier Flexible Retrieval",
+      "C": "S3 Glacier Deep Archive",
+      "D": "S3 Intelligent-Tiering"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• S3 Glacier Deep Archive es la clase de almacenamiento de S3 más económica\n• Diseñada para retención a largo plazo (7-10+ años)\n• Tiempo de recuperación: 12-48 horas (aceptable para accesos muy poco frecuentes)\n• Costo más bajo por GB\n• Ideal para cumplimiento normativo y archivos regulatorios\nComparación de costos (aproximada):\n• Deep Archive: $0.00099/GB/mes (más económica)\n• Glacier Flexible: $0.0036/GB/mes\n• Standard-IA: $0.0125/GB/mes\n• Standard: $0.023/GB/mes\nCuándo usar cada una:\n• Deep Archive: Acceso muy poco frecuente, retención de 7+ años\n• Glacier Flexible: Archivos con acceso ocasional\n• Standard-IA: Acceso mensual\n• Standard: Acceso frecuente",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Diseñada para retención a largo plazo (7-10+ años)",
+      "Tiempo de recuperación: 12-48 horas (aceptable para accesos muy poco frecuentes)",
+      "Costo más bajo por GB.",
+      "Ideal para cumplimiento normativo y archivos regulatorios.",
+      "Comparación de costos (aproximada):.",
+      "Deep Archive: $0.00099/GB/mes (más económica)",
+      "Glacier Flexible: $0.0036/GB/mes.",
+      "Standard-IA: $0.0125/GB/mes.",
+      "Standard: $0.023/GB/mes.",
+      "Cuándo usar cada una:.",
+      "Deep Archive: Acceso muy poco frecuente, retención de 7+ años.",
+      "Glacier Flexible: Archivos con acceso ocasional.",
+      "Standard-IA: Acceso mensual.",
+      "Standard: Acceso frecuente."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-4",
+    "q": "Una aplicación web entrega contenido estático (imágenes, CSS, JS) a usuarios globales. El contenido está almacenado en S3. ¿Cuál es la MEJOR manera de mejorar el rendimiento y reducir la latencia?",
+    "options": {
+      "A": "Habilitar S3 Transfer Acceleration",
+      "B": "Usar CloudFront con S3 como origen",
+      "C": "Habilitar S3 Cross-Region Replication",
+      "D": "Usar la clase de almacenamiento S3 Standard"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• CloudFront es la CDN (Content Delivery Network) de AWS\n• Almacena contenido en caché en más de 400 Edge Locations en todo el mundo\n• Reduce la latencia para usuarios a nivel global\n• Reduce la carga sobre el bucket de S3 de origen\nBeneficios de CloudFront:\n• Baja latencia (el contenido se entrega desde la Edge Location más cercana)\n• Altas velocidades de transferencia\n• Protección DDoS (AWS Shield)\n• Soporte SSL/TLS\n• Menores costos de transferencia de datos desde S3\nOtras opciones:\n• Transfer Acceleration: Acelera las cargas hacia S3, no las descargas\n• Cross-Region Replication: Redundancia multirregión, no una CDN\n• Clase de almacenamiento: No afecta el rendimiento de entrega",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "CloudFront es la CDN (Content Delivery Network) de AWS",
+      "Almacena contenido en caché en más de 400 Edge Locations en todo el mundo.",
+      "Reduce la latencia para usuarios a nivel global.",
+      "Reduce la carga sobre el bucket de S3 de origen.",
+      "Beneficios de CloudFront:.",
+      "Baja latencia (el contenido se entrega desde la Edge Location más cercana)",
+      "Altas velocidades de transferencia.",
+      "Protección DDoS (AWS Shield)",
+      "Soporte SSL/TLS.",
+      "Menores costos de transferencia de datos desde S3.",
+      "Otras opciones:.",
+      "Transfer Acceleration: Acelera las cargas hacia S3, no las descargas.",
+      "Cross-Region Replication: Redundancia multirregión, no una CDN.",
+      "Clase de almacenamiento: No afecta el rendimiento de entrega."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-5",
+    "q": "Una empresa necesita almacenamiento en bloques para una instancia EC2 que ejecuta una base de datos con requerimiento de altos IOPS consistentes. ¿Qué opción de almacenamiento debe utilizarse?",
+    "options": {
+      "A": "Instance Store",
+      "B": "EBS General Purpose SSD (gp3)",
+      "C": "EBS Provisioned IOPS SSD (io2)",
+      "D": "Amazon EFS"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• EBS Provisioned IOPS SSD (io2/io2 Block Express) para bases de datos de alto rendimiento\n• Rendimiento consistente de IOPS\n• Hasta 64,000 IOPS por volumen (io2)\n• Hasta 256,000 IOPS (io2 Block Express)\n• 99.999% de durabilidad\nTipos de volúmenes de EBS:\n| Tipo | Caso de uso | IOPS | Throughput |\n|------|-------------|------|------------|\n| gp3 | Propósito general | 16,000 | 1,000 MB/s |\n| io2 | Bases de datos de alto rendimiento | 64,000 | 1,000 MB/s |\n| io2 Block Express | Bases de datos más grandes | 256,000 | 4,000 MB/s |\n| st1 | Big data, data warehouses | 500 | 500 MB/s |\n| sc1 | Almacenamiento frío | 250 | 250 MB/s |\nCuándo usar cada uno:\n• io2: Bases de datos que necesitan IOPS altos y consistentes\n• gp3: La mayoría de las cargas de trabajo, rentable\n• st1: Cargas intensivas en throughput y secuenciales\n• Instance Store: Temporal, máximo rendimiento",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Rendimiento consistente de IOPS.",
+      "Hasta 64,000 IOPS por volumen (io2)",
+      "Hasta 256,000 IOPS (io2 Block Express)",
+      "99.999% de durabilidad.",
+      "Tipos de volúmenes de EBS:.",
+      "| Tipo | Caso de uso | IOPS | Throughput |.",
+      "|------|-------------|------|------------|.",
+      "| gp3 | Propósito general | 16,000 | 1,000 MB/s |.",
+      "| io2 | Bases de datos de alto rendimiento | 64,000 | 1,000 MB/s |.",
+      "| io2 Block Express | Bases de datos más grandes | 256,000 | 4,000 MB/s |.",
+      "| st1 | Big data, data warehouses | 500 | 500 MB/s |.",
+      "| sc1 | Almacenamiento frío | 250 | 250 MB/s |.",
+      "Cuándo usar cada uno:.",
+      "io2: Bases de datos que necesitan IOPS altos y consistentes.",
+      "gp3: La mayoría de las cargas de trabajo, rentable.",
+      "st1: Cargas intensivas en throughput y secuenciales.",
+      "Instance Store: Temporal, máximo rendimiento."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-6",
+    "q": "Una aplicación requiere almacenamiento de archivos compartido accesible desde múltiples instancias EC2 en múltiples Availability Zones utilizando el protocolo NFS. ¿Qué servicio debe utilizarse?",
+    "options": {
+      "A": "Amazon EBS",
+      "B": "Amazon S3",
+      "C": "Amazon EFS",
+      "D": "Instance Store"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Amazon EFS (Elastic File System) ofrece:\n• Sistema de archivos NFS compartido\n• Acceso Multi-AZ\n• Escalado automático\n• Compatible con Linux (NFS v4)\n• Acceso concurrente desde miles de instancias\nComparación de servicios de almacenamiento:\n| Servicio | Protocolo | Múltiples instancias | Multi-AZ | Caso de uso |\n|----------|-----------|----------------------|----------|-------------|\n| EBS | Bloques | No (una sola instancia) | No | Bases de datos, volúmenes de arranque |\n| EFS | NFS | Sí | Sí | Almacenamiento de archivos compartido |\n| FSx for Windows | SMB | Sí | Sí | Recursos compartidos de archivos Windows |\n| S3 | HTTP/S | Sí | Sí | Almacenamiento de objetos |\nModos de rendimiento de EFS:\n• General Purpose: Baja latencia, la mayoría de las cargas de trabajo\n• Max I/O: Mayor latencia, acceso paralelo masivo\nModos de throughput de EFS:\n• Bursting: El throughput escala según el tamaño\n• Provisioned: Configura el throughput de forma independiente del tamaño",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Sistema de archivos NFS compartido.",
+      "Acceso Multi-AZ.",
+      "Escalado automático.",
+      "Compatible con Linux (NFS v4)",
+      "Acceso concurrente desde miles de instancias.",
+      "Comparación de servicios de almacenamiento:.",
+      "| Servicio | Protocolo | Múltiples instancias | Multi-AZ | Caso de uso |.",
+      "|----------|-----------|----------------------|----------|-------------|.",
+      "| EBS | Bloques | No (una sola instancia) | No | Bases de datos, volúmenes de arranque |.",
+      "| EFS | NFS | Sí | Sí | Almacenamiento de archivos compartido |.",
+      "| FSx for Windows | SMB | Sí | Sí | Recursos compartidos de archivos Windows |.",
+      "| S3 | HTTP/S | Sí | Sí | Almacenamiento de objetos |.",
+      "Modos de rendimiento de EFS:.",
+      "General Purpose: Baja latencia, la mayoría de las cargas de trabajo.",
+      "Max I/O: Mayor latencia, acceso paralelo masivo.",
+      "Modos de throughput de EFS:.",
+      "Bursting: El throughput escala según el tamaño.",
+      "Provisioned: Configura el throughput de forma independiente del tamaño."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-7",
+    "q": "Una empresa desea mover automáticamente los objetos de S3 a clases de almacenamiento más económicas según los patrones de acceso. No desean gestionar esto manualmente. ¿Qué deben utilizar?",
+    "options": {
+      "A": "S3 Lifecycle Policies",
+      "B": "S3 Intelligent-Tiering",
+      "C": "Scripts manuales",
+      "D": "Funciones de AWS Lambda"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Intelligent-Tiering mueve automáticamente los objetos entre niveles\n• Monitorea los patrones de acceso\n• Sin tarifas de recuperación (a diferencia de las clases IA)\n• Pequeña tarifa mensual de monitoreo por objeto\nNiveles de acceso de Intelligent-Tiering:\n1. Frequent Access: Predeterminado, acceso frecuente\n2. Infrequent Access: 30 días sin acceso\n3. Archive Instant Access: 90 días sin acceso\n4. Archive Access (opcional): 90-270 días sin acceso\n5. Deep Archive Access (opcional): 180-730 días sin acceso\nIntelligent-Tiering vs Lifecycle:\n• Intelligent-Tiering: Automático según el acceso, sin tarifas de recuperación\n• Lifecycle: Transiciones basadas en reglas, programación fija\nCuándo usar cada uno:\n• Intelligent-Tiering: Patrones de acceso desconocidos o cambiantes\n• Lifecycle: Patrones conocidos (p. ej., mover a Glacier después de 90 días)",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Monitorea los patrones de acceso.",
+      "Sin tarifas de recuperación (a diferencia de las clases IA)",
+      "Pequeña tarifa mensual de monitoreo por objeto.",
+      "Niveles de acceso de Intelligent-Tiering:.",
+      "1.",
+      "Frequent Access: Predeterminado, acceso frecuente.",
+      "2.",
+      "Infrequent Access: 30 días sin acceso.",
+      "3.",
+      "Archive Instant Access: 90 días sin acceso.",
+      "4.",
+      "Archive Access (opcional): 90-270 días sin acceso.",
+      "5.",
+      "Deep Archive Access (opcional): 180-730 días sin acceso.",
+      "Intelligent-Tiering vs Lifecycle:.",
+      "Intelligent-Tiering: Automático según el acceso, sin tarifas de recuperación.",
+      "Lifecycle: Transiciones basadas en reglas, programación fija.",
+      "Cuándo usar cada uno:.",
+      "Intelligent-Tiering: Patrones de acceso desconocidos o cambiantes.",
+      "Lifecycle: Patrones conocidos (p. ej., mover a Glacier después de 90 días)"
+    ],
+    "others": []
+  },
+  {
+    "id": "04-8",
+    "q": "Una empresa necesita garantizar que los objetos de S3 estén cifrados en reposo. Desean que AWS gestione las claves de cifrado. ¿Qué método de cifrado debe utilizarse?",
+    "options": {
+      "A": "SSE-C (Claves proporcionadas por el cliente)",
+      "B": "SSE-S3 (Claves gestionadas por S3)",
+      "C": "SSE-KMS (Claves gestionadas por KMS)",
+      "D": "Cifrado del lado del cliente (Client-Side Encryption)"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• SSE-S3 utiliza claves de cifrado gestionadas por S3\n• AWS se encarga de toda la gestión de claves\n• Cifrado AES-256\n• Sin costo adicional\n• La opción de cifrado más sencilla\nOpciones de cifrado de S3:\n| Método | Gestión de claves | Costo | Caso de uso |\n|--------|-------------------|-------|-------------|\n| SSE-S3 | Gestionado por AWS | Gratis | Cifrado sencillo |\n| SSE-KMS | AWS KMS | Costos de API de KMS | Pista de auditoría, rotación de claves |\n| SSE-C | Proporcionada por el cliente | Gratis | El cliente controla las claves |\n| Client-Side | Cliente | Gratis | Cifrar antes de cargar |\nBeneficios de SSE-KMS (cuando se necesita):\n• Pista de auditoría (CloudTrail)\n• Rotación de claves\n• Permisos granulares\n• Cifrado de sobre (envelope encryption)\nPara el examen: Si la pregunta dice \"AWS gestiona las claves, lo más sencillo\", elige SSE-S3",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "SSE-S3 utiliza claves de cifrado gestionadas por S3.",
+      "AWS se encarga de toda la gestión de claves.",
+      "Cifrado AES-256.",
+      "Sin costo adicional.",
+      "La opción de cifrado más sencilla.",
+      "Opciones de cifrado de S3:.",
+      "| Método | Gestión de claves | Costo | Caso de uso |.",
+      "|--------|-------------------|-------|-------------|.",
+      "| SSE-S3 | Gestionado por AWS | Gratis | Cifrado sencillo |.",
+      "| SSE-KMS | AWS KMS | Costos de API de KMS | Pista de auditoría, rotación de claves |.",
+      "| SSE-C | Proporcionada por el cliente | Gratis | El cliente controla las claves |.",
+      "| Client-Side | Cliente | Gratis | Cifrar antes de cargar |.",
+      "Beneficios de SSE-KMS (cuando se necesita):.",
+      "Pista de auditoría (CloudTrail)",
+      "Rotación de claves.",
+      "Permisos granulares.",
+      "Cifrado de sobre (envelope encryption).",
+      "Para el examen: Si la pregunta dice \"AWS gestiona las claves, lo más sencillo\", elige SSE-S3."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-9",
+    "q": "Una empresa necesita replicar objetos de S3 desde us-east-1 hacia eu-west-1 para recuperación ante desastres. ¿Qué característica debe habilitarse?",
+    "options": {
+      "A": "S3 Versioning",
+      "B": "S3 Cross-Region Replication (CRR)",
+      "C": "S3 Same-Region Replication (SRR)",
+      "D": "S3 Transfer Acceleration"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Cross-Region Replication (CRR) replica objetos entre distintas Regions\n• Replicación automática y asíncrona\n• Requiere tener habilitado versioning en ambos buckets\n• Casos de uso: Cumplimiento normativo, recuperación ante desastres, reducción de latencia\nRequisitos de CRR:\n1. Versioning habilitado en origen y destino\n2. Permisos de IAM adecuados\n3. Diferentes AWS Regions\nCRR vs SRR:\n• CRR: Diferentes Regions, recuperación ante desastres, cumplimiento normativo\n• SRR: Misma Region, agregación de logs, replicación entre cuentas\nOpciones de replicación:\n• Replication Time Control (RTC): 99.99% replicado en 15 minutos\n• Replicación de marcadores de eliminación (delete markers): Opcional\n• Replicación de objetos existentes: Operación por lotes manual (Batch Replication)",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Replicación automática y asíncrona.",
+      "Requiere tener habilitado versioning en ambos buckets.",
+      "Casos de uso: Cumplimiento normativo, recuperación ante desastres, reducción de latencia.",
+      "Requisitos de CRR:.",
+      "1.",
+      "Versioning habilitado en origen y destino.",
+      "2.",
+      "Permisos de IAM adecuados.",
+      "3.",
+      "Diferentes AWS Regions.",
+      "CRR vs SRR:.",
+      "CRR: Diferentes Regions, recuperación ante desastres, cumplimiento normativo.",
+      "SRR: Misma Region, agregación de logs, replicación entre cuentas.",
+      "Opciones de replicación:.",
+      "Replication Time Control (RTC): 99.99% replicado en 15 minutos.",
+      "Replicación de marcadores de eliminación (delete markers): Opcional.",
+      "Replicación de objetos existentes: Operación por lotes manual (Batch Replication)."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-10",
+    "q": "Una aplicación genera datos temporales que necesitan almacenamiento de alto rendimiento. Los datos pueden perderse si la instancia se detiene. ¿Qué almacenamiento debe utilizarse?",
+    "options": {
+      "A": "EBS General Purpose SSD",
+      "B": "EBS Provisioned IOPS SSD",
+      "C": "Instance Store",
+      "D": "Amazon EFS"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Instance Store ofrece:\n• Almacenamiento efímero (temporal)\n• Conectado físicamente al host\n• Máximo rendimiento de IOPS\n• Sin costo adicional\n• Los datos se pierden al detener o terminar la instancia\nCaracterísticas de Instance Store:\n• Rendimiento: Millones de IOPS posibles\n• Persistencia: Los datos se pierden al detener/terminar\n• Tamaño: Varía según el tipo de instancia\n• Casos de uso: Caché, búferes, datos temporales, datos de trabajo temporal (scratch data)\nInstance Store vs EBS:\n• Instance Store: Temporal, máximo rendimiento, gratuito\n• EBS: Persistente, conectado por red, sobrevive al detener/iniciar",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Almacenamiento efímero (temporal)",
+      "Conectado físicamente al host.",
+      "Máximo rendimiento de IOPS.",
+      "Sin costo adicional.",
+      "Los datos se pierden al detener o terminar la instancia.",
+      "Características de Instance Store:.",
+      "Rendimiento: Millones de IOPS posibles.",
+      "Persistencia: Los datos se pierden al detener/terminar.",
+      "Tamaño: Varía según el tipo de instancia.",
+      "Casos de uso: Caché, búferes, datos temporales, datos de trabajo temporal (scratch data).",
+      "Instance Store vs EBS:.",
+      "Instance Store: Temporal, máximo rendimiento, gratuito.",
+      "EBS: Persistente, conectado por red, sobrevive al detener/iniciar."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-11",
+    "q": "Una empresa desea asegurarse de que los objetos eliminados de S3 puedan recuperarse durante 30 días. ¿Qué característica debe habilitarse?",
+    "options": {
+      "A": "S3 Lifecycle Policies",
+      "B": "S3 Versioning",
+      "C": "S3 Object Lock",
+      "D": "MFA Delete"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Versioning conserva todas las versiones de los objetos\n• Los objetos eliminados se convierten en marcadores de eliminación (delete markers) recuperables\n• Las versiones anteriores se conservan\n• Protección contra eliminación accidental\nCaracterísticas de S3 Versioning:\n• Almacena todas las versiones (incluidas las eliminadas)\n• Recuperación ante eliminaciones accidentales\n• Recuperación ante fallos de aplicaciones\n• Se puede suspender (no deshabilitar por completo)\n• Cada versión cuenta para los costos de almacenamiento\nCaracterísticas relacionadas:\n• MFA Delete: Requiere MFA para eliminar versiones o suspender el versioning\n• Object Lock: WORM (Write Once Read Many), cumplimiento normativo\n• Lifecycle: Transicionar o eliminar versiones después de un período de tiempo\nBuena práctica: Habilitar versioning + lifecycle para eliminar versiones antiguas",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Los objetos eliminados se convierten en marcadores de eliminación (delete markers) recuperables",
+      "Las versiones anteriores se conservan.",
+      "Protección contra eliminación accidental.",
+      "Características de S3 Versioning:.",
+      "Almacena todas las versiones (incluidas las eliminadas)",
+      "Recuperación ante eliminaciones accidentales.",
+      "Recuperación ante fallos de aplicaciones.",
+      "Se puede suspender (no deshabilitar por completo)",
+      "Cada versión cuenta para los costos de almacenamiento.",
+      "Características relacionadas:.",
+      "MFA Delete: Requiere MFA para eliminar versiones o suspender el versioning.",
+      "Object Lock: WORM (Write Once Read Many), cumplimiento normativo.",
+      "Lifecycle: Transicionar o eliminar versiones después de un período de tiempo.",
+      "Buena práctica: Habilitar versioning + lifecycle para eliminar versiones antiguas."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-12",
+    "q": "Una aplicación Windows ejecutándose en EC2 necesita almacenamiento de archivos compartido accesible mediante el protocolo SMB. ¿Qué servicio debe utilizarse?",
+    "options": {
+      "A": "Amazon EFS",
+      "B": "Amazon FSx for Windows File Server",
+      "C": "Amazon EBS",
+      "D": "Amazon S3"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Amazon FSx for Windows File Server:\n• Sistema de archivos nativo de Windows\n• Soporte para el protocolo SMB\n• Integración con Active Directory\n• Características de Windows NTFS\n• Despliegue Multi-AZ\nFamilia FSx:\n• FSx for Windows: Cargas de trabajo Windows, SMB, AD\n• FSx for Lustre: HPC, ML, alto rendimiento\n• FSx for NetApp ONTAP: NAS empresarial, multiprotocolo\n• FSx for OpenZFS: Cargas de trabajo Linux, snapshots\nOpciones de almacenamiento de archivos:\n• Aplicaciones Windows: FSx for Windows (SMB)\n• Aplicaciones Linux: EFS (NFS)\n• HPC/ML: FSx for Lustre\n• Almacenamiento en bloques: EBS",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Sistema de archivos nativo de Windows.",
+      "Soporte para el protocolo SMB.",
+      "Integración con Active Directory.",
+      "Características de Windows NTFS.",
+      "Despliegue Multi-AZ.",
+      "Familia FSx:.",
+      "FSx for Windows: Cargas de trabajo Windows, SMB, AD.",
+      "FSx for Lustre: HPC, ML, alto rendimiento.",
+      "FSx for NetApp ONTAP: NAS empresarial, multiprotocolo.",
+      "FSx for OpenZFS: Cargas de trabajo Linux, snapshots.",
+      "Opciones de almacenamiento de archivos:.",
+      "Aplicaciones Windows: FSx for Windows (SMB)",
+      "Aplicaciones Linux: EFS (NFS)",
+      "HPC/ML: FSx for Lustre.",
+      "Almacenamiento en bloques: EBS."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-13",
+    "q": "Una empresa necesita almacenar petabytes de datos para entrenamiento de machine learning con el mayor throughput posible. ¿Qué servicio de almacenamiento es MÁS apropiado?",
+    "options": {
+      "A": "Amazon S3",
+      "B": "Amazon EFS",
+      "C": "Amazon FSx for Lustre",
+      "D": "Amazon EBS"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• FSx for Lustre está diseñado para:\n• Computación de alto rendimiento (HPC)\n• Machine learning\n• Procesamiento multimedia\n• Latencias inferiores al milisegundo\n• Cientos de GB/s de throughput\n• Millones de IOPS\nCaracterísticas de FSx for Lustre:\n• Se integra con S3 (carga diferida / lazy loading)\n• Sistema de archivos compatible con POSIX\n• Tipos de despliegue scratch y persistent\n• Escala hasta petabytes\nTipos de despliegue:\n• Scratch: Temporal, máximo rendimiento, sin replicación\n• Persistent: Largo plazo, replicación, conmutación por error (failover) automática\nAlmacenamiento para ML/HPC:\n• Entrenamiento: FSx for Lustre (desde S3)\n• Inferencia: EFS o S3\n• Almacenamiento de conjuntos de datos: S3\n• Procesamiento: FSx for Lustre",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "FSx for Lustre está diseñado para:.",
+      "Computación de alto rendimiento (HPC)",
+      "Machine learning.",
+      "Procesamiento multimedia.",
+      "Latencias inferiores al milisegundo.",
+      "Cientos de GB/s de throughput.",
+      "Millones de IOPS.",
+      "Características de FSx for Lustre:.",
+      "Se integra con S3 (carga diferida / lazy loading)",
+      "Sistema de archivos compatible con POSIX.",
+      "Tipos de despliegue scratch y persistent.",
+      "Escala hasta petabytes.",
+      "Tipos de despliegue:.",
+      "Scratch: Temporal, máximo rendimiento, sin replicación.",
+      "Persistent: Largo plazo, replicación, conmutación por error (failover) automática.",
+      "Almacenamiento para ML/HPC:.",
+      "Entrenamiento: FSx for Lustre (desde S3)",
+      "Inferencia: EFS o S3.",
+      "Almacenamiento de conjuntos de datos: S3.",
+      "Procesamiento: FSx for Lustre."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-14",
+    "q": "Una empresa desea mover automáticamente los snapshots de EBS de acceso poco frecuente a un almacenamiento más económico. ¿Qué característica debe utilizarse?",
+    "options": {
+      "A": "S3 Lifecycle Policies",
+      "B": "EBS Snapshot Archive",
+      "C": "Volúmenes EBS Cold HDD",
+      "D": "Amazon Glacier"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Nivel EBS Snapshot Archive:\n• 75% más económico que los snapshots estándar\n• Para snapshots almacenados durante 90+ días\n• Tiempo de restauración: 24-72 horas\n• Almacenamiento mínimo de 90 días\nGestión de snapshots de EBS:\n• Standard: Restauración rápida (minutos), mayor costo\n• Archive: Más económico, restauración más lenta (24-72 h)\n• Archivado automático con políticas de ciclo de vida (lifecycle policies)\nCaracterísticas de los snapshots de EBS:\n• Copias de seguridad incrementales (solo bloques modificados)\n• Almacenados en S3 (gestionados por AWS)\n• Copia entre regiones (cross-region copy) disponible\n• Fast Snapshot Restore (FSR) para recuperación instantánea\nCasos de uso:\n• Standard: Restauraciones frecuentes, DR\n• Archive: Cumplimiento normativo, retención a largo plazo",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "75% más económico que los snapshots estándar.",
+      "Para snapshots almacenados durante 90+ días.",
+      "Tiempo de restauración: 24-72 horas.",
+      "Almacenamiento mínimo de 90 días.",
+      "Gestión de snapshots de EBS:.",
+      "Standard: Restauración rápida (minutos), mayor costo.",
+      "Archive: Más económico, restauración más lenta (24-72 h)",
+      "Archivado automático con políticas de ciclo de vida (lifecycle policies).",
+      "Características de los snapshots de EBS:.",
+      "Copias de seguridad incrementales (solo bloques modificados)",
+      "Almacenados en S3 (gestionados por AWS)",
+      "Copia entre regiones (cross-region copy) disponible.",
+      "Fast Snapshot Restore (FSR) para recuperación instantánea.",
+      "Casos de uso:.",
+      "Standard: Restauraciones frecuentes, DR.",
+      "Archive: Cumplimiento normativo, retención a largo plazo."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-15",
+    "q": "Una aplicación escribe datos en S3 con frecuencia. La empresa desea recibir una notificación inmediata cuando se crean objetos. ¿Qué debe configurarse?",
+    "options": {
+      "A": "S3 Event Notifications",
+      "B": "CloudWatch Logs",
+      "C": "AWS Config",
+      "D": "CloudTrail"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• S3 Event Notifications se dispara ante eventos del bucket\n• Notificaciones casi en tiempo real\n• Destinos: SNS, SQS, Lambda\nEventos de S3:\n• Creación de objetos (PUT, POST, COPY, CompleteMultipartUpload)\n• Eliminación de objetos\n• Restauración de objetos desde Glacier\n• Eventos de replicación\n• Transiciones de ciclo de vida (lifecycle)\nConfiguración de Event Notifications:\nPatrones comunes:\n• S3 → Lambda: Procesar archivos cargados\n• S3 → SQS: Procesamiento en cola\n• S3 → SNS: Notificaciones a múltiples suscriptores\nAlternativa: EventBridge (filtrado más avanzado)",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Notificaciones casi en tiempo real.",
+      "Destinos: SNS, SQS, Lambda.",
+      "Eventos de S3:.",
+      "Creación de objetos (PUT, POST, COPY, CompleteMultipartUpload)",
+      "Eliminación de objetos.",
+      "Restauración de objetos desde Glacier.",
+      "Eventos de replicación.",
+      "Transiciones de ciclo de vida (lifecycle).",
+      "Configuración de Event Notifications:.",
+      "Patrones comunes:.",
+      "S3 → Lambda: Procesar archivos cargados.",
+      "S3 → SQS: Procesamiento en cola.",
+      "S3 → SNS: Notificaciones a múltiples suscriptores.",
+      "Alternativa: EventBridge (filtrado más avanzado)"
+    ],
+    "others": []
+  },
+  {
+    "id": "04-16",
+    "q": "Una empresa necesita garantizar que los objetos de S3 nunca se eliminen ni se sobrescriban por cumplimiento regulatorio. ¿Qué característica debe utilizarse?",
+    "options": {
+      "A": "S3 Versioning",
+      "B": "S3 Object Lock",
+      "C": "MFA Delete",
+      "D": "S3 Lifecycle Policies"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Object Lock proporciona WORM (Write Once Read Many)\n• Impide la eliminación o sobrescritura durante un período de retención especificado\n• Modos Compliance y Governance\nModos de Object Lock:\n• Compliance: Nadie puede sobrescribir ni eliminar el objeto (ni siquiera el usuario root)\n• Governance: Los usuarios con permisos especiales pueden anular la protección\n• Legal Hold: Protección indefinida, se elimina manualmente\nObject Lock vs Versioning:\n• Versioning: Protege, pero las versiones pueden eliminarse\n• Object Lock: Impone la retención, verdaderamente inmutable\nRequisitos:\n• Versioning debe estar habilitado\n• Debe establecerse al crear el bucket\n• Período de retención o legal hold\nCasos de uso:\n• Registros financieros\n• Datos de salud (HIPAA)\n• Documentos legales\n• Cumplimiento regulatorio",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Impide la eliminación o sobrescritura durante un período de retención especificado.",
+      "Modos Compliance y Governance.",
+      "Modos de Object Lock:.",
+      "Compliance: Nadie puede sobrescribir ni eliminar el objeto (ni siquiera el usuario root)",
+      "Governance: Los usuarios con permisos especiales pueden anular la protección.",
+      "Legal Hold: Protección indefinida, se elimina manualmente.",
+      "Object Lock vs Versioning:.",
+      "Versioning: Protege, pero las versiones pueden eliminarse.",
+      "Object Lock: Impone la retención, verdaderamente inmutable.",
+      "Requisitos:.",
+      "Versioning debe estar habilitado.",
+      "Debe establecerse al crear el bucket.",
+      "Período de retención o legal hold.",
+      "Casos de uso:.",
+      "Registros financieros.",
+      "Datos de salud (HIPAA)",
+      "Documentos legales.",
+      "Cumplimiento regulatorio."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-17",
+    "q": "Una aplicación necesita cargar archivos grandes (100 GB+) en S3 con un rendimiento óptimo. ¿Qué debe utilizarse?",
+    "options": {
+      "A": "Una sola operación PUT",
+      "B": "S3 Multipart Upload",
+      "C": "S3 Transfer Acceleration",
+      "D": "AWS DataSync"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Multipart Upload:\n• Carga objetos grandes en partes\n• Las partes se cargan en paralelo (mejor throughput)\n• Permite pausar y reanudar\n• Recomendado para archivos > 100 MB\n• Obligatorio para archivos > 5 GB\nBeneficios de Multipart Upload:\n• Mayor throughput (cargas en paralelo)\n• Recuperación rápida ante problemas de red\n• Pausar y reanudar cargas\n• Comenzar la carga antes de conocer el tamaño final\nBuenas prácticas:\n• Usar para archivos > 100 MB\n• Obligatorio para archivos > 5 GB\n• Cargar partes en paralelo\n• Configurar lifecycle para abortar cargas incompletas\nTransfer Acceleration:\n• Característica diferente (utiliza Edge Locations de CloudFront)\n• Acelera las cargas a través de Edge Locations\n• Puede combinarse con Multipart Upload",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Carga objetos grandes en partes.",
+      "Las partes se cargan en paralelo (mejor throughput)",
+      "Permite pausar y reanudar.",
+      "Recomendado para archivos > 100 MB.",
+      "Obligatorio para archivos > 5 GB.",
+      "Beneficios de Multipart Upload:.",
+      "Mayor throughput (cargas en paralelo)",
+      "Recuperación rápida ante problemas de red.",
+      "Pausar y reanudar cargas.",
+      "Comenzar la carga antes de conocer el tamaño final.",
+      "Buenas prácticas:.",
+      "Usar para archivos > 100 MB.",
+      "Obligatorio para archivos > 5 GB.",
+      "Cargar partes en paralelo.",
+      "Configurar lifecycle para abortar cargas incompletas.",
+      "Transfer Acceleration:.",
+      "Característica diferente (utiliza Edge Locations de CloudFront)",
+      "Acelera las cargas a través de Edge Locations.",
+      "Puede combinarse con Multipart Upload."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-18",
+    "q": "Una empresa desea acceder a S3 desde instancias EC2 sin utilizar un Internet Gateway ni NAT. ¿Qué debe configurarse?",
+    "options": {
+      "A": "Conexión VPN",
+      "B": "AWS Direct Connect",
+      "C": "VPC Endpoint para S3 (Gateway Endpoint)",
+      "D": "VPC Peering"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• VPC Endpoint para S3 (Gateway Endpoint):\n• Conexión privada desde la VPC hacia S3\n• No requiere internet\n• Sin cargos por transferencia de datos\n• El tráfico permanece dentro de la red de AWS\nTipos de VPC Endpoints:\n| Tipo | Servicios | Costo | Implementación |\n|------|-----------|-------|----------------|\n| Gateway | S3, DynamoDB | Gratis | Entrada en la Route Table |\n| Interface | La mayoría de los servicios de AWS | Por hora + datos | ENI en la Subnet |\nBeneficios del S3 Endpoint:\n• Mayor seguridad (sin exposición a internet)\n• Mejor rendimiento\n• Sin costos de NAT Gateway\n• Control de acceso mediante endpoint policies\nConfiguración:\n1. Crear un Gateway Endpoint para S3\n2. Seleccionar la VPC y las Route Tables\n3. Configurar la endpoint policy (opcional)\n4. El tráfico hacia S3 se enruta automáticamente",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Conexión privada desde la VPC hacia S3.",
+      "No requiere internet.",
+      "Sin cargos por transferencia de datos.",
+      "El tráfico permanece dentro de la red de AWS.",
+      "Tipos de VPC Endpoints:.",
+      "| Tipo | Servicios | Costo | Implementación |.",
+      "|------|-----------|-------|----------------|.",
+      "| Gateway | S3, DynamoDB | Gratis | Entrada en la Route Table |.",
+      "| Interface | La mayoría de los servicios de AWS | Por hora + datos | ENI en la Subnet |.",
+      "Beneficios del S3 Endpoint:.",
+      "Mayor seguridad (sin exposición a internet)",
+      "Mejor rendimiento.",
+      "Sin costos de NAT Gateway.",
+      "Control de acceso mediante endpoint policies.",
+      "Configuración:.",
+      "1.",
+      "Crear un Gateway Endpoint para S3.",
+      "2.",
+      "Seleccionar la VPC y las Route Tables.",
+      "3.",
+      "Configurar la endpoint policy (opcional)",
+      "4.",
+      "El tráfico hacia S3 se enruta automáticamente."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-19",
+    "q": "Una copia de seguridad de base de datos está almacenada en S3. La empresa desea asegurarse de que la copia de seguridad pueda restaurarse rápidamente si es necesario. ¿Qué característica debe habilitarse?",
+    "options": {
+      "A": "S3 Transfer Acceleration",
+      "B": "S3 Versioning",
+      "C": "S3 Cross-Region Replication",
+      "D": "Habilitar S3 Retrieval directamente"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Versioning para protección de copias de seguridad:\n• Acceso inmediato a todas las versiones\n• Protege contra eliminación o sobrescritura accidental\n• Recuperación rápida (recuperación en milisegundos)\n• Mantiene múltiples versiones de copias de seguridad\nBuenas prácticas para copias de seguridad:\n1. Habilitar versioning\n2. Usar lifecycle policies para transicionar versiones antiguas\n3. Habilitar Cross-Region Replication para DR\n4. Etiquetar los objetos de copia de seguridad\n5. Probar los procedimientos de restauración\nProtección adicional:\n• CRR: Redundancia geográfica\n• Object Lock: Copias de seguridad inmutables\n• MFA Delete: Evita la eliminación accidental\nClase de almacenamiento: Usar Standard o Standard-IA para restauración rápida",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Acceso inmediato a todas las versiones.",
+      "Protege contra eliminación o sobrescritura accidental.",
+      "Recuperación rápida (recuperación en milisegundos)",
+      "Mantiene múltiples versiones de copias de seguridad.",
+      "Buenas prácticas para copias de seguridad:.",
+      "1.",
+      "Habilitar versioning.",
+      "2.",
+      "Usar lifecycle policies para transicionar versiones antiguas.",
+      "3.",
+      "Habilitar Cross-Region Replication para DR.",
+      "4.",
+      "Etiquetar los objetos de copia de seguridad.",
+      "5.",
+      "Probar los procedimientos de restauración.",
+      "Protección adicional:.",
+      "CRR: Redundancia geográfica.",
+      "Object Lock: Copias de seguridad inmutables.",
+      "MFA Delete: Evita la eliminación accidental.",
+      "Clase de almacenamiento: Usar Standard o Standard-IA para restauración rápida."
+    ],
+    "others": []
+  },
+  {
+    "id": "04-20",
+    "q": "Una empresa tiene datos en almacenamiento S3 Standard. Los objetos accedidos en los últimos 30 días deben permanecer en Standard, pero los objetos más antiguos deben moverse a S3 Glacier. ¿Cómo puede automatizarse esto?",
+    "options": {
+      "A": "S3 Intelligent-Tiering",
+      "B": "S3 Lifecycle Policies",
+      "C": "Función de AWS Lambda",
+      "D": "Migración manual"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• S3 Lifecycle Policies automatizan las transiciones y la expiración\n• Transiciones basadas en reglas entre clases de almacenamiento\n• Permiten filtrar por prefijo o etiquetas (tags)\n• No requieren código\nEjemplo de Lifecycle Policy:\nAcciones de Lifecycle:\n• Transition: Mover a otra clase de almacenamiento\n• Expiration: Eliminar objetos\n• NoncurrentVersionTransition: Transicionar versiones anteriores\n• NoncurrentVersionExpiration: Eliminar versiones anteriores\n• AbortIncompleteMultipartUpload: Limpiar cargas incompletas\nReglas de transición:\n• Standard → Standard-IA (mínimo 30 días)\n• Standard → Glacier (mínimo 0 días)\n• No se puede transicionar hacia atrás (Glacier → Standard)",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Transiciones basadas en reglas entre clases de almacenamiento.",
+      "Permiten filtrar por prefijo o etiquetas (tags).",
+      "No requieren código.",
+      "Ejemplo de Lifecycle Policy:.",
+      "Acciones de Lifecycle:.",
+      "Transition: Mover a otra clase de almacenamiento.",
+      "Expiration: Eliminar objetos.",
+      "NoncurrentVersionTransition: Transicionar versiones anteriores.",
+      "NoncurrentVersionExpiration: Eliminar versiones anteriores.",
+      "AbortIncompleteMultipartUpload: Limpiar cargas incompletas.",
+      "Reglas de transición:.",
+      "Standard → Standard-IA (mínimo 30 días)",
+      "Standard → Glacier (mínimo 0 días)",
+      "No se puede transicionar hacia atrás (Glacier → Standard)"
+    ],
+    "others": []
+  },
+  {
+    "id": "14-3",
+    "q": "¿Cómo se logra WORM (Write Once Read Many) en S3?",
+    "options": {
+      "A": "Habilitar versioning",
+      "B": "Habilitar Object Lock al crear el bucket",
+      "C": "Usar S3 Glacier",
+      "D": "Configurar una bucket policy"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "Object Lock impone WORM con períodos de retención; debe habilitarse al crear el bucket.",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "Object Lock impone WORM con períodos de retención.",
+      "Debe habilitarse al crear el bucket."
+    ],
+    "others": []
+  },
+  {
+    "id": "14-4",
+    "q": "Después de eliminar un objeto de S3 (sin versioning), ¿qué se ve inmediatamente en una llamada a list-objects?",
+    "options": {
+      "A": "El objeto sigue apareciendo",
+      "B": "El objeto está eliminado",
+      "C": "Puede aparecer o no dependiendo de la consistencia",
+      "D": "El objeto tiene un delete marker"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "S3 proporciona consistencia fuerte (strong consistency); el objeto desaparece inmediatamente después de una eliminación exitosa.",
+    "module": "Storage",
+    "multi": false,
+    "why": [
+      "S3 proporciona consistencia fuerte (strong consistency).",
+      "El objeto desaparece inmediatamente después de una eliminación exitosa."
+    ],
+    "others": []
+  }
+]

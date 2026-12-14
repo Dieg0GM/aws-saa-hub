@@ -1,0 +1,532 @@
+[
+  {
+    "id": "09-1",
+    "q": "Una empresa desea monitorear la utilización de memoria de sus instancias EC2 y activar una alarma cuando el uso de memoria supere el 80 %. ¿Qué combinación de acciones debe tomar el arquitecto de soluciones?",
+    "options": {
+      "A": "Habilitar el monitoreo detallado (detailed monitoring) en las instancias EC2 y crear una alarma de CloudWatch sobre la métrica de memoria predeterminada",
+      "B": "Instalar el CloudWatch Agent en las instancias EC2, configurarlo para enviar métricas de memoria y crear una alarma de CloudWatch",
+      "C": "Usar AWS Systems Manager Session Manager para ver las métricas de memoria y crear alertas manualmente",
+      "D": "Habilitar el registro de CloudTrail y usar CloudWatch Logs Insights para consultar el uso de memoria"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las instancias EC2 NO envían métricas de memoria de forma predeterminada\n• Se debe instalar el CloudWatch Agent para recopilar métricas de memoria\n• Una vez que el agente envía las métricas a CloudWatch, se pueden crear alarmas\n• La opción A es incorrecta porque la memoria no es una métrica predeterminada\n• La opción C no proporciona alertas automatizadas\n• La opción D sirve para auditar llamadas a la API, no métricas de rendimiento",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Las instancias EC2 NO envían métricas de memoria de forma predeterminada.",
+      "Se debe instalar el CloudWatch Agent para recopilar métricas de memoria.",
+      "Una vez que el agente envía las métricas a CloudWatch, se pueden crear alarmas."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Es incorrecta porque la memoria no es una métrica predeterminada."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "No proporciona alertas automatizadas."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Sirve para auditar llamadas a la API, no métricas de rendimiento."
+      }
+    ]
+  },
+  {
+    "id": "09-2",
+    "q": "Un equipo de seguridad necesita identificar qué IAM User terminó una instancia EC2 crítica la semana pasada. ¿Qué servicio de AWS debe usar?",
+    "options": {
+      "A": "Amazon CloudWatch Logs",
+      "B": "AWS Config",
+      "C": "AWS CloudTrail",
+      "D": "AWS Systems Manager"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• CloudTrail registra llamadas a la API, incluido QUIÉN las realizó\n• Rastrea eventos de administración (management events) como TerminateInstances\n• Los logs de CloudTrail incluyen la identidad del usuario, la marca de tiempo y la acción\n• La opción A (CloudWatch Logs) monitorea logs de aplicaciones, no llamadas a la API\n• La opción B (AWS Config) rastrea la configuración de los recursos, no quién realizó los cambios\n• La opción D (Systems Manager) es para la administración operativa",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "CloudTrail registra llamadas a la API, incluido QUIÉN las realizó.",
+      "Rastrea eventos de administración (management events) como TerminateInstances.",
+      "Los logs de CloudTrail incluyen la identidad del usuario, la marca de tiempo y la acción.",
+      "La opción A (CloudWatch Logs) monitorea logs de aplicaciones, no llamadas a la API.",
+      "La opción B (AWS Config) rastrea la configuración de los recursos, no quién realizó los cambios.",
+      "La opción D (Systems Manager) es para la administración operativa."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-3",
+    "q": "Una empresa necesita asegurarse de que todos los buckets de S3 tengan el versionado habilitado y recibir notificaciones automáticas cuando se incumpla este requisito. ¿Qué servicio de AWS se debe usar?",
+    "options": {
+      "A": "AWS CloudTrail con CloudWatch Logs",
+      "B": "Amazon CloudWatch con métricas personalizadas",
+      "C": "AWS Config con AWS Managed Rules",
+      "D": "AWS Systems Manager State Manager"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• AWS Config evalúa las configuraciones de los recursos frente a reglas\n• La regla administrada `s3-bucket-versioning-enabled` verifica el versionado\n• AWS Config puede enviar notificaciones mediante SNS cuando hay incumplimientos\n• CloudTrail rastrea quién hizo cambios, pero no evalúa el cumplimiento\n• CloudWatch monitorea métricas de rendimiento, no el cumplimiento de configuraciones\n• Systems Manager State Manager es para la configuración de instancias EC2",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "AWS Config evalúa las configuraciones de los recursos frente a reglas.",
+      "La regla administrada `s3-bucket-versioning-enabled` verifica el versionado.",
+      "AWS Config puede enviar notificaciones mediante SNS cuando hay incumplimientos.",
+      "CloudTrail rastrea quién hizo cambios, pero no evalúa el cumplimiento.",
+      "CloudWatch monitorea métricas de rendimiento, no el cumplimiento de configuraciones.",
+      "Systems Manager State Manager es para la configuración de instancias EC2."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-4",
+    "q": "Un arquitecto de soluciones necesita acceder a instancias EC2 para solucionar problemas sin abrir el puerto 22 ni administrar claves SSH. ¿Qué servicio de AWS proporciona esta capacidad?",
+    "options": {
+      "A": "AWS CloudShell",
+      "B": "AWS Systems Manager Session Manager",
+      "C": "Amazon EC2 Instance Connect",
+      "D": "AWS Direct Connect"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Session Manager proporciona acceso seguro por shell sin claves SSH ni puertos abiertos\n• Utiliza permisos de IAM para el control de acceso\n• Los logs de sesión se pueden enviar a S3 o CloudWatch Logs\n• EC2 Instance Connect aún requiere que el puerto 22 esté abierto\n• CloudShell sirve para ejecutar comandos de AWS CLI, no para acceder a instancias\n• Direct Connect es para conectividad de red",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Session Manager proporciona acceso seguro por shell sin claves SSH ni puertos abiertos.",
+      "Utiliza permisos de IAM para el control de acceso.",
+      "Los logs de sesión se pueden enviar a S3 o CloudWatch Logs.",
+      "EC2 Instance Connect aún requiere que el puerto 22 esté abierto.",
+      "CloudShell sirve para ejecutar comandos de AWS CLI, no para acceder a instancias.",
+      "Direct Connect es para conectividad de red."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-5",
+    "q": "Una empresa desea aplicar parches automáticamente a todas las instancias EC2 de su flota durante una ventana de mantenimiento programada. ¿Qué servicio de AWS debe usar?",
+    "options": {
+      "A": "AWS CloudFormation con scripts personalizados",
+      "B": "AWS Systems Manager Patch Manager",
+      "C": "Amazon EventBridge con Lambda",
+      "D": "AWS Config con acciones de remediación"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Patch Manager automatiza la aplicación de parches del sistema operativo y de aplicaciones\n• Las ventanas de mantenimiento definen cuándo aplicar los parches\n• Las líneas base de parches (patch baselines) especifican qué parches instalar\n• CloudFormation es para infraestructura como código, no para aplicar parches\n• EventBridge podría desencadenar el parcheo, pero no está diseñado específicamente para ello\n• AWS Config evalúa el cumplimiento, pero no aplica parches",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Patch Manager automatiza la aplicación de parches del sistema operativo y de aplicaciones.",
+      "Las ventanas de mantenimiento definen cuándo aplicar los parches.",
+      "Las líneas base de parches (patch baselines) especifican qué parches instalar.",
+      "CloudFormation es para infraestructura como código, no para aplicar parches.",
+      "EventBridge podría desencadenar el parcheo, pero no está diseñado específicamente para ello.",
+      "AWS Config evalúa el cumplimiento, pero no aplica parches."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-6",
+    "q": "Una aplicación escribe datos de registro en CloudWatch Logs. El equipo de operaciones necesita recibir una alerta cuando la palabra \"ERROR\" aparezca más de 10 veces en 5 minutos. ¿Cómo se debe configurar esto?",
+    "options": {
+      "A": "Usar CloudWatch Logs Insights para consultar errores y verificar manualmente",
+      "B": "Crear un filtro de métricas (metric filter) para contar las apariciones de \"ERROR\" y luego crear una alarma sobre esa métrica",
+      "C": "Exportar los logs a S3 y usar Athena para consultar errores",
+      "D": "Usar CloudTrail para rastrear eventos de error y crear notificaciones de SNS"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los filtros de métricas (metric filters) extraen métricas de los datos de registro\n• El patrón de filtro puede contar las apariciones de \"ERROR\"\n• Una alarma de CloudWatch puede activarse sobre la métrica personalizada\n• Esto proporciona alertas automatizadas en tiempo real\n• La opción A requiere intervención manual\n• La opción C agrega complejidad innecesaria y no es en tiempo real\n• CloudTrail es para llamadas a la API, no para logs de aplicaciones",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Los filtros de métricas (metric filters) extraen métricas de los datos de registro.",
+      "El patrón de filtro puede contar las apariciones de \"ERROR\"",
+      "Una alarma de CloudWatch puede activarse sobre la métrica personalizada.",
+      "Esto proporciona alertas automatizadas en tiempo real.",
+      "CloudTrail es para llamadas a la API, no para logs de aplicaciones."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Requiere intervención manual."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Agrega complejidad innecesaria y no es en tiempo real."
+      }
+    ]
+  },
+  {
+    "id": "09-7",
+    "q": "Una empresa necesita rastrear todos los cambios de configuración en los Security Groups en múltiples cuentas y Regions de AWS. ¿Cuál es la solución MÁS eficiente?",
+    "options": {
+      "A": "Habilitar CloudTrail en cada cuenta y Region",
+      "B": "Crear funciones Lambda para monitorear cambios en los Security Groups",
+      "C": "Usar AWS Config con un Config Aggregator",
+      "D": "Usar CloudWatch Events en cada Region"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• AWS Config registra los cambios de configuración de los recursos\n• Config Aggregator proporciona una vista centralizada entre cuentas y Regions\n• Rastrea el historial de configuraciones y las relaciones entre recursos\n• CloudTrail rastrea quién realizó los cambios, pero no agrega configuraciones\n• Lambda requeriría desarrollo y mantenimiento personalizados\n• CloudWatch Events podría detectar cambios, pero no proporciona seguimiento histórico",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "AWS Config registra los cambios de configuración de los recursos.",
+      "Config Aggregator proporciona una vista centralizada entre cuentas y Regions.",
+      "Rastrea el historial de configuraciones y las relaciones entre recursos.",
+      "CloudTrail rastrea quién realizó los cambios, pero no agrega configuraciones.",
+      "Lambda requeriría desarrollo y mantenimiento personalizados.",
+      "CloudWatch Events podría detectar cambios, pero no proporciona seguimiento histórico."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-8",
+    "q": "Un arquitecto de soluciones necesita ejecutar un script en todas las instancias EC2 de toda la flota sin acceso SSH. El script debe instalar actualizaciones de seguridad. ¿Qué servicio proporciona esta capacidad?",
+    "options": {
+      "A": "AWS Systems Manager Run Command",
+      "B": "AWS Lambda con la API de EC2",
+      "C": "Amazon CloudWatch Events",
+      "D": "AWS Config Remediation"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Run Command ejecuta comandos de forma remota en instancias administradas\n• No requiere SSH y utiliza permisos de IAM\n• Proporciona control de tasa (rate control) y manejo de errores\n• El historial de comandos se registra en CloudTrail\n• Lambda podría invocar Run Command, pero no es la solución directa\n• CloudWatch Events puede desencadenar Run Command, pero no es el servicio de ejecución\n• AWS Config Remediation utiliza SSM Automation Documents",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Run Command ejecuta comandos de forma remota en instancias administradas.",
+      "No requiere SSH y utiliza permisos de IAM.",
+      "Proporciona control de tasa (rate control) y manejo de errores.",
+      "El historial de comandos se registra en CloudTrail.",
+      "Lambda podría invocar Run Command, pero no es la solución directa.",
+      "CloudWatch Events puede desencadenar Run Command, pero no es el servicio de ejecución.",
+      "AWS Config Remediation utiliza SSM Automation Documents."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-9",
+    "q": "Una organización desea detectar actividad inusual de la API, como un pico repentino en la creación de instancias EC2. ¿Qué característica de CloudTrail se debe habilitar?",
+    "options": {
+      "A": "CloudTrail Data Events",
+      "B": "CloudTrail Management Events",
+      "C": "CloudTrail Insights Events",
+      "D": "CloudTrail Multi-Region Trails"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• CloudTrail Insights utiliza machine learning para detectar actividad inusual\n• Identifica anomalías como picos en el aprovisionamiento de recursos o acciones de IAM\n• Management Events rastrea llamadas a la API, pero no detecta anomalías\n• Data Events rastrea operaciones de alto volumen (objetos de S3, invocaciones de Lambda)\n• Multi-Region Trails recopila logs, pero no analiza patrones",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Identifica anomalías como picos en el aprovisionamiento de recursos o acciones de IAM.",
+      "Management Events rastrea llamadas a la API, pero no detecta anomalías.",
+      "Data Events rastrea operaciones de alto volumen (objetos de S3, invocaciones de Lambda)",
+      "Multi-Region Trails recopila logs, pero no analiza patrones."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-10",
+    "q": "Una empresa necesita almacenar CloudWatch Logs durante 10 años para cumplir con requisitos normativos. ¿Cuál es el enfoque MÁS rentable?",
+    "options": {
+      "A": "Mantener los logs en CloudWatch Logs con una retención de 10 años",
+      "B": "Exportar los logs a S3 y luego realizar la transición a S3 Glacier Deep Archive",
+      "C": "Exportar los logs a S3 y luego usar S3 Intelligent-Tiering",
+      "D": "Transmitir los logs a Kinesis Data Firehose y almacenarlos en Redshift"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• La retención en CloudWatch Logs es costosa para el almacenamiento a largo plazo\n• Exportar a S3 ofrece almacenamiento rentable a largo plazo\n• S3 Glacier Deep Archive es la opción más económica para archivado ($0.00099 por GB/mes)\n• S3 Intelligent-Tiering es más costoso que S3 Glacier Deep Archive\n• Redshift es para análisis de datos, no para archivado rentable",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "La retención en CloudWatch Logs es costosa para el almacenamiento a largo plazo.",
+      "Exportar a S3 ofrece almacenamiento rentable a largo plazo.",
+      "S3 Glacier Deep Archive es la opción más económica para archivado ($0.00099 por GB/mes)",
+      "S3 Intelligent-Tiering es más costoso que S3 Glacier Deep Archive.",
+      "Redshift es para análisis de datos, no para archivado rentable."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-11",
+    "q": "Un equipo de desarrollo necesita consultar logs de aplicaciones para solucionar problemas. Los logs están almacenados en CloudWatch Logs. ¿Qué característica deben usar para el análisis de logs ad hoc?",
+    "options": {
+      "A": "CloudWatch Metrics",
+      "B": "CloudWatch Logs Insights",
+      "C": "CloudWatch Dashboards",
+      "D": "CloudWatch Alarms"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• CloudWatch Logs Insights proporciona análisis interactivo de logs\n• Lenguaje de consulta diseñado específicamente para buscar y analizar logs\n• Puede encontrar errores, contar eventos y calcular percentiles\n• Metrics es para datos numéricos de rendimiento\n• Dashboards visualiza, pero no consulta\n• Alarms se activa al superar umbrales",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Lenguaje de consulta diseñado específicamente para buscar y analizar logs.",
+      "Puede encontrar errores, contar eventos y calcular percentiles.",
+      "Metrics es para datos numéricos de rendimiento.",
+      "Dashboards visualiza, pero no consulta.",
+      "Alarms se activa al superar umbrales."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-12",
+    "q": "Una empresa desea remediar automáticamente los recursos que no cumplen con las normas. Por ejemplo, cuando se crea un bucket de S3 sin cifrado, debe cifrarse automáticamente. ¿Qué solución logra esto?",
+    "options": {
+      "A": "AWS Config Rules con remediación automática mediante SSM Automation Documents",
+      "B": "CloudWatch Events con funciones Lambda",
+      "C": "AWS CloudTrail con notificaciones de SNS",
+      "D": "Systems Manager State Manager"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• AWS Config Rules evalúa el cumplimiento\n• La remediación automática utiliza SSM Automation Documents\n• Puede activar la remediación cuando los recursos dejan de cumplir las normas\n• CloudWatch Events podría funcionar, pero AWS Config está diseñado específicamente para cumplimiento\n• CloudTrail solo rastrea cambios, no remedia\n• State Manager mantiene la configuración de EC2, no de S3",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "AWS Config Rules evalúa el cumplimiento.",
+      "La remediación automática utiliza SSM Automation Documents.",
+      "Puede activar la remediación cuando los recursos dejan de cumplir las normas.",
+      "CloudWatch Events podría funcionar, pero AWS Config está diseñado específicamente para cumplimiento.",
+      "CloudTrail solo rastrea cambios, no remedia.",
+      "State Manager mantiene la configuración de EC2, no de S3."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-13",
+    "q": "Un arquitecto de soluciones necesita almacenar datos de configuración confidenciales, como contraseñas de bases de datos, a los que puedan acceder instancias EC2 y funciones Lambda. La solución debe admitir cifrado e historial de versiones. ¿Qué servicio se debe usar?",
+    "options": {
+      "A": "AWS Secrets Manager",
+      "B": "AWS Systems Manager Parameter Store",
+      "C": "Amazon S3 con versionado",
+      "D": "AWS Config"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Parameter Store almacena de forma segura datos de configuración y secretos\n• Admite cifrado con KMS\n• Mantiene el historial de versiones\n• Se integra con EC2, Lambda y CloudFormation\n• Secrets Manager también es válido, pero es más costoso (incluye rotación automática)\n• Para el contexto del examen, Parameter Store forma parte de Systems Manager\n• S3 no está diseñado para la administración de configuraciones\n• AWS Config es para el seguimiento del cumplimiento",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Parameter Store almacena de forma segura datos de configuración y secretos.",
+      "Admite cifrado con KMS.",
+      "Mantiene el historial de versiones.",
+      "Se integra con EC2, Lambda y CloudFormation.",
+      "Secrets Manager también es válido, pero es más costoso (incluye rotación automática)",
+      "Para el contexto del examen, Parameter Store forma parte de Systems Manager.",
+      "S3 no está diseñado para la administración de configuraciones.",
+      "AWS Config es para el seguimiento del cumplimiento."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-14",
+    "q": "Una empresa tiene una aplicación multirregión y necesita crear un panel unificado que muestre métricas de CloudWatch de todas las Regions. ¿Es esto posible?",
+    "options": {
+      "A": "No, los paneles de CloudWatch son específicos de una sola Region",
+      "B": "Sí, los paneles de CloudWatch admiten métricas entre Regions (cross-region)",
+      "C": "Sí, pero solo con CloudWatch Logs, no con métricas",
+      "D": "Sí, pero requiere CloudWatch Events para agregar los datos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los paneles de CloudWatch admiten vistas entre Regions y entre cuentas\n• Se pueden agregar gráficos de múltiples Regions en un solo panel\n• Vista global de aplicaciones distribuidas\n• No se requiere ningún servicio de agregación adicional",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Los paneles de CloudWatch admiten vistas entre Regions y entre cuentas.",
+      "Se pueden agregar gráficos de múltiples Regions en un solo panel.",
+      "Vista global de aplicaciones distribuidas.",
+      "No se requiere ningún servicio de agregación adicional."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-15",
+    "q": "Un equipo de operaciones necesita recopilar metadatos sobre todas las instancias EC2, incluidas las aplicaciones instaladas, los detalles del sistema operativo y la configuración de red. ¿Qué característica de Systems Manager debe usar?",
+    "options": {
+      "A": "Systems Manager Session Manager",
+      "B": "Systems Manager Inventory",
+      "C": "Systems Manager Patch Manager",
+      "D": "Systems Manager Run Command"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Systems Manager Inventory recopila metadatos de las instancias administradas\n• Obtiene información sobre el sistema operativo, aplicaciones y configuración de red\n• Se puede consultar y visualizar con el panel de Inventory\n• Session Manager es para acceso por shell\n• Patch Manager es para aplicar parches\n• Run Command ejecuta comandos",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Obtiene información sobre el sistema operativo, aplicaciones y configuración de red.",
+      "Se puede consultar y visualizar con el panel de Inventory.",
+      "Session Manager es para acceso por shell.",
+      "Patch Manager es para aplicar parches.",
+      "Run Command ejecuta comandos."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-16",
+    "q": "Una empresa necesita asegurarse de que los logs de CloudTrail no hayan sido manipulados para las auditorías de cumplimiento. ¿Qué característica se debe habilitar?",
+    "options": {
+      "A": "CloudTrail Multi-Region Trails",
+      "B": "CloudTrail Log File Integrity Validation",
+      "C": "CloudTrail Insights",
+      "D": "CloudTrail Data Events"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Log File Integrity Validation utiliza firmas digitales\n• Garantiza que los logs no hayan sido modificados después de su entrega\n• Requerido para auditorías de cumplimiento e investigaciones forenses\n• Multi-Region Trails habilita el registro en todas las Regions\n• Insights detecta actividad inusual\n• Data Events rastrea operaciones a nivel de recursos",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "Log File Integrity Validation utiliza firmas digitales.",
+      "Garantiza que los logs no hayan sido modificados después de su entrega.",
+      "Requerido para auditorías de cumplimiento e investigaciones forenses.",
+      "Multi-Region Trails habilita el registro en todas las Regions.",
+      "Insights detecta actividad inusual.",
+      "Data Events rastrea operaciones a nivel de recursos."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-17",
+    "q": "Un arquitecto de soluciones necesita procesar CloudWatch Logs en tiempo real y enviar los datos filtrados a una aplicación de análisis. ¿Qué solución se debe usar?",
+    "options": {
+      "A": "Exportar los logs a S3 y usar Athena",
+      "B": "Usar CloudWatch Logs Subscriptions con Kinesis Data Streams",
+      "C": "Usar CloudWatch Logs Insights con consultas programadas",
+      "D": "Exportar los logs a S3 y usar Lambda"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• CloudWatch Logs Subscriptions habilita el procesamiento en tiempo real\n• Puede enviar datos a Kinesis Data Streams para análisis en tiempo real\n• También admite Kinesis Data Firehose y Lambda\n• La exportación a S3 no es en tiempo real (proceso por lotes)\n• Logs Insights es para consultas ad hoc, no para streaming",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "CloudWatch Logs Subscriptions habilita el procesamiento en tiempo real.",
+      "Puede enviar datos a Kinesis Data Streams para análisis en tiempo real.",
+      "También admite Kinesis Data Firehose y Lambda.",
+      "La exportación a S3 no es en tiempo real (proceso por lotes)",
+      "Logs Insights es para consultas ad hoc, no para streaming."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-18",
+    "q": "Una empresa desea rastrear cuándo se adjuntó una IAM Policy específica a un rol y ver el historial completo de configuración. ¿Qué servicio proporciona esta capacidad?",
+    "options": {
+      "A": "Solo AWS CloudTrail",
+      "B": "Solo AWS Config",
+      "C": "Tanto CloudTrail como AWS Config",
+      "D": "IAM Access Analyzer"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• CloudTrail muestra QUIÉN adjuntó la política y CUÁNDO (detalles de la llamada a la API)\n• AWS Config muestra el historial de configuración y la línea de tiempo de cambios\n• Ambos servicios se complementan para ofrecer visibilidad completa\n• CloudTrail: \"Quién hizo qué y cuándo\"\n• AWS Config: \"Cómo se ve ahora y a lo largo del tiempo\"\n• IAM Access Analyzer analiza políticas de recursos para detectar acceso externo",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "CloudTrail muestra QUIÉN adjuntó la política y CUÁNDO (detalles de la llamada a la API)",
+      "AWS Config muestra el historial de configuración y la línea de tiempo de cambios.",
+      "Ambos servicios se complementan para ofrecer visibilidad completa.",
+      "CloudTrail: \"Quién hizo qué y cuándo\"",
+      "AWS Config: \"Cómo se ve ahora y a lo largo del tiempo\"",
+      "IAM Access Analyzer analiza políticas de recursos para detectar acceso externo."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-19",
+    "q": "Una aplicación necesita mantener un estado deseado en las instancias EC2, asegurando que un software específico esté siempre instalado y en ejecución. ¿Qué característica de Systems Manager se debe usar?",
+    "options": {
+      "A": "Systems Manager Run Command",
+      "B": "Systems Manager State Manager",
+      "C": "Systems Manager Automation",
+      "D": "Systems Manager Patch Manager"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• State Manager mantiene la configuración del estado deseado\n• Crea asociaciones entre documentos e instancias\n• Aplica la configuración de forma continua\n• Run Command ejecuta comandos puntuales\n• Automation ejecuta flujos de trabajo\n• Patch Manager gestiona la aplicación de parches",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "State Manager mantiene la configuración del estado deseado.",
+      "Crea asociaciones entre documentos e instancias.",
+      "Aplica la configuración de forma continua.",
+      "Run Command ejecuta comandos puntuales.",
+      "Automation ejecuta flujos de trabajo.",
+      "Patch Manager gestiona la aplicación de parches."
+    ],
+    "others": []
+  },
+  {
+    "id": "09-20",
+    "q": "Una empresa necesita consultar 5 años de logs de CloudTrail para investigar incidentes de seguridad. ¿Cuál es la solución MÁS eficiente?",
+    "options": {
+      "A": "Descargar todos los logs desde S3 y usar herramientas locales",
+      "B": "Usar Amazon Athena para consultar los logs de CloudTrail en S3",
+      "C": "Usar CloudTrail Lake para consultar los logs con SQL",
+      "D": "Importar los logs a Elasticsearch"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• CloudTrail Lake está diseñado específicamente para consultar logs de CloudTrail\n• Utiliza SQL para consultar eventos\n• Puede retener eventos hasta por 7 años\n• Agrega logs de múltiples cuentas y Regions\n• Athena podría funcionar, pero CloudTrail Lake está optimizado para este caso de uso\n• La opción A es ineficiente y no es escalable\n• Elasticsearch agrega complejidad innecesaria",
+    "module": "Monitoring",
+    "multi": false,
+    "why": [
+      "CloudTrail Lake está diseñado específicamente para consultar logs de CloudTrail.",
+      "Utiliza SQL para consultar eventos.",
+      "Puede retener eventos hasta por 7 años.",
+      "Agrega logs de múltiples cuentas y Regions.",
+      "Athena podría funcionar, pero CloudTrail Lake está optimizado para este caso de uso.",
+      "Elasticsearch agrega complejidad innecesaria."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Es ineficiente y no es escalable."
+      }
+    ]
+  }
+]

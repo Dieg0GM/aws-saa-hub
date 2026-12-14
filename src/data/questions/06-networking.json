@@ -1,0 +1,760 @@
+[
+  {
+    "id": "06-1",
+    "q": "Una empresa desea crear una red aislada en AWS donde pueda lanzar recursos. ¿Qué servicio de AWS debe utilizar?",
+    "options": {
+      "A": "AWS Direct Connect",
+      "B": "Amazon VPC",
+      "C": "AWS Transit Gateway",
+      "D": "Amazon Route 53"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Amazon VPC (Virtual Private Cloud) proporciona un entorno de red aislado\n• Sección lógicamente aislada de la nube de AWS\n• Control total sobre las redes (rangos IP, Subnets, Route Tables, gateways)\n• Permite crear Subnets públicas y privadas\nComponentes clave de una VPC:\n• Bloque CIDR: Rango de direcciones IP (p. ej., 10.0.0.0/16)\n• Subnets: Subdivisiones dentro de la VPC\n• Route Tables: Controlan el enrutamiento del tráfico\n• Internet Gateway: Acceso a internet\n• NAT Gateway: Acceso saliente a internet para Subnets privadas",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Sección lógicamente aislada de la nube de AWS.",
+      "Control total sobre las redes (rangos IP, Subnets, Route Tables, gateways)",
+      "Permite crear Subnets públicas y privadas.",
+      "Componentes clave de una VPC:.",
+      "Bloque CIDR: Rango de direcciones IP (p. ej., 10.0.0.0/16)",
+      "Subnets: Subdivisiones dentro de la VPC.",
+      "Route Tables: Controlan el enrutamiento del tráfico.",
+      "Internet Gateway: Acceso a internet.",
+      "NAT Gateway: Acceso saliente a internet para Subnets privadas."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-2",
+    "q": "Una Subnet privada contiene instancias EC2 que necesitan descargar actualizaciones de software desde internet. Las instancias NO deben ser accesibles directamente desde internet. ¿Qué debe configurarse?",
+    "options": {
+      "A": "Internet Gateway",
+      "B": "NAT Gateway",
+      "C": "Virtual Private Gateway",
+      "D": "VPC Peering"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• NAT Gateway habilita el acceso saliente a internet para Subnets privadas\n• Las instancias permanecen privadas (sin tráfico entrante desde internet)\n• Se ubica en una Subnet pública\n• Se enruta el tráfico de la Subnet privada hacia el NAT Gateway\nNAT Gateway vs NAT Instance:\n| Característica | NAT Gateway | NAT Instance |\n|----------------|-------------|--------------|\n| Gestión | Gestionado por AWS | Gestionado por el cliente |\n| Disponibilidad | Altamente disponible (en la AZ) | Instancia única |\n| Ancho de banda | Hasta 45 Gbps | Depende del tipo de instancia |\n| Costo | Por hora + transferencia de datos | Costo de la instancia |\n| Mantenimiento | AWS se encarga | El cliente se encarga |\nConfiguración:\n1. Crear un NAT Gateway en la Subnet pública\n2. Actualizar la Route Table de la Subnet privada\n3. Enrutar 0.0.0.0/0 hacia el NAT Gateway",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Las instancias permanecen privadas (sin tráfico entrante desde internet)",
+      "Se ubica en una Subnet pública.",
+      "Se enruta el tráfico de la Subnet privada hacia el NAT Gateway.",
+      "NAT Gateway vs NAT Instance:.",
+      "| Característica | NAT Gateway | NAT Instance |.",
+      "|----------------|-------------|--------------|.",
+      "| Gestión | Gestionado por AWS | Gestionado por el cliente |.",
+      "| Disponibilidad | Altamente disponible (en la AZ) | Instancia única |.",
+      "| Ancho de banda | Hasta 45 Gbps | Depende del tipo de instancia |.",
+      "| Costo | Por hora + transferencia de datos | Costo de la instancia |.",
+      "| Mantenimiento | AWS se encarga | El cliente se encarga |.",
+      "Configuración:.",
+      "1.",
+      "Crear un NAT Gateway en la Subnet pública.",
+      "2.",
+      "Actualizar la Route Table de la Subnet privada.",
+      "3.",
+      "Enrutar 0.0.0.0/0 hacia el NAT Gateway."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-3",
+    "q": "Una empresa tiene una VPC con CIDR 10.0.0.0/16. Desean dividirla en Subnets. ¿Cuántas direcciones IP están disponibles en una Subnet /24?",
+    "options": {
+      "A": "128",
+      "B": "256",
+      "C": "251",
+      "D": "254"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Una Subnet /24 tiene 256 direcciones IP en total (2^8)\n• AWS reserva 5 direcciones IP en cada Subnet:\n• .0: Dirección de red\n• .1: Router de la VPC\n• .2: Servidor DNS\n• .3: Uso futuro\n• .255: Broadcast\n• Disponibles: 256 - 5 = 251 direcciones IP\nCálculos de CIDR:\n• /16: 65,536 IPs (65,531 utilizables)\n• /24: 256 IPs (251 utilizables)\n• /28: 16 IPs (11 utilizables)",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Una Subnet /24 tiene 256 direcciones IP en total (2^8)",
+      "AWS reserva 5 direcciones IP en cada Subnet:.",
+      ".0: Dirección de red.",
+      ".1: Router de la VPC.",
+      ".2: Servidor DNS.",
+      ".3: Uso futuro.",
+      ".255: Broadcast.",
+      "Disponibles: 256 - 5 = 251 direcciones IP.",
+      "Cálculos de CIDR:.",
+      "/16: 65,536 IPs (65,531 utilizables)",
+      "/24: 256 IPs (251 utilizables)",
+      "/28: 16 IPs (11 utilizables)"
+    ],
+    "others": []
+  },
+  {
+    "id": "06-4",
+    "q": "Una aplicación que se ejecuta en una VPC necesita conectarse a servicios de AWS (S3, DynamoDB) sin atravesar internet. ¿Qué debe configurarse?",
+    "options": {
+      "A": "NAT Gateway",
+      "B": "Internet Gateway",
+      "C": "VPC Endpoint",
+      "D": "Conexión VPN"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Los VPC Endpoints proporcionan conectividad privada hacia servicios de AWS\n• El tráfico permanece dentro de la red de AWS\n• No se requiere Internet Gateway ni NAT\n• Mayor seguridad y rendimiento\nTipos de VPC Endpoints:\n| Tipo | Servicios | Implementación | Costo |\n|------|-----------|----------------|-------|\n| Gateway | S3, DynamoDB | Entrada en la Route Table | Gratis |\n| Interface | La mayoría de los servicios de AWS | ENI en la Subnet | Por hora + datos |\nBeneficios de Gateway Endpoint:\n• Sin cargos por transferencia de datos\n• Mejor rendimiento\n• Sin exposición a internet\n• Control mediante políticas",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "El tráfico permanece dentro de la red de AWS.",
+      "No se requiere Internet Gateway ni NAT.",
+      "Mayor seguridad y rendimiento.",
+      "Tipos de VPC Endpoints:.",
+      "| Tipo | Servicios | Implementación | Costo |.",
+      "|------|-----------|----------------|-------|.",
+      "| Gateway | S3, DynamoDB | Entrada en la Route Table | Gratis |.",
+      "| Interface | La mayoría de los servicios de AWS | ENI en la Subnet | Por hora + datos |.",
+      "Beneficios de Gateway Endpoint:.",
+      "Sin cargos por transferencia de datos.",
+      "Mejor rendimiento.",
+      "Sin exposición a internet.",
+      "Control mediante políticas."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-5",
+    "q": "Una empresa desea conectar su centro de datos on-premises a AWS mediante una conexión de red dedicada y privada. ¿Qué servicio debe utilizar?",
+    "options": {
+      "A": "AWS VPN",
+      "B": "AWS Direct Connect",
+      "C": "Internet Gateway",
+      "D": "VPC Peering"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Direct Connect proporciona una conexión física dedicada\n• Evita el internet público\n• Rendimiento más consistente\n• Costos de ancho de banda reducidos\nDirect Connect vs VPN:\n| Característica | Direct Connect | Site-to-Site VPN |\n|----------------|----------------|------------------|\n| Conexión | Fibra dedicada | Basada en internet |\n| Ancho de banda | 1 Gbps a 100 Gbps | Hasta 1.25 Gbps |\n| Latencia | Baja y consistente | Variable |\n| Costo | Más alto (puerto + datos) | Más bajo |\n| Tiempo de configuración | Semanas/meses | Minutos |\n| Cifrado | No por defecto | Sí (IPSec) |\nCasos de uso:\n• Transferencias de grandes volúmenes de datos\n• Necesidad de rendimiento consistente\n• Arquitecturas de nube híbrida\n• Requisitos de cumplimiento normativo",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Evita el internet público.",
+      "Rendimiento más consistente.",
+      "Costos de ancho de banda reducidos.",
+      "Direct Connect vs VPN:.",
+      "| Característica | Direct Connect | Site-to-Site VPN |.",
+      "|----------------|----------------|------------------|.",
+      "| Conexión | Fibra dedicada | Basada en internet |.",
+      "| Ancho de banda | 1 Gbps a 100 Gbps | Hasta 1.25 Gbps |.",
+      "| Latencia | Baja y consistente | Variable |.",
+      "| Costo | Más alto (puerto + datos) | Más bajo |.",
+      "| Tiempo de configuración | Semanas/meses | Minutos |.",
+      "| Cifrado | No por defecto | Sí (IPSec) |.",
+      "Casos de uso:.",
+      "Transferencias de grandes volúmenes de datos.",
+      "Necesidad de rendimiento consistente.",
+      "Arquitecturas de nube híbrida.",
+      "Requisitos de cumplimiento normativo."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-6",
+    "q": "Una empresa necesita enrutar tráfico entre múltiples VPCs en diferentes cuentas de AWS. ¿Cuál es la solución MÁS escalable?",
+    "options": {
+      "A": "VPC Peering entre todas las VPCs",
+      "B": "AWS Transit Gateway",
+      "C": "Múltiples conexiones VPN",
+      "D": "Internet Gateway"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Transit Gateway es un hub central para VPCs\n• Conecta múltiples VPCs y redes on-premises\n• Simplifica la topología de red\n• Escalable (hasta 5000 VPCs)\nTransit Gateway vs VPC Peering:\n| Característica | Transit Gateway | VPC Peering |\n|----------------|-----------------|-------------|\n| Topología | Hub-and-spoke | Malla (1 a 1) |\n| Escalabilidad | Miles de VPCs | Limitada |\n| Enrutamiento | Centralizado | Por conexión de peering |\n| Costo | Más alto | Más bajo (a pequeña escala) |\n| Entre regiones | Sí | Sí |\nLimitaciones de VPC Peering:\n• No es transitivo (se debe crear peering entre cada par de VPCs)\n• Complejo con muchas VPCs (N*(N-1)/2 conexiones)",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Conecta múltiples VPCs y redes on-premises.",
+      "Simplifica la topología de red.",
+      "Escalable (hasta 5000 VPCs)",
+      "Transit Gateway vs VPC Peering:.",
+      "| Característica | Transit Gateway | VPC Peering |.",
+      "|----------------|-----------------|-------------|.",
+      "| Topología | Hub-and-spoke | Malla (1 a 1) |.",
+      "| Escalabilidad | Miles de VPCs | Limitada |.",
+      "| Enrutamiento | Centralizado | Por conexión de peering |.",
+      "| Costo | Más alto | Más bajo (a pequeña escala) |.",
+      "| Entre regiones | Sí | Sí |.",
+      "Limitaciones de VPC Peering:.",
+      "No es transitivo (se debe crear peering entre cada par de VPCs)",
+      "Complejo con muchas VPCs (N(N-1)/2 conexiones)"
+    ],
+    "others": []
+  },
+  {
+    "id": "06-7",
+    "q": "Una aplicación necesita resolver nombres de dominio. ¿Dónde debe configurarse el servidor DNS en una VPC?",
+    "options": {
+      "A": "Servidor DNS personalizado en EC2",
+      "B": "Usar el DNS proporcionado por AWS en la dirección .2",
+      "C": "Usar Route 53 Resolver",
+      "D": "Tanto B como C"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "• El DNS de la VPC está disponible en la IP base + 2 (p. ej., 10.0.0.2)\n• Route 53 Resolver proporciona resolución de DNS\n• Resuelve recursos de AWS\n• Reenvía consultas hacia DNS on-premises\n• Endpoints entrantes y salientes (Inbound/Outbound endpoints)\nOpciones de DNS:\n• DNS proporcionado por AWS: Predeterminado, automático\n• Route 53 Resolver: Avanzado, escenarios híbridos\n• DNS personalizado: Control total, mayor administración\nenableDnsHostnames: Las instancias EC2 obtienen nombres DNS públicos\nenableDnsSupport: Habilita el DNS proporcionado por Amazon",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "El DNS de la VPC está disponible en la IP base + 2 (p. ej., 10.0.0.2)",
+      "Route 53 Resolver proporciona resolución de DNS.",
+      "Resuelve recursos de AWS.",
+      "Reenvía consultas hacia DNS on-premises.",
+      "Endpoints entrantes y salientes (Inbound/Outbound endpoints).",
+      "Opciones de DNS:.",
+      "DNS proporcionado por AWS: Predeterminado, automático.",
+      "Route 53 Resolver: Avanzado, escenarios híbridos.",
+      "DNS personalizado: Control total, mayor administración.",
+      "enableDnsHostnames: Las instancias EC2 obtienen nombres DNS públicos.",
+      "enableDnsSupport: Habilita el DNS proporcionado por Amazon."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-8",
+    "q": "Una empresa desea proteger su aplicación web contra ataques DDoS y filtrar tráfico malicioso. ¿Qué servicios de AWS deben utilizarse? (Elige DOS)",
+    "options": {
+      "A": "AWS WAF",
+      "B": "AWS Shield",
+      "C": "Security Groups",
+      "D": "AWS GuardDuty",
+      "E": "Network ACLs"
+    },
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "• AWS Shield: Protección DDoS\n• Standard: Gratuito, automático, ataques comunes\n• Advanced: De pago, ataques avanzados, soporte 24/7, protección de costos\n• AWS WAF: Web Application Firewall\n• Filtra solicitudes HTTP/HTTPS\n• Protección contra inyección SQL y XSS\n• Reglas personalizadas\n• Integración con CloudFront, ALB, API Gateway\nCapas de protección DDoS:\n1. Shield Standard: Capa de red/transporte (gratuito)\n2. Shield Advanced: Capa de aplicación, mejorado\n3. WAF: Filtrado a nivel de aplicación\n4. CloudFront: Absorbe tráfico en el borde (edge)\nOtras opciones:\n• Security Groups: Firewall a nivel de instancia, no para DDoS\n• NACLs: Firewall a nivel de Subnet, no para DDoS\n• GuardDuty: Detección de amenazas, no prevención",
+    "module": "Networking",
+    "multi": true,
+    "why": [
+      "AWS Shield: Protección DDoS.",
+      "Standard: Gratuito, automático, ataques comunes.",
+      "Advanced: De pago, ataques avanzados, soporte 24/7, protección de costos.",
+      "AWS WAF: Web Application Firewall.",
+      "Filtra solicitudes HTTP/HTTPS.",
+      "Protección contra inyección SQL y XSS.",
+      "Reglas personalizadas.",
+      "Integración con CloudFront, ALB, API Gateway.",
+      "Capas de protección DDoS:.",
+      "1.",
+      "Shield Standard: Capa de red/transporte (gratuito)",
+      "2.",
+      "Shield Advanced: Capa de aplicación, mejorado.",
+      "3.",
+      "WAF: Filtrado a nivel de aplicación.",
+      "4.",
+      "CloudFront: Absorbe tráfico en el borde (edge).",
+      "Otras opciones:.",
+      "Security Groups: Firewall a nivel de instancia, no para DDoS.",
+      "NACLs: Firewall a nivel de Subnet, no para DDoS.",
+      "GuardDuty: Detección de amenazas, no prevención."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-9",
+    "q": "Una aplicación necesita distribuir tráfico entre instancias EC2 en múltiples Availability Zones. Las instancias fallan los health checks de forma intermitente. ¿Qué debe configurarse?",
+    "options": {
+      "A": "Aumentar el intervalo de health check",
+      "B": "Configurar el umbral de estado no saludable (unhealthy threshold)",
+      "C": "Usar un período de gracia de health check (health check grace period)",
+      "D": "Deshabilitar los health checks"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Unhealthy threshold: Número de comprobaciones fallidas consecutivas antes de marcar una instancia como no saludable\n• Evita que problemas temporales eliminen instancias\n• Equilibrio entre capacidad de respuesta y estabilidad\nParámetros de Health Check:\n• HealthCheckIntervalSeconds: Tiempo entre comprobaciones (5-300 s)\n• HealthyThresholdCount: Éxitos consecutivos para marcar como saludable\n• UnhealthyThresholdCount: Fallos consecutivos para marcar como no saludable\n• HealthCheckTimeoutSeconds: Tiempo de espera para recibir respuesta\nBuenas prácticas:\n• Establecer umbrales apropiados para la aplicación\n• Monitorear las métricas de health check\n• Usar health checks de ALB para endpoints HTTP\n• Considerar el tiempo de arranque de la aplicación",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Unhealthy threshold: Número de comprobaciones fallidas consecutivas antes de marcar una instancia como no saludable.",
+      "Evita que problemas temporales eliminen instancias.",
+      "Equilibrio entre capacidad de respuesta y estabilidad.",
+      "Parámetros de Health Check:.",
+      "HealthCheckIntervalSeconds: Tiempo entre comprobaciones (5-300 s)",
+      "HealthyThresholdCount: Éxitos consecutivos para marcar como saludable.",
+      "UnhealthyThresholdCount: Fallos consecutivos para marcar como no saludable.",
+      "HealthCheckTimeoutSeconds: Tiempo de espera para recibir respuesta.",
+      "Buenas prácticas:.",
+      "Establecer umbrales apropiados para la aplicación.",
+      "Monitorear las métricas de health check.",
+      "Usar health checks de ALB para endpoints HTTP.",
+      "Considerar el tiempo de arranque de la aplicación."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-10",
+    "q": "Una empresa desea enrutar el tráfico según la ubicación geográfica de los usuarios. ¿Qué política de enrutamiento de Route 53 debe utilizarse?",
+    "options": {
+      "A": "Simple Routing",
+      "B": "Weighted Routing",
+      "C": "Geolocation Routing",
+      "D": "Latency-based Routing"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Geolocation Routing enruta según la ubicación geográfica del usuario\n• Enruta por continente, país o estado\n• Casos de uso: Localización de contenido, cumplimiento normativo, distribución de carga\nPolíticas de enrutamiento de Route 53:\n| Política | Caso de uso |\n|----------|-------------|\n| Simple | Un solo recurso |\n| Weighted | Pruebas A/B, despliegue gradual |\n| Latency | Mejor rendimiento para los usuarios |\n| Failover | DR activo-pasivo |\n| Geolocation | Enrutar según la ubicación del usuario |\n| Geoproximity | Enrutar según la ubicación del recurso + sesgo (bias) |\n| Multivalue | Múltiples IPs, health checks |\nGeolocation vs Latency:\n• Geolocation: Basado en DÓNDE está el usuario\n• Latency: Basado en QUÉ Region tiene la menor latencia",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Enruta por continente, país o estado.",
+      "Casos de uso: Localización de contenido, cumplimiento normativo, distribución de carga.",
+      "Políticas de enrutamiento de Route 53:.",
+      "| Política | Caso de uso |.",
+      "|----------|-------------|.",
+      "| Simple | Un solo recurso |.",
+      "| Weighted | Pruebas A/B, despliegue gradual |.",
+      "| Latency | Mejor rendimiento para los usuarios |.",
+      "| Failover | DR activo-pasivo |.",
+      "| Geolocation | Enrutar según la ubicación del usuario |.",
+      "| Geoproximity | Enrutar según la ubicación del recurso + sesgo (bias) |.",
+      "| Multivalue | Múltiples IPs, health checks |.",
+      "Geolocation vs Latency:.",
+      "Geolocation: Basado en DÓNDE está el usuario.",
+      "Latency: Basado en QUÉ Region tiene la menor latencia."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-11",
+    "q": "Un Security Group permite tráfico entrante en el puerto 443 desde 0.0.0.0/0. ¿Qué regla saliente se necesita para las respuestas?",
+    "options": {
+      "A": "Permitir el puerto 443 saliente hacia 0.0.0.0/0",
+      "B": "Permitir puertos efímeros salientes",
+      "C": "No se necesita ninguna regla saliente",
+      "D": "Permitir todo el tráfico saliente"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Los Security Groups tienen estado (stateful)\n• Si se permite el tráfico entrante, el tráfico de retorno se permite automáticamente\n• No es necesario configurar una regla saliente para las respuestas\n• Solo se necesitan reglas salientes para el tráfico iniciado por la instancia\nSecurity Groups vs NACLs:\n| Característica | Security Groups | NACLs |\n|----------------|-----------------|-------|\n| Estado | Stateful (con estado) | Stateless (sin estado) |\n| Nivel | Instancia | Subnet |\n| Reglas | Solo Allow | Allow y Deny |\n| Tráfico de retorno | Automático | Debe configurarse |\n| Evaluación | Todas las reglas | Reglas ordenadas |",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Los Security Groups tienen estado (stateful).",
+      "Si se permite el tráfico entrante, el tráfico de retorno se permite automáticamente.",
+      "No es necesario configurar una regla saliente para las respuestas.",
+      "Solo se necesitan reglas salientes para el tráfico iniciado por la instancia.",
+      "Security Groups vs NACLs:.",
+      "| Característica | Security Groups | NACLs |.",
+      "|----------------|-----------------|-------|.",
+      "| Estado | Stateful (con estado) | Stateless (sin estado) |.",
+      "| Nivel | Instancia | Subnet |.",
+      "| Reglas | Solo Allow | Allow y Deny |.",
+      "| Tráfico de retorno | Automático | Debe configurarse |.",
+      "| Evaluación | Todas las reglas | Reglas ordenadas |."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-12",
+    "q": "Una empresa necesita bloquear direcciones IP específicas para impedir el acceso a su aplicación. ¿Cuál es la solución MÁS apropiada?",
+    "options": {
+      "A": "Reglas Deny en Security Groups",
+      "B": "Reglas Deny en Network ACLs",
+      "C": "Reglas de conjunto de IPs (IP set) en AWS WAF",
+      "D": "Filtrado DNS en Route 53"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "Para bloqueo a nivel de red:\n• Las Network ACLs admiten reglas Deny\n• Se evalúan antes de que el tráfico llegue a las instancias\n• Permiten bloquear rangos de IP a nivel de Subnet\nPara bloqueo a nivel de aplicación:\n• AWS WAF con condiciones de coincidencia de conjuntos de IPs (IP set)\n• Filtrado más flexible\n• Funciona con CloudFront, ALB, API Gateway\nLimitaciones de Security Groups:\n• No permiten crear reglas Deny (solo Allow)\n• No pueden bloquear IPs específicas\nBuena práctica:\n• NACL: Bloqueo de IPs a nivel de red\n• WAF: Nivel de aplicación, bloqueo geográfico, limitación de tasa (rate limiting)",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Para bloqueo a nivel de red:.",
+      "Las Network ACLs admiten reglas Deny.",
+      "Se evalúan antes de que el tráfico llegue a las instancias.",
+      "Permiten bloquear rangos de IP a nivel de Subnet.",
+      "Para bloqueo a nivel de aplicación:.",
+      "AWS WAF con condiciones de coincidencia de conjuntos de IPs (IP set).",
+      "Filtrado más flexible.",
+      "Funciona con CloudFront, ALB, API Gateway.",
+      "Limitaciones de Security Groups:.",
+      "No permiten crear reglas Deny (solo Allow)",
+      "No pueden bloquear IPs específicas.",
+      "Buena práctica:.",
+      "NACL: Bloqueo de IPs a nivel de red.",
+      "WAF: Nivel de aplicación, bloqueo geográfico, limitación de tasa (rate limiting)."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-13",
+    "q": "Una empresa tiene recursos en dos VPCs en la misma Region y desea que se comuniquen de forma privada. ¿Qué debe configurarse?",
+    "options": {
+      "A": "Internet Gateway",
+      "B": "VPC Peering",
+      "C": "AWS Transit Gateway",
+      "D": "Conexión VPN"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• VPC Peering conecta dos VPCs de forma privada\n• En la misma Region o en diferentes Regions\n• En la misma cuenta o en diferentes cuentas\n• Utiliza la red de AWS (sin internet)\nRequisitos de VPC Peering:\n• Bloques CIDR que no se superpongan\n• Aceptar la solicitud de peering\n• Actualizar las Route Tables en ambas VPCs\n• Actualizar los Security Groups si es necesario\nCaracterísticas de VPC Peering:\n• No es transitivo (VPC A ↔ VPC B, VPC B ↔ VPC C, pero NO A ↔ C)\n• Conexión 1 a 1\n• Sin punto único de fallo\n• Sin cuello de botella de ancho de banda\nCuándo usar Transit Gateway en su lugar:\n• Muchas VPCs (>3-4)\n• Enrutamiento complejo\n• Necesidad de enrutamiento transitivo",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "En la misma Region o en diferentes Regions.",
+      "En la misma cuenta o en diferentes cuentas.",
+      "Utiliza la red de AWS (sin internet)",
+      "Requisitos de VPC Peering:.",
+      "Bloques CIDR que no se superpongan.",
+      "Aceptar la solicitud de peering.",
+      "Actualizar las Route Tables en ambas VPCs.",
+      "Actualizar los Security Groups si es necesario.",
+      "Características de VPC Peering:.",
+      "No es transitivo (VPC A ↔ VPC B, VPC B ↔ VPC C, pero NO A ↔ C)",
+      "Conexión 1 a 1.",
+      "Sin punto único de fallo.",
+      "Sin cuello de botella de ancho de banda.",
+      "Cuándo usar Transit Gateway en su lugar:.",
+      "Muchas VPCs (>3-4)",
+      "Enrutamiento complejo.",
+      "Necesidad de enrutamiento transitivo."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-14",
+    "q": "Una aplicación ejecutándose en instancias EC2 necesita mantener las conexiones de los clientes en la misma instancia para la persistencia de sesión. ¿Qué característica del balanceador de carga debe habilitarse?",
+    "options": {
+      "A": "Cross-Zone Load Balancing",
+      "B": "Connection Draining",
+      "C": "Sticky Sessions",
+      "D": "Health Checks"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Sticky Sessions (afinidad de sesión) enruta las solicitudes del mismo cliente a la misma instancia\n• Utiliza cookies para rastrear las sesiones\n• Cookies basadas en duración o basadas en la aplicación\nTipos de Sticky Sessions en ALB:\n• Basadas en duración: Cookie generada por el balanceador de carga (AWSALB)\n• Basadas en la aplicación: Cookie generada por la aplicación\nLimitaciones de Sticky Sessions:\n• Puede provocar una distribución desigual de la carga\n• Fallo de la instancia = pérdida de sesiones\nMejor alternativa:\n• Almacenar las sesiones en ElastiCache o DynamoDB\n• Arquitectura verdaderamente sin estado (stateless)",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Utiliza cookies para rastrear las sesiones.",
+      "Cookies basadas en duración o basadas en la aplicación.",
+      "Tipos de Sticky Sessions en ALB:.",
+      "Basadas en duración: Cookie generada por el balanceador de carga (AWSALB)",
+      "Basadas en la aplicación: Cookie generada por la aplicación.",
+      "Limitaciones de Sticky Sessions:.",
+      "Puede provocar una distribución desigual de la carga.",
+      "Fallo de la instancia = pérdida de sesiones.",
+      "Mejor alternativa:.",
+      "Almacenar las sesiones en ElastiCache o DynamoDB.",
+      "Arquitectura verdaderamente sin estado (stateless)."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-15",
+    "q": "Una empresa desea utilizar un nombre de dominio personalizado con una distribución de CloudFront. ¿Qué debe configurarse?",
+    "options": {
+      "A": "Solo un registro CNAME en Route 53",
+      "B": "Certificado SSL/TLS en ACM y registro Alias en Route 53",
+      "C": "Origen personalizado de CloudFront",
+      "D": "Nombre de bucket de S3 coincidente con el dominio"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "Requisitos para un dominio personalizado:\n1. Certificado SSL/TLS en ACM (en la Region us-east-1)\n2. Nombres de dominio alternativos (CNAMEs) en CloudFront\n3. Registro Alias en Route 53 apuntando a la distribución de CloudFront\nPasos de configuración:\n1. Solicitar o importar el certificado en ACM (us-east-1)\n2. Agregar los nombres de dominio alternativos a CloudFront\n3. Asociar el certificado de ACM a la distribución\n4. Crear un registro Alias en Route 53\nRequisitos del certificado:\n• Debe estar en us-east-1 para CloudFront\n• El nombre de dominio debe coincidir\n• Puede usar comodín (*.example.com)",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Requisitos para un dominio personalizado:.",
+      "1.",
+      "Certificado SSL/TLS en ACM (en la Region us-east-1)",
+      "2.",
+      "Nombres de dominio alternativos (CNAMEs) en CloudFront.",
+      "3.",
+      "Registro Alias en Route 53 apuntando a la distribución de CloudFront.",
+      "Pasos de configuración:.",
+      "1.",
+      "Solicitar o importar el certificado en ACM (us-east-1)",
+      "2.",
+      "Agregar los nombres de dominio alternativos a CloudFront.",
+      "3.",
+      "Asociar el certificado de ACM a la distribución.",
+      "4.",
+      "Crear un registro Alias en Route 53.",
+      "Requisitos del certificado:.",
+      "Debe estar en us-east-1 para CloudFront.",
+      "El nombre de dominio debe coincidir.",
+      "Puede usar comodín (.example.com)"
+    ],
+    "others": []
+  },
+  {
+    "id": "06-16",
+    "q": "Una empresa necesita una solución altamente disponible para conectar su centro de datos on-premises con AWS. ¿Qué debe implementarse?",
+    "options": {
+      "A": "Una sola conexión de Direct Connect",
+      "B": "Conexiones redundantes de Direct Connect a diferentes ubicaciones",
+      "C": "Site-to-Site VPN como respaldo de Direct Connect",
+      "D": "Tanto B como C (máxima redundancia)"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "Máxima alta disponibilidad:\n• Múltiples conexiones de Direct Connect en diferentes ubicaciones\n• Site-to-Site VPN como respaldo\n• Routers de cliente redundantes\n• Múltiples túneles VPN\nCapas de arquitectura de alta disponibilidad (HA):\n1. Conexiones DX redundantes: En diferentes ubicaciones\n2. Routers de cliente redundantes: Sin punto único de fallo\n3. Respaldo VPN: Conmutación por error (failover) si falla DX\n4. Múltiples túneles VPN: AWS proporciona 2 túneles por conexión\nBeneficios:\n• Posibilidad de 99.99% de disponibilidad\n• Conmutación por error (failover) automática\n• Protección contra fallos de ubicación o de conexión",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Máxima alta disponibilidad:.",
+      "Múltiples conexiones de Direct Connect en diferentes ubicaciones.",
+      "Site-to-Site VPN como respaldo.",
+      "Routers de cliente redundantes.",
+      "Múltiples túneles VPN.",
+      "Capas de arquitectura de alta disponibilidad (HA):.",
+      "1.",
+      "Conexiones DX redundantes: En diferentes ubicaciones.",
+      "2.",
+      "Routers de cliente redundantes: Sin punto único de fallo.",
+      "3.",
+      "Respaldo VPN: Conmutación por error (failover) si falla DX.",
+      "4.",
+      "Múltiples túneles VPN: AWS proporciona 2 túneles por conexión.",
+      "Beneficios:.",
+      "Posibilidad de 99.99% de disponibilidad.",
+      "Conmutación por error (failover) automática.",
+      "Protección contra fallos de ubicación o de conexión."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-17",
+    "q": "Una aplicación necesita resolver nombres DNS privados entre una red on-premises y una VPC de AWS. ¿Qué debe configurarse?",
+    "options": {
+      "A": "VPC Peering",
+      "B": "Route 53 Private Hosted Zone",
+      "C": "Route 53 Resolver Endpoints",
+      "D": "AWS PrivateLink"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Route 53 Resolver Endpoints habilita la resolución de DNS entre on-premises y AWS\n• Inbound Endpoints: On-premises consulta recursos de AWS\n• Outbound Endpoints: AWS consulta recursos on-premises\nTipos de endpoints:\n• Inbound: On-premises → AWS VPC\n• Outbound: AWS VPC → On-premises (con reglas de reenvío)\nConfiguración:\n1. Crear endpoints entrantes y salientes en la VPC\n2. Configurar reglas de reenvío (forwarding rules)\n3. Actualizar el DNS on-premises para reenviar al Inbound Endpoint\n4. Crear reglas para reenviar hacia el DNS on-premises\nCasos de uso:\n• Resolución de DNS en nube híbrida\n• Migrar cargas de trabajo con dependencias de DNS\n• Nomenclatura unificada entre entornos",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Inbound Endpoints: On-premises consulta recursos de AWS.",
+      "Outbound Endpoints: AWS consulta recursos on-premises.",
+      "Tipos de endpoints:.",
+      "Inbound: On-premises → AWS VPC.",
+      "Outbound: AWS VPC → On-premises (con reglas de reenvío)",
+      "Configuración:.",
+      "1.",
+      "Crear endpoints entrantes y salientes en la VPC.",
+      "2.",
+      "Configurar reglas de reenvío (forwarding rules).",
+      "3.",
+      "Actualizar el DNS on-premises para reenviar al Inbound Endpoint.",
+      "4.",
+      "Crear reglas para reenviar hacia el DNS on-premises.",
+      "Casos de uso:.",
+      "Resolución de DNS en nube híbrida.",
+      "Migrar cargas de trabajo con dependencias de DNS.",
+      "Nomenclatura unificada entre entornos."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-18",
+    "q": "Una empresa desea compartir servicios (como un NLB) desde una VPC con otras VPCs o cuentas sin utilizar VPC Peering. ¿Qué servicio permite esto?",
+    "options": {
+      "A": "VPC Peering",
+      "B": "AWS PrivateLink",
+      "C": "Transit Gateway",
+      "D": "Conexión VPN"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS PrivateLink proporciona conectividad privada hacia servicios\n• Expone servicios mediante VPC Endpoint Services\n• Los consumidores acceden a través de Interface VPC Endpoints\n• No requiere VPC Peering, Internet Gateway ni NAT\nArquitectura de PrivateLink:\n• Proveedor: Crea un Endpoint Service (respaldado por un NLB)\n• Consumidor: Crea un Interface VPC Endpoint\n• Conexión: Privada, dentro de la red de AWS\nBeneficios:\n• Gestión de red simplificada\n• Sin problemas de superposición de CIDR\n• Mayor seguridad (conectividad privada)\n• Escalable (miles de consumidores)\nCasos de uso:\n• Aplicaciones SaaS\n• Servicios compartidos\n• Servicios de terceros\n• Aplicaciones en AWS Marketplace",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Expone servicios mediante VPC Endpoint Services.",
+      "Los consumidores acceden a través de Interface VPC Endpoints.",
+      "No requiere VPC Peering, Internet Gateway ni NAT.",
+      "Arquitectura de PrivateLink:.",
+      "Proveedor: Crea un Endpoint Service (respaldado por un NLB)",
+      "Consumidor: Crea un Interface VPC Endpoint.",
+      "Conexión: Privada, dentro de la red de AWS.",
+      "Beneficios:.",
+      "Gestión de red simplificada.",
+      "Sin problemas de superposición de CIDR.",
+      "Mayor seguridad (conectividad privada)",
+      "Escalable (miles de consumidores)",
+      "Casos de uso:.",
+      "Aplicaciones SaaS.",
+      "Servicios compartidos.",
+      "Servicios de terceros.",
+      "Aplicaciones en AWS Marketplace."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-19",
+    "q": "Una empresa desea implementar un acelerador global para su aplicación con direcciones IP estáticas y enrutamiento determinístico. ¿Qué servicio debe utilizarse?",
+    "options": {
+      "A": "Amazon CloudFront",
+      "B": "AWS Global Accelerator",
+      "C": "Route 53 con Latency Routing",
+      "D": "Elastic Load Balancing"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Global Accelerator proporciona IPs estáticas anycast\n• Enruta el tráfico a través de la red global de AWS\n• Conmutación por error (failover) rápida y determinística\n• Health checks y failover instantáneo\nGlobal Accelerator vs CloudFront:\n| Característica | Global Accelerator | CloudFront |\n|----------------|--------------------|------------|\n| Caso de uso | Aplicaciones TCP/UDP | Contenido HTTP/HTTPS |\n| Caché | No | Sí |\n| IP estática | Sí (2 anycast) | No |\n| Failover | Instantáneo (< 30 s) | Basado en DNS |\n| Protocolo | TCP, UDP | HTTP, HTTPS, WebSocket |\nBeneficios de Global Accelerator:\n• IPs estáticas (sin cambios de DNS)\n• Enrutamiento por la red de AWS (mejor rendimiento)\n• Enrutamiento basado en estado de salud (health-based)\n• Controles de tráfico (traffic dials) para despliegues blue/green\nCasos de uso:\n• Videojuegos (UDP)\n• IoT\n• VoIP\n• Aplicaciones no HTTP",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Enruta el tráfico a través de la red global de AWS.",
+      "Conmutación por error (failover) rápida y determinística.",
+      "Health checks y failover instantáneo.",
+      "Global Accelerator vs CloudFront:.",
+      "| Característica | Global Accelerator | CloudFront |.",
+      "|----------------|--------------------|------------|.",
+      "| Caso de uso | Aplicaciones TCP/UDP | Contenido HTTP/HTTPS |.",
+      "| Caché | No | Sí |.",
+      "| IP estática | Sí (2 anycast) | No |.",
+      "| Failover | Instantáneo (< 30 s) | Basado en DNS |.",
+      "| Protocolo | TCP, UDP | HTTP, HTTPS, WebSocket |.",
+      "Beneficios de Global Accelerator:.",
+      "IPs estáticas (sin cambios de DNS)",
+      "Enrutamiento por la red de AWS (mejor rendimiento)",
+      "Enrutamiento basado en estado de salud (health-based).",
+      "Controles de tráfico (traffic dials) para despliegues blue/green.",
+      "Casos de uso:.",
+      "Videojuegos (UDP)",
+      "IoT.",
+      "VoIP.",
+      "Aplicaciones no HTTP."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-20",
+    "q": "Una aplicación web recibe picos repentinos de tráfico. La empresa desea proteger los servidores backend contra la sobrecarga. ¿Qué debe implementarse a nivel de Network ACL?",
+    "options": {
+      "A": "Permitir todo el tráfico",
+      "B": "Limitación de tasa (rate limiting)",
+      "C": "Connection draining",
+      "D": "Las NACLs no admiten limitación de tasa; usar WAF"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "• Las NACLs proporcionan reglas básicas de permitir/denegar (allow/deny)\n• No tienen capacidades de limitación de tasa (rate limiting)\n• AWS WAF proporciona limitación de tasa (rate limiting)\nSoluciones de limitación de tasa:\n| Servicio | Nivel | Capacidad |\n|----------|-------|-----------|\n| AWS WAF | Aplicación (L7) | Reglas basadas en tasa (rate-based) |\n| API Gateway | API | Throttling |\n| Shield Advanced | Red | Mitigación de DDoS |\n| NACL | Red (L4) | Sin limitación de tasa |\nRegla basada en tasa de WAF:\n• Bloquea IPs que excedan un umbral de solicitudes\n• Ventana de tiempo de 5 minutos\n• Ejemplo: Bloquear si hay > 2000 solicitudes en 5 minutos\nBuenas prácticas para picos de tráfico:\n1. Auto Scaling para capacidad\n2. WAF para limitación de tasa\n3. CloudFront para caché\n4. ElastiCache para sesiones/datos",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Las NACLs proporcionan reglas básicas de permitir/denegar (allow/deny).",
+      "No tienen capacidades de limitación de tasa (rate limiting).",
+      "AWS WAF proporciona limitación de tasa (rate limiting).",
+      "Soluciones de limitación de tasa:.",
+      "| Servicio | Nivel | Capacidad |.",
+      "|----------|-------|-----------|.",
+      "| AWS WAF | Aplicación (L7) | Reglas basadas en tasa (rate-based) |.",
+      "| API Gateway | API | Throttling |.",
+      "| Shield Advanced | Red | Mitigación de DDoS |.",
+      "| NACL | Red (L4) | Sin limitación de tasa |.",
+      "Regla basada en tasa de WAF:.",
+      "Bloquea IPs que excedan un umbral de solicitudes.",
+      "Ventana de tiempo de 5 minutos.",
+      "Ejemplo: Bloquear si hay > 2000 solicitudes en 5 minutos.",
+      "Buenas prácticas para picos de tráfico:.",
+      "1.",
+      "Auto Scaling para capacidad.",
+      "2.",
+      "WAF para limitación de tasa.",
+      "3.",
+      "CloudFront para caché.",
+      "4.",
+      "ElastiCache para sesiones/datos."
+    ],
+    "others": []
+  },
+  {
+    "id": "06-21",
+    "q": "Una empresa de videojuegos móviles necesita ofrecer experiencias multijugador de latencia ultrabaja a usuarios en redes 5G en grandes ciudades. La solución debe ejecutar servicios de cómputo y almacenamiento de AWS en el borde de las redes de telecomunicaciones. ¿Qué servicio de AWS deben utilizar?",
+    "options": {
+      "A": "AWS Wavelength",
+      "B": "Amazon CloudFront",
+      "C": "AWS Outposts",
+      "D": "AWS Direct Connect"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• AWS Wavelength lleva el cómputo y almacenamiento de AWS al borde de las redes 5G\n• Minimiza la latencia al ejecutar cargas de trabajo en las ubicaciones de los proveedores de telecomunicaciones\n• Ideal para aplicaciones móviles, videojuegos, AR/VR e IoT que requieren latencia <10 ms\n• CloudFront es una CDN para contenido estático/dinámico, no cómputo en el borde\n• Outposts es para centros de datos on-premises, no para el borde de redes de telecomunicaciones\n• Direct Connect es para conectividad de red dedicada",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "Minimiza la latencia al ejecutar cargas de trabajo en las ubicaciones de los proveedores de telecomunicaciones.",
+      "Ideal para aplicaciones móviles, videojuegos, AR/VR e IoT que requieren latencia <10 ms.",
+      "CloudFront es una CDN para contenido estático/dinámico, no cómputo en el borde.",
+      "Outposts es para centros de datos on-premises, no para el borde de redes de telecomunicaciones.",
+      "Direct Connect es para conectividad de red dedicada."
+    ],
+    "others": []
+  },
+  {
+    "id": "14-5",
+    "q": "¿Qué característica de VPC proporciona conectividad privada hacia S3 y DynamoDB sin costo?",
+    "options": {
+      "A": "NAT Gateway",
+      "B": "VPC Peering",
+      "C": "Gateway Endpoints",
+      "D": "Interface Endpoints"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "Los Gateway Endpoints para S3 y DynamoDB son gratuitos y se basan en entradas de Route Table.",
+    "module": "Networking",
+    "multi": false,
+    "why": [],
+    "others": []
+  },
+  {
+    "id": "14-6",
+    "q": "Las solicitudes a un ALB orientado a internet (internet-facing) fallan a pesar de tener destinos saludables (healthy targets). ¿Qué es lo más probable que esté mal?",
+    "options": {
+      "A": "La Route Table de la Subnet del ALB carece de una ruta hacia el IGW",
+      "B": "Los targets están en una Subnet pública",
+      "C": "El ALB no tiene una Elastic IP",
+      "D": "Cross-zone LB está deshabilitado"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "El ALB debe estar en Subnets públicas con una ruta 0.0.0.0/0 → IGW.",
+    "module": "Networking",
+    "multi": false,
+    "why": [
+      "El ALB debe estar en Subnets públicas con una ruta 0.0.0.0/0 → IGW."
+    ],
+    "others": []
+  }
+]

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de EC2 SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the IAM, Security, Networking and Storage playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --k2:#1F7F77; --k3:#7150C2;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714;
+  --k2:#4FC1B4; --k3:#B39BFF; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714;
+  --k2:#4FC1B4; --k3:#B39BFF; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+section.lesson>*{min-width:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
+.box>*{min-width:0}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600} td.m{color:var(--amber);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.say b{font-family:var(--f-display);font-size:1.1rem}
+.ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.big{font-family:var(--f-mono);font-size:1.2rem;font-weight:500}
+.big b{color:var(--accent)}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sliders label{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.85rem;font-weight:500}
+.sliders label span{display:flex;justify-content:space-between;gap:8px}
+.sliders label b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.sliders input{accent-color:var(--accent);width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.stat .v{font-family:var(--f-display);font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.8rem;color:var(--muted)}
+
+/* decoder */
+.dec-in{display:flex;gap:8px;flex-wrap:wrap}
+.dec-in input{flex:1;min-width:180px;font-family:var(--f-mono);font-size:1.1rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font-family:var(--f-mono);font-size:.8rem}
+.chip:hover{border-color:var(--accent)}
+.parts{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--f-mono);font-size:1.1rem}
+.parts span{display:grid;gap:4px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);min-width:52px}
+.parts small{font-family:var(--f-body);font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.parts i{font-style:normal;color:var(--muted);align-self:end;padding-bottom:8px}
+.dec-out{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.dec-out li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;font-size:.92rem;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.dec-out li code{color:var(--accent);font-weight:500}
+.err{color:var(--deny);font-size:.9rem}
+
+/* bars */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:.88rem}
+.bar .track{height:16px;border-radius:4px;background:var(--bg);overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:4px;min-width:2px;transition:width .25s}
+.bar.best .fill{background:var(--allow)}
+.bar.best span:first-child{font-weight:600}
+.bar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media (max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 76px}.bar .track{grid-column:1/-1;grid-row:2}}
+
+/* placement */
+.place{display:flex;flex-wrap:wrap;gap:10px}
+.az{flex:1;min-width:150px;border:1px dashed var(--muted);border-radius:10px;padding:10px;display:grid;gap:8px;align-content:start}
+.az .ah{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.racks{display:flex;flex-wrap:wrap;gap:6px}
+.rack{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(2,12px);gap:4px;align-content:start;min-height:52px}
+.rack.wide{grid-template-columns:repeat(4,12px)}
+.rack .rl{grid-column:1/-1;font-size:.62rem;color:var(--muted);font-family:var(--f-mono)}
+.inst{width:12px;height:12px;border-radius:3px;background:var(--accent)}
+.inst.p2{background:var(--k2)} .inst.p3{background:var(--k3)}
+
+/* asg */
+.azrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.azbox{border:1px dashed var(--muted);border-radius:8px;padding:8px;display:grid;gap:6px;align-content:start;min-height:70px}
+.azbox .ah{font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.vms{display:flex;flex-wrap:wrap;gap:4px}
+.vm{width:26px;height:26px;border-radius:5px;background:var(--accent);color:#fff;font-size:.62rem;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.vm.hot{background:var(--deny)}
+.cpu{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.cpu div{height:100%;background:var(--allow);transition:width .25s}
+.cpu.hot div{background:var(--deny)}
+
+/* router */
+.rules{display:grid;gap:6px}
+.rule{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.88rem}
+.rule .p{font-family:var(--f-mono);color:var(--muted);font-size:.8rem}
+.rule .tgt{font-family:var(--f-mono);font-size:.8rem;color:var(--accent)}
+.rule.chk{opacity:.5}
+.rule.win{border-color:var(--allow);background:var(--allow-soft);opacity:1}
+.req{font-family:var(--f-mono);font-size:.85rem;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow-x:auto;white-space:pre}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.86rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>EC2 <span>Playbook</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · instancias, precios, placement, Auto Scaling, balanceadores de carga</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 INSTANCE TYPES -->
+<section class="lesson" data-id="types" data-name="Tipos de instancia">
+  <div class="eyebrow">Lección 1 · 10 min</div>
+  <h2>Un tipo de instancia es una receta de CPU, memoria, disco y red</h2>
+  <p class="lede">El nombre te dice la receta. Aprende a leerlo y la mitad de las preguntas sobre "¿qué instancia?" se responden solas.</p>
+
+  <h3>Decodifica un nombre de instancia</h3>
+  <div class="box">
+    <div class="dec-in"><input id="decIn" value="m7g.large" aria-label="Tipo de instancia" spellcheck="false" autocomplete="off"></div>
+    <div class="chips" id="decChips"></div>
+    <div class="parts" id="decParts"></div>
+    <ul class="dec-out" id="decOut"></ul>
+  </div>
+
+  <h3>Las familias</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Categoría</th><th>Familias</th><th>Úsala para</th><th>Palabra clave en examen</th></tr></thead>
+    <tbody>
+      <tr><td>Propósito general</td><td><code>M</code>, <code>T</code>, <code>Mac</code></td><td>Servidores web, BDs pequeñas, dev/test</td><td>"equilibrado"</td></tr>
+      <tr><td>Optimizadas para cómputo</td><td><code>C</code></td><td>Batch, codificación de video, servidores de juegos, HPC, inferencia ML</td><td>"intensivo en CPU"</td></tr>
+      <tr><td>Optimizadas para memoria</td><td><code>R</code>, <code>X</code>, <code>U</code>, <code>z</code></td><td>Cachés en memoria, grandes BDs relacionales, SAP HANA, big data en tiempo real</td><td>"en memoria", "grandes conjuntos de datos en RAM"</td></tr>
+      <tr><td>Optimizadas para almacenamiento</td><td><code>I</code>, <code>D</code>, <code>H</code></td><td>NoSQL, OLTP, data warehouses, Kafka, HDFS</td><td>"altos IOPS locales", "lecturas secuenciales"</td></tr>
+      <tr><td>Cómputo acelerado</td><td><code>P</code>, <code>G</code>, <code>Trn</code>, <code>Inf</code>, <code>F</code></td><td>Entrenamiento e inferencia de ML, gráficos, FPGA</td><td>"GPU", "machine learning"</td></tr>
+      <tr><td>Optimizadas para HPC</td><td><code>Hpc</code></td><td>Simulaciones fuertemente acopladas a escala</td><td>"HPC"</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cards">
+    <div class="c"><header><h3>T: con ráfagas (burstable)</h3><span class="tag amb">créditos</span></header><p>CPU base económica, gana créditos mientras está inactiva y los gasta en ráfagas. En <b>modo ilimitado (unlimited)</b> puede seguir en ráfaga por un cargo adicional.</p><p class="kw">"con picos, mayormente inactiva" → T. "CPU alta constante" → no T.</p></div>
+    <div class="c"><header><h3>Graviton</h3><span class="tag ok">sufijo g</span></header><p>Procesadores Arm de AWS. Mejor relación precio-rendimiento para la mayoría de cargas Linux. El software debe ser compatible con Arm.</p></div>
+    <div class="c"><header><h3>Nitro System</h3><span class="tag">plataforma</span></header><p>Hipervisor y hardware moderno de AWS. Red y EBS más rápidos, mejor seguridad y requisito para muchas funciones (io2 Block Express, Multi-Attach).</p></div>
+  </div>
+</section>
+
+<!-- 2 LAUNCH & LIFECYCLE -->
+<section class="lesson" data-id="launch" data-name="Lanzamiento y ciclo de vida">
+  <div class="eyebrow">Lección 2 · 12 min</div>
+  <h2>Lanzar una instancia y qué ocurre cuando la detienes</h2>
+
+  <div class="cards">
+    <div class="c"><header><h3>AMI</h3><span class="tag">plantilla</span></header><p>La imagen desde la que arranca una instancia: SO, software, ajustes, mapeo de snapshots de EBS.</p><ul><li><b>Regional.</b> Copia una AMI para usarla en otra Region</li><li>Compártela con otras cuentas o publícala en Marketplace</li><li>Golden AMI = software preinstalado para arranque rápido</li><li><b>EC2 Image Builder</b> automatiza la construcción y prueba de AMIs</li></ul></div>
+    <div class="c"><header><h3>User data</h3><span class="tag">script de arranque</span></header><p>Un script que se ejecuta como root solo en el <b>primer arranque</b> (por defecto). Instala paquetes y descarga configuración.</p><p class="kw">¿Arranque lento por user data? Hornéalo en una AMI.</p></div>
+    <div class="c"><header><h3>Instance metadata (IMDS)</h3><span class="tag">169.254.169.254</span></header><p>La instancia consulta información sobre sí misma: ID, AZ, IPs, credenciales del rol, user data.</p><p class="kw"><b>IMDSv2</b> requiere un token de sesión (PUT primero). Exígelo para bloquear el robo de credenciales por SSRF.</p></div>
+    <div class="c"><header><h3>Launch Template</h3><span class="tag ok">usa esto</span></header><p>Configuración de lanzamiento guardada: AMI, tipo, clave, Security Groups, user data, rol. Versionada. Usada por Auto Scaling, EC2 Fleet y Spot Fleet. Launch Configurations son la versión antigua y obsoleta.</p></div>
+  </div>
+
+  <h3>Detener, hibernar, terminar: ¿qué sobrevive?</h3>
+  <div class="box">
+    <div class="tg"><span class="t">Acción</span><div class="seg" id="lcAct"></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Elemento</th><th>Después de la acción</th></tr></thead>
+      <tbody id="lcBody"></tbody>
+    </table></div>
+    <p class="say" id="lcSay"></p>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>Reglas de hibernación</h3><ul><li>La RAM se escribe en el volumen <b>EBS raíz cifrado</b></li><li>La RAM debe caber en el volumen raíz (máx. 150 GB de RAM)</li><li>Hasta 60 días hibernada</li><li>Úsala para apps de arranque lento que necesitan memoria precargada</li></ul></div>
+    <div class="c"><h3>Termination protection</h3><p>Bloquea la terminación accidental desde la consola o API. No impide que Auto Scaling termine la instancia, ni un apagado desde el SO si el comportamiento es "terminate".</p></div>
+    <div class="c"><h3>Acceso</h3><p>Par de claves para SSH, <b>EC2 Instance Connect</b> (clave temporal enviada vía IAM) o <b>Session Manager</b> (sin puerto 22, sin claves).</p></div>
+  </div>
+</section>
+
+<!-- 3 PRICING -->
+<section class="lesson" data-id="pricing" data-name="Opciones de compra">
+  <div class="eyebrow">Lección 3 · 15 min · muy evaluado</div>
+  <h2>Siete formas de pagar por la misma instancia</h2>
+  <p class="lede">Intercambias flexibilidad por descuento. El examen te da una carga de trabajo y pide la opción más barata que cumpla los requisitos.</p>
+
+  <div class="tablewrap"><table id="payT">
+    <thead><tr><th>Opción</th><th>Descuento</th><th>Compromiso</th><th>Ideal para</th></tr></thead>
+    <tbody>
+      <tr data-o="od"><td>On-Demand</td><td>—</td><td>Ninguno, pago por segundo (Linux)</td><td>Corto plazo, impredecible, no puede interrumpirse</td></tr>
+      <tr data-o="spot"><td>Spot Instances</td><td class="num">hasta 90%</td><td>Ninguno. AWS puede reclamar con aviso de 2 minutos</td><td>Tolerante a fallos, flexible: batch, CI, big data, web sin estado</td></tr>
+      <tr data-o="ri"><td>Reserved Instances</td><td class="num">hasta 72%</td><td>1 o 3 años, configuración específica de instancia</td><td>Cargas estables 24/7</td></tr>
+      <tr data-o="isp"><td>EC2 Instance Savings Plan</td><td class="num">hasta 72%</td><td>$/hora por 1 o 3 años, una familia en una Region</td><td>Uso estable de una familia, cualquier tamaño, SO o AZ</td></tr>
+      <tr data-o="csp"><td>Compute Savings Plan</td><td class="num">hasta 66%</td><td>$/hora por 1 o 3 años, cualquier familia, Region, SO</td><td>Instancias cambiantes; también cubre Fargate y Lambda</td></tr>
+      <tr data-o="cr"><td>On-Demand Capacity Reservation</td><td>Ninguno por sí sola</td><td>Ninguno, cancela en cualquier momento; se factura se use o no</td><td>Capacidad garantizada en una AZ (eventos, DR)</td></tr>
+      <tr data-o="dh"><td>Dedicated Host</td><td>—</td><td>On-Demand o reservado</td><td>Licencias BYOL por socket/núcleo, cumplimiento, visibilidad del host</td></tr>
+      <tr data-o="di"><td>Dedicated Instance</td><td>—</td><td>On-Demand o reservado</td><td>Hardware no compartido con otros clientes, sin control del host</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>¿Qué opción elegir?</h3>
+  <div class="chips" id="payPicks"></div>
+  <p class="say" id="paySay"></p>
+
+  <h3>¿Cuándo compensa un compromiso?</h3>
+  <div class="box">
+    <div class="ctrl"><span class="big">corre <b id="hrsV">24</b> h / día</span><input type="range" id="hrsR" min="1" max="24" value="24" aria-label="Horas al día que corre la instancia"></div>
+    <div class="bars" id="payBars"></div>
+    <p class="hint">Ejemplo de instancia a $0.10/hora On-Demand, 730 horas al mes, usando el descuento máximo de cada opción. Un compromiso se factura cada hora corra o no la instancia. Spot puede ser interrumpido.</p>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>Detalles de RI</h3><ul><li><b>Standard</b>: mayor descuento, puede cambiar de AZ y tamaño dentro de la familia; se puede vender en el RI Marketplace</li><li><b>Convertible</b>: hasta 66%, se puede cambiar por otra familia, SO o tenencia</li><li>Pago total, parcial o sin pago inicial (más pago inicial = más descuento)</li><li>La RI <b>Zonal</b> también reserva capacidad en esa AZ; la RI <b>Regional</b> no</li></ul></div>
+    <div class="c"><h3>Detalles de Spot</h3><ul><li>Aviso de interrupción de 2 minutos (metadata + EventBridge)</li><li>Al interrumpir: terminar, detener o hibernar</li><li><b>Spot Fleet / EC2 Fleet</b>: mezcla tipos y AZs; usa la estrategia <b>price-capacity-optimized</b></li><li>Cancelar una solicitud Spot no termina las instancias ya en ejecución</li><li>Nunca para bases de datos ni cargas con estado que no puedas perder</li></ul></div>
+    <div class="c"><h3>Extras de capacidad</h3><ul><li>Capacity Reservation + RI regional o Savings Plan = capacidad <i>y</i> descuento</li><li><b>Capacity Blocks for ML</b>: reserva instancias con GPU para un rango de fechas futuro</li></ul></div>
+  </div>
+</section>
+
+<!-- 4 PLACEMENT & NETWORKING -->
+<section class="lesson" data-id="placement" data-name="Placement y red">
+  <div class="eyebrow">Lección 4 · 10 min</div>
+  <h2>Placement Groups: decide qué tan cerca se ubican las instancias</h2>
+  <p class="lede">Muy cerca = red rápida, riesgo compartido. Muy separadas = fallos aislados.</p>
+
+  <div class="box">
+    <div class="tg"><span class="t">Estrategia de Placement</span><div class="seg" id="pgSeg"></div></div>
+    <div class="place" id="pgDraw"></div>
+    <p class="say" id="pgSay"></p>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Cluster</th><th>Spread</th><th>Partition</th></tr></thead>
+    <tbody>
+      <tr><td>Disposición</td><td>Muy juntas, en una sola AZ</td><td>Cada instancia en hardware distinto</td><td>Grupos de racks ("particiones") que no comparten nada</td></tr>
+      <tr><td>Alcance</td><td>Una sola AZ</td><td>Múltiples AZs</td><td>Múltiples AZs</td></tr>
+      <tr><td>Límite</td><td>Capacidad de la AZ</td><td class="num">7 instancias en ejecución por AZ por grupo</td><td class="num">7 particiones por AZ, cientos de instancias</td></tr>
+      <tr><td>Ventaja</td><td>Menor latencia, mayor rendimiento</td><td>Mínimo fallo correlacionado</td><td>Grandes sistemas distribuidos conscientes de rack</td></tr>
+      <tr><td>Desventaja</td><td>Un fallo de rack o AZ afecta a todas</td><td>Solo grupos pequeños</td><td>Las instancias en una misma partición comparten riesgo</td></tr>
+      <tr><td>Uso en examen</td><td>HPC, trabajos fuertemente acoplados</td><td>Unas pocas instancias críticas</td><td>HDFS, HBase, Cassandra, Kafka</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Red de instancias</h3>
+  <div class="cards">
+    <div class="c"><h3>ENI</h3><p>Tarjeta de red virtual: IPs privadas, MAC, Security Groups. Mueve una ENI secundaria a una instancia standby en la misma AZ para un failover rápido.</p></div>
+    <div class="c"><h3>IP pública vs Elastic IP</h3><p>La IPv4 pública autoasignada <b>cambia al detener/iniciar</b>. Una Elastic IP es estática hasta que la liberas. Toda IPv4 pública se factura por hora.</p></div>
+    <div class="c"><h3>ENA (enhanced networking)</h3><p>Red SR-IOV, mayor ancho de banda (100 Gbps o más), menor latencia y más paquetes por segundo. Activada por defecto en instancias actuales.</p></div>
+    <div class="c"><h3>EFA</h3><p>Elastic Fabric Adapter: ENA más bypass del SO para HPC y ML usando MPI o NCCL. Combínalo con un Cluster Placement Group.</p><p class="kw">"HPC, fuertemente acoplado, MPI" → EFA</p></div>
+  </div>
+</section>
+
+<!-- 5 AUTO SCALING -->
+<section class="lesson" data-id="asg" data-name="Auto Scaling">
+  <div class="eyebrow">Lección 5 · 15 min</div>
+  <h2>Auto Scaling Groups añaden y eliminan instancias por ti</h2>
+  <p class="lede">Defines mínimo, máximo y una política. El grupo mantiene saludable la cantidad deseada, distribuida entre AZs.</p>
+
+  <h3>Simulador de Target Tracking</h3>
+  <div class="box">
+    <div class="sliders">
+      <label for="aTarget"><span>CPU promedio objetivo <b id="aTargetV"></b></span><input type="range" id="aTarget" min="30" max="90" step="5" value="50"></label>
+      <label for="aMin"><span>Mínimo <b id="aMinV"></b></span><input type="range" id="aMin" min="1" max="6" value="2"></label>
+      <label for="aMax"><span>Máximo <b id="aMaxV"></b></span><input type="range" id="aMax" min="3" max="12" value="9"></label>
+      <label for="aLoad"><span>Tráfico total (carga de CPU) <b id="aLoadV"></b></span><input type="range" id="aLoad" min="0" max="900" step="10" value="230"></label>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="aDes"></div><div class="k">Instancias deseadas</div></div>
+      <div class="stat"><div class="v" id="aCpu"></div><div class="k">CPU promedio por instancia</div></div>
+    </div>
+    <div class="azrow" id="aAz"></div>
+    <p class="say" id="aSay"></p>
+    <p class="hint">Tráfico 230 = el trabajo de 2.3 instancias corriendo al 100% de CPU. Deseadas = tráfico ÷ objetivo, redondeado hacia arriba, mantenido entre mínimo y máximo.</p>
+  </div>
+
+  <h3>Políticas de escalado</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Política</th><th>Cómo funciona</th><th>Palabra clave en examen</th></tr></thead>
+    <tbody>
+      <tr><td>Target tracking</td><td>Mantiene una métrica en un valor, como un termostato. AWS crea las alarmas</td><td>"mantener la CPU promedio en 50%"</td></tr>
+      <tr><td>Step scaling</td><td>Umbrales de alarmas de CloudWatch añaden o quitan distintas cantidades</td><td>"añadir 2 al 70%, añadir 4 al 90%"</td></tr>
+      <tr><td>Simple scaling</td><td>Un ajuste por alarma, luego espera el cooldown</td><td>Más antigua, rara vez es la mejor respuesta</td></tr>
+      <tr><td>Scheduled</td><td>Cambia min/max/desired en horarios fijos</td><td>"todos los lunes a las 9:00"</td></tr>
+      <tr><td>Predictive</td><td>Pronóstico ML a partir del historial, escala antes de patrones diarios/semanales</td><td>"patrón recurrente, escalar antes de que llegue la carga"</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Buenas métricas: CPUUtilization, ALB RequestCountPerTarget, red entrante/saliente o una métrica personalizada como cola de SQS por instancia.</p>
+
+  <div class="cards">
+    <div class="c"><h3>Health checks</h3><p>Por defecto: solo comprobaciones de estado de EC2. Activa <b>ELB health checks</b> para que el ASG reemplace instancias cuya app falla detrás del balanceador. El grace period da tiempo a que arranquen.</p></div>
+    <div class="c"><h3>Cooldown y warm-up</h3><p>Cooldown por defecto de 300 s evita escalados extra mientras inician nuevas instancias. Instance warm-up excluye instancias nuevas de las métricas hasta estar listas.</p></div>
+    <div class="c"><h3>Lifecycle hooks</h3><p>Pausa una instancia en <code>Pending:Wait</code> o <code>Terminating:Wait</code> para ejecutar scripts: instalar software o copiar logs antes de terminarla.</p></div>
+    <div class="c"><h3>Orden de terminación</h3><p>Por defecto: primero equilibra AZs (elimina de la AZ con más instancias), luego la Launch Template o configuración más antigua.</p></div>
+    <div class="c"><h3>Mixed instances policy</h3><p>Un solo ASG con varios tipos de instancia y mezcla de On-Demand y Spot (p. ej., base de 2 On-Demand y el resto 70% Spot).</p></div>
+    <div class="c"><h3>Warm pools e instance refresh</h3><p><b>Warm pool</b>: instancias detenidas preinicializadas para escalar rápido. <b>Instance refresh</b>: despliega gradualmente una nueva AMI o Launch Template.</p></div>
+  </div>
+  <div class="remember"><b>Los ASGs son regionales, no globales.</b> Abarcan AZs dentro de una Region. Para multi-Region, ejecuta un ASG en cada Region y enruta con Route 53 o Global Accelerator.</div>
+</section>
+
+<!-- 6 LOAD BALANCERS -->
+<section class="lesson" data-id="elb" data-name="Load Balancers">
+  <div class="eyebrow">Lección 6 · 15 min</div>
+  <h2>Elastic Load Balancing: distribuye tráfico y sobrevive a fallos</h2>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>ALB</th><th>NLB</th><th>GWLB</th></tr></thead>
+    <tbody>
+      <tr><td>Capa OSI</td><td>7 (HTTP, HTTPS, gRPC, WebSocket)</td><td>4 (TCP, UDP, TLS)</td><td>3 (paquetes IP, GENEVE puerto 6081)</td></tr>
+      <tr><td>Enrutamiento</td><td>Ruta (path), host, encabezado, método, query string, IP origen</td><td>Puerto</td><td>Hacia flota de appliances</td></tr>
+      <tr><td>Targets</td><td>Instancias, IPs, Lambda, contenedores</td><td>Instancias, IPs, ALB</td><td>Appliances de firewall / IDS</td></tr>
+      <tr><td>IP estática</td><td class="n">No, solo nombre DNS</td><td class="y">Una por AZ, puede usar Elastic IPs</td><td>—</td></tr>
+      <tr><td>IP del cliente</td><td>En el encabezado <code>X-Forwarded-For</code></td><td>Preservada</td><td>Preservada</td></tr>
+      <tr><td>Rendimiento</td><td>Muy alto</td><td>Millones de solicitudes/s, latencia ultrabaja</td><td>—</td></tr>
+      <tr><td>Extras</td><td>AWS WAF, auth Cognito/OIDC, redirecciones, respuestas fijas</td><td>Endpoint services de AWS PrivateLink</td><td>Inspección transparente</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Classic Load Balancer (CLB) es heredado. En el examen casi nunca es la respuesta correcta.</p>
+
+  <h3>Reglas de listener de ALB</h3>
+  <div class="box">
+    <div class="tg"><span class="t">Solicitud entrante</span><div class="seg" id="rReq"></div></div>
+    <div class="req" id="rShow"></div>
+    <div class="rules" id="rRules"></div>
+    <p class="hint">Las reglas se evalúan en orden de prioridad. La primera coincidencia gana; si nada coincide → acción por defecto.</p>
+  </div>
+
+  <h3>Cross-zone load balancing</h3>
+  <div class="box">
+    <div class="sliders">
+      <label for="xA"><span>Instancias en AZ-a <b id="xAV"></b></span><input type="range" id="xA" min="1" max="10" value="2"></label>
+      <label for="xB"><span>Instancias en AZ-b <b id="xBV"></b></span><input type="range" id="xB" min="1" max="10" value="8"></label>
+    </div>
+    <div class="tg"><span class="t">Cross-zone load balancing</span><div class="seg" id="xSeg"></div></div>
+    <div class="bars" id="xBars"></div>
+    <p class="say" id="xSay"></p>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>Health checks</h3><p>El balanceador envía solicitudes a una ruta (p. ej. <code>/health</code>). Los targets no saludables dejan de recibir tráfico hasta pasar de nuevo.</p></div>
+    <div class="c"><h3>Deregistration delay</h3><p>(Connection draining.) Un target en proceso de retiro finaliza primero las solicitudes en curso. Por defecto 300 s, rango 0–3600.</p></div>
+    <div class="c"><h3>Sticky sessions</h3><p>Mismo usuario → mismo target. ALB usa cookies (por duración o de la app). Puede desequilibrar la carga. Mejor: guardar sesiones en ElastiCache o DynamoDB.</p></div>
+    <div class="c"><h3>SSL/TLS y SNI</h3><p>Termina HTTPS en el LB con un certificado de ACM. <b>SNI</b> permite que ALB y NLB sirvan muchos dominios con múltiples certificados en un solo listener.</p></div>
+    <div class="c"><h3>Security Groups</h3><p>Permite puertos 80/443 desde internet al ALB. Las instancias permiten tráfico <b>solo desde el Security Group del ALB</b>.</p></div>
+    <div class="c"><h3>¿Necesitas IPs estáticas para un ALB?</h3><p>Coloca Global Accelerator (o un NLB) delante de él.</p></div>
+  </div>
+</section>
+
+<!-- 7 GAME -->
+<section class="lesson" data-id="practice" data-name="Elige la opción">
+  <div class="eyebrow">Lección 7 · juego</div>
+  <h2>Elige la opción correcta</h2>
+  <p class="lede">18 escenarios sobre precios, placement, escalado y balanceo de carga.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 8 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Quiz de examen">
+  <div class="eyebrow">Lección 8 · estilo examen</div>
+  <h2>Preguntas de EC2 estilo SAA</h2>
+  <p class="lede">20 preguntas al estilo del examen real.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Hoja de referencia: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación de lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('ec2pb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('ec2pb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const seg=(el,opts,cur)=>{el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${o===cur}">${o}</button>`).join('')};
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab','types'));
+
+  /* 1 decoder */
+  const FAM={t:'Propósito general, CPU con ráfagas (burstable)',m:'Propósito general, equilibrada',mac:'macOS en hardware Apple',c:'Optimizada para cómputo',r:'Optimizada para memoria',x:'Optimizada para memoria, RAM muy grande',u:'Alta memoria (terabytes de RAM)',z:'Optimizada para memoria, alta frecuencia de CPU',i:'Optimizada para almacenamiento, SSD NVMe local rápido',d:'Optimizada para almacenamiento, HDD local denso',h:'Optimizada para almacenamiento, alto rendimiento HDD',p:'Acelerada: GPUs para entrenamiento ML y HPC',g:'Acelerada: GPUs para gráficos e inferencia',inf:'Acelerada: chips AWS Inferentia para inferencia ML',trn:'Acelerada: chips AWS Trainium para entrenamiento ML',f:'Acelerada: FPGA',hpc:'Optimizada para HPC',vt:'Acelerada: transcodificación de video'};
+  const ATT={g:'Procesador AWS Graviton (Arm)',a:'Procesador AMD',i:'Procesador Intel',d:'Discos locales NVMe Instance Store',n:'Mayor ancho de banda de red',e:'Memoria o almacenamiento extra',z:'Alta frecuencia de CPU',b:'Mayor rendimiento de EBS',q:'Aceleradores de inferencia Qualcomm'};
+  const EX=['t3.micro','m7g.large','c7gn.xlarge','r6id.2xlarge','i4i.4xlarge','x2idn.metal','p5.48xlarge','inf2.xlarge','m7i-flex.large','hpc7g.16xlarge'];
+  $('#decChips').innerHTML=EX.map(e=>`<button type="button" class="chip">${e}</button>`).join('');
+  $('#decChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){$('#decIn').value=b.textContent;decode()}});
+  function sizeTxt(s){if(s==='metal')return 'Bare metal: todo el servidor físico, sin hipervisor';const m={nano:'la más pequeña',micro:'muy pequeña',small:'pequeña',medium:'mediana',large:'2 vCPU en la mayoría de familias (la memoria depende de la familia)',xlarge:'2× large'};if(m[s])return 'Tamaño '+s+': '+m[s];const n=s.match(/^(\d+)xlarge$/);return n?`${n[1]}× xlarge, alrededor de ${n[1]*4} vCPU en la mayoría de familias`:'Tamaño'}
+  function decode(){
+    const v=$('#decIn').value.trim().toLowerCase();
+    const m=v.match(/^(mac|inf|trn|hpc|vt|[a-z])(\d+)([a-z]*)(-flex)?\.([a-z0-9]+)$/);
+    if(!m||!FAM[m[1]]){$('#decParts').innerHTML='';$('#decOut').innerHTML='<li class="err" style="display:block">Prueba un nombre como m7g.large o c6in.2xlarge.</li>';return}
+    const [,f,g,a,flex,s]=m;
+    $('#decParts').innerHTML=`<span><small>familia</small>${f}</span><span><small>generación</small>${g}</span>${a?`<span><small>atributos</small>${a}</span>`:''}${flex?`<span><small>variante</small>${flex.slice(1)}</span>`:''}<i>.</i><span><small>tamaño</small>${s}</span>`;
+    const rows=[[f,FAM[f]],[g,`Generación ${g}. Cuanto más alta, más reciente y normalmente mejor relación precio-rendimiento`]];
+    [...a].forEach(ch=>rows.push([ch,ATT[ch]||'Atributo']));
+    if(flex)rows.push(['flex','Flex: más económica, puede correr a CPU completa la mayor parte del tiempo; buena para cargas generales']);
+    rows.push([s,sizeTxt(s)]);
+    $('#decOut').innerHTML=rows.map(r=>`<li><code>${esc(r[0])}</code><span>${r[1]}</span></li>`).join('');
+  }
+  $('#decIn').addEventListener('input',decode);decode();
+
+  /* 2 lifecycle */
+  const ROWS=['Facturación de cómputo','Datos del volumen EBS raíz','Volúmenes EBS adicionales','Datos de Instance Store','Contenido de RAM','IPv4 privada','IPv4 pública autoasignada','Elastic IP'];
+  const ACT={
+    'Reiniciar':[['m','Continúa'],['y','Se conserva'],['y','Se conserva'],['y','Se conserva'],['n','Se pierde'],['y','Se conserva'],['y','Se conserva'],['y','Se conserva']],
+    'Detener':[['y','Se detiene (EBS sigue facturando)'],['y','Se conserva'],['y','Se conserva'],['n','Se pierde'],['n','Se pierde'],['y','Se conserva'],['n','Se libera; nueva IP al iniciar'],['y','Permanece asociada']],
+    'Hibernar':[['y','Se detiene (EBS sigue facturando)'],['y','Se conserva'],['y','Se conserva'],['n','Se pierde'],['y','Se guarda en EBS raíz y se restaura al iniciar'],['y','Se conserva'],['n','Se libera; nueva IP al iniciar'],['y','Permanece asociada']],
+    'Terminar':[['y','Se detiene'],['n','Se elimina (DeleteOnTermination = true por defecto)'],['y','Se conserva (DeleteOnTermination = false por defecto)'],['n','Se pierde'],['n','Se pierde'],['n','Se libera'],['n','Se libera'],['m','Se desasocia; sigue siendo tuya y facturando']]
+  };
+  const SAYS={'Reiniciar':'Mismo host, todo igual. Solo se vacía la memoria.','Detener':'La instancia puede arrancar en otro host físico, por eso los datos de Instance Store desaparecen. Usa una Elastic IP si la dirección debe mantenerse fija.','Hibernar':'Como cerrar la tapa de un portátil: arranca de nuevo con la app y la memoria exactamente como estaban.','Terminar':'Se elimina para siempre. Configura DeleteOnTermination = false en el volumen raíz si necesitas conservarlo.'};
+  let act='Detener';
+  function lc(){seg($('#lcAct'),Object.keys(ACT),act);$('#lcBody').innerHTML=ROWS.map((r,i)=>`<tr><td>${r}</td><td class="${ACT[act][i][0]}">${ACT[act][i][1]}</td></tr>`).join('');$('#lcSay').textContent=SAYS[act]}
+  $('#lcAct').addEventListener('click',e=>{const b=e.target.closest('button');if(b){act=b.textContent;lc()}});lc();
+
+  /* 3 pay picker */
+  const PP=[
+    ['App web estable 24/7 por 3 años, mismo tipo de instancia','ri','Reserved Instances (Standard, 3 años) o EC2 Instance Savings Plan: hasta 72% de descuento.'],
+    ['Uso estable pero cambiarán familias, Regions y Fargate/Lambda','csp','Compute Savings Plan: hasta 66%, aplica a todas las familias, Regions, Fargate y Lambda.'],
+    ['Trabajos batch que pueden reiniciarse si se detienen','spot','Spot Instances: hasta 90% de descuento. Diseña para el aviso de interrupción de 2 minutos.'],
+    ['Una prueba de 3 semanas con uso impredecible','od','On-Demand: sin compromiso, pagas solo por lo que corre.'],
+    ['Licencias facturadas por núcleo físico de CPU (BYOL)','dh','Dedicated Host: ves sockets y núcleos, y puedes mantener instancias en el mismo host.'],
+    ['Cumplimiento exige hardware no compartido, sin requisitos de licencia','di','Dedicated Instances: hardware exclusivo para tu cuenta, más barato y simple que Dedicated Hosts.'],
+    ['Garantizar que haya capacidad en una AZ en Black Friday','cr','On-Demand Capacity Reservation, sin compromiso a largo plazo. Combina con Savings Plan para descuento.'],
+    ['Base de datos que corre 24/7 y no puede interrumpirse','ri','Reserved Instances o Savings Plan. Nunca Spot para una base de datos con estado.']
+  ];
+  $('#payPicks').innerHTML=PP.map((p,i)=>`<button type="button" class="chip" data-i="${i}" style="font-family:var(--f-body)">${p[0]}</button>`).join('');
+  function pay(i){$('#payPicks').querySelectorAll('.chip').forEach(b=>{const on=+b.dataset.i===i;b.style.background=on?'var(--accent)':'';b.style.color=on?'#fff':'';b.style.borderColor=on?'var(--accent)':''});
+    document.querySelectorAll('#payT tbody tr').forEach(r=>r.classList.toggle('hi',r.dataset.o===PP[i][1]||(PP[i][1]==='ri'&&r.dataset.o==='isp')));$('#paySay').innerHTML='<b>Respuesta:</b> '+PP[i][2]}
+  $('#payPicks').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)pay(+b.dataset.i)});pay(0);
+
+  /* 3 cost bars */
+  function bars(){
+    const hpd=+$('#hrsR').value;$('#hrsV').textContent=hpd;
+    const used=hpd*730/24,p=.10;
+    const B=[['On-Demand',p*used],['Spot (hasta 90% dto.)',p*.10*used],['Compute SP, 3 años (66%)',p*.34*730],['RI / EC2 Instance SP, 3 años (72%)',p*.28*730]];
+    const max=Math.max(...B.map(b=>b[1])),min=Math.min(...B.slice(0,1).concat(B.slice(2)).map(b=>b[1]));
+    $('#payBars').innerHTML=B.map((b,i)=>`<div class="bar${i!==1&&b[1]===min?' best':''}"><span>${b[0]}</span><div class="track"><div class="fill" style="width:${(b[1]/max*100).toFixed(1)}%"></div></div><span class="val">$${fmt(b[1],2)}</span></div>`).join('')+
+      `<p class="hint">${hpd*1<24*.28?'Con este uso On-Demand supera a cualquier compromiso.':hpd<24*.34?'El compromiso del 72% gana por poco; el plan del 66% sigue perdiendo frente a On-Demand.':'Los compromisos ganan. Punto de equilibrio: ~6.7 h/día para 72% dto., 8.2 h/día para 66% dto.'}</p>`;
+  }
+  $('#hrsR').addEventListener('input',bars);bars();
+
+  /* 4 placement */
+  const PG={
+    Cluster:'Todas las instancias agrupadas en una misma zona de racks en una sola AZ. 10–100 Gbps entre ellas, latencia mínima. Si ese hardware falla, fallan todas.',
+    Spread:'Cada instancia en su propio rack con su propia energía y red. Máximo 7 instancias en ejecución por AZ por grupo.',
+    Partition:'Instancias agrupadas en particiones; cada partición tiene sus propios racks. Un fallo de rack afecta solo a una partición. La instancia puede leer su número de partición desde metadata para que Kafka o HDFS ubiquen réplicas de forma inteligente.'
+  };
+  let pg='Cluster';
+  function place(){
+    seg($('#pgSeg'),Object.keys(PG),pg);
+    const inst=(n,c='')=>Array(n).fill(`<span class="inst ${c}"></span>`).join('');
+    let html='';
+    if(pg==='Cluster')html=`<div class="az"><span class="ah">AZ-a</span><div class="racks"><div class="rack wide"><span class="rl">rack 1</span>${inst(12)}</div></div></div><div class="az"><span class="ah">AZ-b</span><div class="racks"></div></div>`;
+    if(pg==='Spread')html=['a','b'].map(z=>`<div class="az"><span class="ah">AZ-${z}</span><div class="racks">${[1,2,3,4,5,6,7].map(r=>`<div class="rack"><span class="rl">r${r}</span>${inst(1)}</div>`).join('')}</div></div>`).join('');
+    if(pg==='Partition')html=['a','b'].map(z=>`<div class="az"><span class="ah">AZ-${z}</span><div class="racks">${[1,2,3].map(p=>`<div class="rack wide"><span class="rl">partición ${z==='a'?p:p+3}</span>${inst(8,'p'+p)}</div>`).join('')}</div></div>`).join('');
+    $('#pgDraw').innerHTML=html;$('#pgSay').textContent=PG[pg];
+  }
+  $('#pgSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pg=b.textContent;place()}});place();
+
+  /* 5 ASG */
+  function asg(){
+    let t=+$('#aTarget').value,mn=+$('#aMin').value,mx=+$('#aMax').value,ld=+$('#aLoad').value;
+    if(mx<mn){mx=mn;$('#aMax').value=mx}
+    $('#aTargetV').textContent=t+'%';$('#aMinV').textContent=mn;$('#aMaxV').textContent=mx;$('#aLoadV').textContent=ld;
+    const raw=Math.ceil(ld/t)||0,des=Math.min(mx,Math.max(mn,raw)),cpu=des?ld/des:0,hot=cpu>t+0.5;
+    $('#aDes').textContent=des;$('#aCpu').textContent=fmt(Math.min(cpu,100),0)+'%'+(cpu>100?' (sobrecargado)':'');
+    const per=[0,0,0];for(let i=0;i<des;i++)per[i%3]++;
+    $('#aAz').innerHTML=per.map((n,i)=>`<div class="azbox"><span class="ah">AZ-${'abc'[i]}</span><div class="vms">${Array(n).fill(`<span class="vm${hot?' hot':''}">${Math.round(Math.min(cpu,100))}</span>`).join('')}</div><div class="cpu${hot?' hot':''}"><div style="width:${Math.min(cpu,100)}%"></div></div></div>`).join('');
+    let s;
+    if(raw>mx)s=`<b>Tope en el máximo.</b> Necesita ${raw} instancias para mantener ${t}%, pero el máximo es ${mx}. La CPU va sobrecargada. Aumenta el máximo.`;
+    else if(raw<mn)s=`<b>Mantenido en el mínimo.</b> El tráfico es bajo, pero el grupo nunca baja de ${mn}. Ese es tu piso de disponibilidad.`;
+    else s=`<b>En objetivo.</b> ${des} instancias mantienen la CPU promedio en o por debajo de ${t}%. Las instancias están equilibradas entre AZs.`;
+    $('#aSay').innerHTML=s;
+  }
+  ['#aTarget','#aMin','#aMax','#aLoad'].forEach(id=>$(id).addEventListener('input',asg));asg();
+
+  /* 6 ALB router */
+  const RULES=[
+    {p:1,c:'Host es api.shop.example',t:'tg-api',m:r=>r.host==='api.shop.example'},
+    {p:2,c:'Ruta es /images/*',t:'tg-images',m:r=>r.path.startsWith('/images/')},
+    {p:3,c:'Encabezado X-Beta: true',t:'tg-beta',m:r=>r.beta},
+    {p:4,c:'Query string platform=mobile',t:'tg-mobile',m:r=>/[?&]platform=mobile/.test(r.path)},
+    {p:'def',c:'Acción por defecto',t:'tg-web',m:()=>true}
+  ];
+  const REQ={
+    'Inicio':{host:'shop.example',path:'/'},
+    'Imagen de producto':{host:'shop.example',path:'/images/shoe.jpg'},
+    'Llamada API':{host:'api.shop.example',path:'/images/list'},
+    'Tester beta':{host:'shop.example',path:'/cart',beta:true},
+    'App móvil':{host:'shop.example',path:'/home?platform=mobile'}
+  };
+  let rq='Imagen de producto';
+  function route(){
+    seg($('#rReq'),Object.keys(REQ),rq);const r=REQ[rq];
+    $('#rShow').textContent=`GET ${r.path} HTTP/1.1\nHost: ${r.host}${r.beta?'\nX-Beta: true':''}`;
+    const win=RULES.findIndex(x=>x.m(r));
+    $('#rRules').innerHTML=RULES.map((x,i)=>`<div class="rule ${i===win?'win':i<win?'chk':''}"><span class="p">${x.p==='def'?'última':'#'+x.p}</span><span>${x.c}${i<win?' · sin coincidencia':''}${i===win?' · <b>coincide</b>':''}</span><span class="tgt">→ ${x.t}</span></div>`).join('');
+  }
+  $('#rReq').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rq=b.textContent;route()}});route();
+
+  /* 6 cross-zone */
+  let xz='Desactivado';
+  function cross(){
+    const a=+$('#xA').value,b=+$('#xB').value;$('#xAV').textContent=a;$('#xBV').textContent=b;
+    seg($('#xSeg'),['Desactivado','Activado'],xz);
+    const pa=xz==='Activado'?100/(a+b):50/a,pb=xz==='Activado'?100/(a+b):50/b,max=Math.max(pa,pb);
+    $('#xBars').innerHTML=`<div class="bar"><span>Cada instancia en AZ-a</span><div class="track"><div class="fill" style="width:${pa/max*100}%"></div></div><span class="val">${fmt(pa,1)}%</span></div><div class="bar"><span>Cada instancia en AZ-b</span><div class="track"><div class="fill" style="width:${pb/max*100}%"></div></div><span class="val">${fmt(pb,1)}%</span></div>`;
+    $('#xSay').innerHTML=xz==='Activado'?'<b>Activado:</b> cada target recibe una proporción igual, sin importar su AZ. Activado por defecto en ALB (gratis). Desactivado por defecto en NLB y GWLB, que cobran transferencia inter-AZ si se activa.':`<b>Desactivado:</b> cada AZ recibe el 50% del tráfico, repartido solo entre sus propias instancias. ${a!==b?'Las instancias de la AZ más pequeña se sobrecargan.':'Aquí está parejo porque ambas AZs tienen la misma cantidad.'}`;
+  }
+  ['#xA','#xB'].forEach(id=>$(id).addEventListener('input',cross));
+  $('#xSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){xz=b.textContent;cross()}});cross();
+
+  /* 7 game */
+  const SVC=['On-Demand','Spot','Reserved Instances','Compute Savings Plan','Dedicated Host','Capacity Reservation','Cluster Placement','Spread Placement','Partition Placement','Hibernate','Elastic IP','ALB','NLB','GWLB','Target Tracking','Scheduled Scaling','Lifecycle Hook','Cross-zone LB'];
+  const G=[
+    ['Renderizado nocturno de imágenes que puede reiniciarse desde puntos de control. Menor coste.','Spot','Batch interrumpible = Spot.'],
+    ['Una base de datos de producción corre 24/7 en la misma instancia r7g durante 3 años.','Reserved Instances','Configuración estable y conocida, largo plazo.'],
+    ['Una empresa cambia entre familias de instancias y además usa Fargate. Quiere descuento.','Compute Savings Plan','Flexible entre familias, Regions, Fargate y Lambda.'],
+    ['Windows Server licenciado por núcleo físico debe llevarse a AWS.','Dedicated Host','BYOL por socket/núcleo.'],
+    ['Garantizar capacidad para 10 instancias grandes en eu-south-1a durante un lanzamiento de 2 semanas.','Capacity Reservation','Capacidad garantizada sin compromiso a largo plazo.'],
+    ['Simulación CFD fuertemente acoplada necesita la menor latencia nodo a nodo.','Cluster Placement','Misma área de rack, alto ancho de banda.'],
+    ['Cinco instancias críticas nunca deben fallar juntas.','Spread Placement','Hardware distinto por instancia.'],
+    ['Un anillo Cassandra de 300 nodos debe ser consciente de racks.','Partition Placement','Particiones + número de partición en metadata.'],
+    ['Una app tarda 15 minutos en cargar cachés al arrancar. El reinicio debe ser rápido.','Hibernate','RAM guardada en el EBS raíz.'],
+    ['El firewall de un socio necesita una IP fija para un único servidor web EC2.','Elastic IP','IPv4 pública estática.'],
+    ['Enrutar /api y /web a distintos microservicios.','ALB','Enrutamiento basado en ruta (path), capa 7.'],
+    ['Servidores de juegos UDP, millones de paquetes por segundo, IP estática por AZ.','NLB','Capa 4, UDP, IPs estáticas.'],
+    ['Inspeccionar todo el tráfico con appliances de firewall de terceros.','GWLB','GENEVE, flotas de appliances.'],
+    ['Mantener la CPU promedio de la capa web en 50%.','Target Tracking','Política estilo termostato.'],
+    ['El tráfico se dispara cada día laborable a las 08:00 en punto.','Scheduled Scaling','Hora conocida = escalado programado.'],
+    ['Copiar logs de la aplicación a S3 antes de que Auto Scaling termine una instancia.','Lifecycle Hook','Estado Terminating:Wait.'],
+    ['NLB con 2 instancias en AZ-a y 6 en AZ-b; las de AZ-a están sobrecargadas.','Cross-zone LB','Distribución uniforme entre todos los targets.'],
+    ['Una prueba de concepto de 2 semanas con uso impredecible que no puede interrumpirse.','On-Demand','Corto plazo, sin compromiso, sin interrupciones.']
+  ];
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=15?'Excelente. Sabes exactamente qué palanca accionar.':'Repasa las Lecciones 3–6 y vuelve a jugar.'}</p><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntuación ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* 8 quiz */
+  const Q=[
+    {q:'Una empresa ejecuta una carga de trabajo estable 24/7 en instancias m6i en una Region durante los próximos 3 años. Quiere el mayor descuento.',o:['On-Demand Instances','Spot Instances','Standard Reserved Instances de 3 años (o EC2 Instance Savings Plan), pago total por adelantado','Compute Savings Plan de 1 año'],c:2,e:'Estable + familia fija + largo plazo = hasta 72%.'},
+    {q:'Los trabajos de procesamiento de datos pueden detenerse y reiniciarse en cualquier momento. La empresa quiere el MENOR coste.',o:['On-Demand','Spot Instances','Reserved Instances','Dedicated Hosts'],c:1,e:'Tolerante a fallos y flexible = Spot, hasta 90% de descuento.'},
+    {q:'Una empresa espera cambiar de familias de instancias y Regions, y además ejecuta Fargate y Lambda. Quiere descuento por un gasto constante.',o:['EC2 Instance Savings Plan','Compute Savings Plan','Convertible Reserved Instances','Spot Fleet'],c:1,e:'Los Compute Savings Plans cubren cualquier familia, Region, SO, además de Fargate y Lambda.'},
+    {q:'Las licencias de software están ligadas a sockets y núcleos físicos. La empresa debe llevarlas a AWS.',o:['Dedicated Instances','Dedicated Hosts','Spot Instances','Reserved Instances en tenencia compartida'],c:1,e:'Solo Dedicated Hosts exponen los sockets y núcleos físicos.'},
+    {q:'Una empresa debe asegurarse de poder lanzar 20 instancias en una AZ específica para un evento de 2 semanas, sin compromiso a largo plazo.',o:['Zonal Reserved Instances de 1 año','On-Demand Capacity Reservation','Spot Instances','Compute Savings Plan'],c:1,e:'Capacity Reservations: sin plazo mínimo, cancelables en cualquier momento, capacidad garantizada en esa AZ.'},
+    {q:'Una aplicación HPC necesita la menor latencia de red posible y el mayor throughput entre instancias.',o:['Spread Placement Group','Cluster Placement Group con instancias habilitadas para EFA','Partition Placement Group','Instancias en varias AZs'],c:1,e:'Cluster + EFA para HPC fuertemente acoplado.'},
+    {q:'Un pequeño conjunto de instancias críticas debe aislarse para que un único fallo de hardware afecte solo a una de ellas.',o:['Cluster Placement Group','Spread Placement Group','Partition Placement Group','Un solo Dedicated Host'],c:1,e:'Spread coloca cada instancia en hardware distinto (máx. 7 por AZ).'},
+    {q:'Un gran clúster de HDFS debe ser consciente de racks y distribuirse entre dominios de fallo.',o:['Partition Placement Group','Cluster Placement Group','Spread Placement Group','Sin Placement Group'],c:0,e:'Los Partition Placement Groups exponen números de partición para replicación consciente de topología.'},
+    {q:'Una aplicación tarda mucho en cargar datos en memoria al arrancar. La empresa quiere que se reanude rápido tras detenerla.',o:['Detener e iniciar la instancia','Usar EC2 hibernation','Usar un tipo de instancia más grande','Usar un volumen Instance Store'],c:1,e:'Hibernate guarda la RAM en el EBS raíz cifrado y la restaura.'},
+    {q:'La IP pública de una instancia cambia cada vez que se detiene e inicia. La IP debe permanecer igual.',o:['Usar una IP privada','Asociar una dirección Elastic IP','Habilitar termination protection','Usar IMDSv2'],c:1,e:'Las IPs públicas autoasignadas se liberan al detener. Las Elastic IPs permanecen.'},
+    {q:'Las instancias en Subnets privadas necesitan su propio ID de instancia y credenciales del IAM Role, protegiéndose contra ataques SSRF.',o:['Escribir los valores fijos en user data','Exigir IMDSv2 en las instancias','Guardar credenciales en S3','Usar EC2 Instance Connect'],c:1,e:'IMDSv2 usa un token de sesión que bloquea solicitudes SSRF simples.'},
+    {q:'Un Auto Scaling Group debe mantener la CPU promedio de sus instancias en el 60%.',o:['Simple scaling','Target tracking scaling','Scheduled scaling','Step scaling con un solo paso'],c:1,e:'"Mantener en X" = target tracking.'},
+    {q:'El tráfico sube cada día laborable a las 9:00 y baja a las 18:00. Las instancias deben estar listas antes de las 9:00.',o:['Solo target tracking','Acciones de scheduled scaling','Simple scaling','Instancias más grandes'],c:1,e:'Horarios fijos y conocidos = scheduled scaling. Predictive scaling también sirve para patrones aprendidos.'},
+    {q:'Las instancias detrás de un ALB pasan las comprobaciones de estado de EC2 pero la aplicación falla. El ASG no las reemplaza.',o:['Habilitar ELB health checks en el Auto Scaling Group','Habilitar monitoreo detallado','Aumentar el cooldown','Usar un Spread Placement Group'],c:0,e:'Por defecto los ASGs usan solo comprobaciones de estado de EC2.'},
+    {q:'Un ASG debe ejecutar un script para respaldar logs antes de terminar una instancia.',o:['User data','Un lifecycle hook de terminación','Un cooldown más largo','Termination protection'],c:1,e:'El lifecycle hook pausa la instancia en Terminating:Wait.'},
+    {q:'Una app web necesita enviar solicitudes /api a un grupo de instancias y /images a otro, detrás de un único endpoint.',o:['Network Load Balancer','Application Load Balancer con reglas basadas en ruta (path)','Gateway Load Balancer','Classic Load Balancer'],c:1,e:'El enrutamiento por ruta en capa 7 es una característica de ALB.'},
+    {q:'Una aplicación TCP necesita rendimiento extremo e IPs estáticas que los socios puedan incluir en listas permitidas.',o:['ALB','NLB con Elastic IPs','CloudFront','Classic Load Balancer'],c:1,e:'NLB proporciona una IP estática (o EIP) por AZ. ALB no tiene IPs estáticas.'},
+    {q:'Una empresa debe enrutar todo el tráfico de la VPC a través de una flota escalable de appliances de firewall de terceros.',o:['Gateway Load Balancer','Application Load Balancer','NAT Gateway','Network ACLs'],c:0,e:'GWLB + GENEVE está diseñado para flotas de appliances en línea.'},
+    {q:'El backend detrás de un ALB ve la IP del balanceador en lugar de la IP del cliente.',o:['Habilitar cross-zone load balancing','Leer el encabezado X-Forwarded-For','Usar sticky sessions','Cambiar a IMDSv2'],c:1,e:'ALB pasa la IP del cliente en X-Forwarded-For.'},
+    {q:'Durante el scale-in, los usuarios ven errores porque las instancias se retiran mientras atienden solicitudes.',o:['Habilitar deregistration delay (connection draining)','Deshabilitar health checks','Usar Spot Instances','Reducir el tamaño máximo'],c:0,e:'Deregistration delay permite finalizar las solicitudes en curso (por defecto 300 s).'}
+  ];
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Completado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en EC2.':pct>=65?'Cerca. Objetivo 75–80%. Repasa los fallos.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir quiz</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s=Q[qi];
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntuación ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  const C=[
+    ['Intensivo en CPU','Familia C'],['En memoria / gran RAM','Familia R o X'],['Altos IOPS locales','Familia I'],['GPU / entrenamiento ML','Familia P (o Trn)'],['Con picos, mayormente inactiva','Familia T (burstable)'],
+    ['Misma AMI en otra Region','Copiar la AMI'],['Arranque lento por user data','Hornear una golden AMI'],['Info de instancia, segura','IMDSv2'],['Reanudación rápida con estado RAM','Hibernate'],['IP pública fija','Elastic IP'],
+    ['Estable 24/7, largo plazo','Reserved Instances / EC2 Instance SP (hasta 72%)'],['Flexible en familia/Region + Fargate/Lambda','Compute Savings Plan (hasta 66%)'],['Interrumpible, la más barata','Spot (hasta 90%)'],['Corto plazo, impredecible','On-Demand'],['BYOL por núcleo/socket','Dedicated Host'],['Hardware no compartido','Dedicated Instances'],['Capacidad en una AZ, sin plazo','On-Demand Capacity Reservation'],
+    ['HPC, mínima latencia','Cluster Placement + EFA'],['Pocas críticas, aislar fallos','Spread Placement (7/AZ)'],['Kafka / HDFS / Cassandra','Partition Placement'],
+    ['Mantener métrica en un valor','Target tracking'],['Horarios conocidos','Scheduled scaling'],['Patrones recurrentes, escalar antes','Predictive scaling'],['Reemplazar instancias con app caída','ELB health checks en ASG'],['Script antes de lanzar/terminar','Lifecycle hook'],['On-Demand + Spot en un mismo grupo','Mixed instances policy'],
+    ['Enrutamiento HTTP por ruta/host','ALB'],['TCP/UDP, IP estática, velocidad extrema','NLB'],['Appliances de terceros en línea','GWLB'],['IP del cliente detrás de ALB','X-Forwarded-For'],['Terminar solicitudes antes de retirar','Deregistration delay'],['AZs desbalanceadas','Cross-zone load balancing'],['Varios certificados en un listener','SNI'],['IP estática para ALB','Global Accelerator delante']
+  ];
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+
+</body></html>

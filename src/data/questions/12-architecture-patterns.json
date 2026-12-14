@@ -1,0 +1,601 @@
+[
+  {
+    "id": "12-1",
+    "q": "Una empresa necesita desplegar una aplicación web que pueda manejar picos de tráfico impredecibles y minimizar la sobrecarga operativa. La aplicación debe escalar automáticamente y utilizar un modelo de precios de pago por uso. ¿Qué arquitectura es la MÁS apropiada?",
+    "options": {
+      "A": "Instancias EC2 con Auto Scaling detrás de un ALB",
+      "B": "Arquitectura serverless con S3, CloudFront, API Gateway, Lambda y DynamoDB",
+      "C": "Contenedores ECS sobre instancias EC2",
+      "D": "Instancias EC2 con escalado manual"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• La arquitectura serverless escala automáticamente y es de pago por uso\n• S3/CloudFront para contenido estático\n• API Gateway/Lambda para cómputo (escala automáticamente)\n• DynamoDB para base de datos (capacidad on-demand)\n• Cero sobrecarga operativa de infraestructura\n• La opción A requiere cierta administración y genera costos continuos\n• La opción C requiere orquestación de contenedores\n• La opción D requiere intervención manual",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "S3/CloudFront para contenido estático.",
+      "API Gateway/Lambda para cómputo (escala automáticamente).",
+      "DynamoDB para base de datos (capacidad on-demand).",
+      "Cero sobrecarga operativa de infraestructura."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Requiere cierta administración y genera costos continuos."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Requiere orquestación de contenedores."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Requiere intervención manual."
+      }
+    ]
+  },
+  {
+    "id": "12-2",
+    "q": "Un arquitecto de soluciones está diseñando una aplicación de alta disponibilidad que debe sobrevivir a la falla de toda una Availability Zone. El requisito de RTO es inferior a 5 minutos. ¿Qué patrón se debe implementar?",
+    "options": {
+      "A": "Despliegue en una sola AZ con respaldos automatizados",
+      "B": "Despliegue Multi-AZ con Auto Scaling y Application Load Balancer",
+      "C": "Replicación entre regiones con failover manual",
+      "D": "Una sola región con instantáneas diarias"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El despliegue Multi-AZ proporciona failover automático\n• El ALB distribuye el tráfico entre AZs y verifica el estado de salud de las instancias\n• Auto Scaling reemplaza automáticamente las instancias con fallas\n• Cumple con el requisito de RTO < 5 minutos\n• La opción A no protege contra fallas de AZ\n• La opción C tiene un RTO mayor (failover manual)\n• La opción D no proporciona alta disponibilidad (HA)",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "El ALB distribuye el tráfico entre AZs y verifica el estado de salud de las instancias.",
+      "Auto Scaling reemplaza automáticamente las instancias con fallas.",
+      "Cumple con el requisito de RTO < 5 minutos."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "No protege contra fallas de AZ."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Tiene un RTO mayor (failover manual)."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "No proporciona alta disponibilidad (HA)."
+      }
+    ]
+  },
+  {
+    "id": "12-3",
+    "q": "Una empresa desea implementar una solución de recuperación ante desastres (DR) para su base de datos de producción. Pueden tolerar una pérdida de datos de 1 hora (RPO) y un tiempo de recuperación de 4 horas (RTO). ¿Qué estrategia de DR es la MÁS rentable?",
+    "options": {
+      "A": "Multi-Site Active-Active",
+      "B": "Warm Standby",
+      "C": "Pilot Light",
+      "D": "Backup & Restore"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Pilot Light mantiene los servicios esenciales (como la replicación de la base de datos)\n• RPO: minutos (retardo de replicación de la base de datos)\n• RTO: horas (tiempo para escalar los servicios restantes)\n• Es más rentable que Warm Standby\n• Cumple con los requisitos de RPO de 1 hora y RTO de 4 horas\n• Multi-Site es costoso y sobredimensionado\n• Warm Standby cuesta más de lo necesario\n• Backup & Restore podría no cumplir con el RPO/RTO",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "RPO: minutos (retardo de replicación de la base de datos).",
+      "RTO: horas (tiempo para escalar los servicios restantes).",
+      "Es más rentable que Warm Standby.",
+      "Cumple con los requisitos de RPO de 1 hora y RTO de 4 horas.",
+      "Multi-Site es costoso y sobredimensionado.",
+      "Warm Standby cuesta más de lo necesario.",
+      "Backup & Restore podría no cumplir con el RPO/RTO."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-4",
+    "q": "Una aplicación experimenta una alta carga de lectura en la base de datos. Los datos se leen con frecuencia, pero rara vez se actualizan. ¿Qué estrategia de caché se debe implementar para reducir la carga en la base de datos?",
+    "options": {
+      "A": "Caché Write-through",
+      "B": "Cache-aside (Lazy Loading) con ElastiCache",
+      "C": "Solo agrupación de conexiones a la base de datos (connection pooling)",
+      "D": "Aumentar el tamaño de la instancia de base de datos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El patrón Cache-aside es ideal para cargas de trabajo con mucha lectura\n• La aplicación consulta primero la caché y carga desde la base de datos en caso de cache miss\n• ElastiCache (Redis/Memcached) reduce la carga de la base de datos\n• Solución rentable\n• Write-through es mejor para cargas con muchas escrituras\n• Connection pooling ayuda, pero no almacena datos en caché\n• Escalar la base de datos es más costoso",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "El patrón Cache-aside es ideal para cargas de trabajo con mucha lectura.",
+      "La aplicación consulta primero la caché y carga desde la base de datos en caso de cache miss.",
+      "ElastiCache (Redis/Memcached) reduce la carga de la base de datos.",
+      "Solución rentable.",
+      "Write-through es mejor para cargas con muchas escrituras.",
+      "Connection pooling ayuda, pero no almacena datos en caché.",
+      "Escalar la base de datos es más costoso."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-5",
+    "q": "Una empresa está construyendo una arquitectura de microservicios y necesita desacoplar los servicios para manejar picos de tráfico sin perder mensajes. ¿Qué patrón de servicio de AWS se debe utilizar?",
+    "options": {
+      "A": "Llamadas API directas entre servicios",
+      "B": "Colas SQS entre servicios",
+      "C": "Base de datos compartida entre servicios",
+      "D": "Comunicación basada en archivos a través de S3"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• SQS proporciona acoplamiento débil y almacenamiento en búfer entre servicios\n• Los mensajes persisten y no se pierden durante los picos de tráfico\n• Los servicios procesan a su propio ritmo\n• Patrón estándar de microservicios\n• Las llamadas API directas crean un acoplamiento fuerte\n• Una base de datos compartida viola los principios de los microservicios\n• La comunicación basada en archivos en S3 es ineficiente para tiempo real",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "SQS proporciona acoplamiento débil y almacenamiento en búfer entre servicios.",
+      "Los mensajes persisten y no se pierden durante los picos de tráfico.",
+      "Los servicios procesan a su propio ritmo.",
+      "Patrón estándar de microservicios.",
+      "Las llamadas API directas crean un acoplamiento fuerte.",
+      "Una base de datos compartida viola los principios de los microservicios.",
+      "La comunicación basada en archivos en S3 es ineficiente para tiempo real."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-6",
+    "q": "Un arquitecto de soluciones necesita diseñar un sistema que procese eventos desde múltiples orígenes (S3, DynamoDB, aplicaciones personalizadas) y los enrute a distintos destinos según el contenido del evento. ¿Qué servicio es el MÁS apropiado?",
+    "options": {
+      "A": "Amazon SQS",
+      "B": "Amazon SNS",
+      "C": "Amazon EventBridge",
+      "D": "AWS Step Functions"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• EventBridge es un bus de eventos para enrutar eventos\n• Soporta múltiples orígenes, incluidos servicios de AWS y aplicaciones personalizadas\n• Filtrado y enrutamiento basados en contenido\n• Integración integrada con más de 90 servicios de AWS\n• SQS es para mensajería punto a punto\n• SNS es para pub/sub pero con filtrado limitado\n• Step Functions es para orquestación de flujos de trabajo",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "EventBridge es un bus de eventos para enrutar eventos.",
+      "Soporta múltiples orígenes, incluidos servicios de AWS y aplicaciones personalizadas.",
+      "Filtrado y enrutamiento basados en contenido.",
+      "Integración integrada con más de 90 servicios de AWS.",
+      "SQS es para mensajería punto a punto.",
+      "SNS es para pub/sub pero con filtrado limitado.",
+      "Step Functions es para orquestación de flujos de trabajo."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-7",
+    "q": "Una empresa desea minimizar los costos de una carga de trabajo de procesamiento por lotes que se ejecuta cada noche y puede tolerar interrupciones. ¿Qué opción de cómputo se debe utilizar?",
+    "options": {
+      "A": "Instancias EC2 On-Demand",
+      "B": "Reserved Instances",
+      "C": "Spot Instances",
+      "D": "Dedicated Hosts"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las Spot Instances pueden ahorrar hasta un 90% en comparación con On-Demand\n• El procesamiento por lotes es tolerante a fallos (puede manejar interrupciones)\n• Permite guardar puntos de control (checkpoint) del progreso y reanudar\n• Es la opción más rentable para este caso de uso\n• On-Demand es más costoso\n• Reserved requiere un compromiso de 1 a 3 años\n• Dedicated Hosts es la opción más costosa",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "El procesamiento por lotes es tolerante a fallos (puede manejar interrupciones).",
+      "Permite guardar puntos de control (checkpoint) del progreso y reanudar.",
+      "Es la opción más rentable para este caso de uso.",
+      "On-Demand es más costoso.",
+      "Reserved requiere un compromiso de 1 a 3 años.",
+      "Dedicated Hosts es la opción más costosa."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-8",
+    "q": "Una aplicación requiere latencia inferior a un milisegundo para consultas de base de datos. Se accede a los datos mediante un patrón clave-valor. ¿Qué solución de base de datos se debe utilizar?",
+    "options": {
+      "A": "Amazon RDS con Read Replicas",
+      "B": "DynamoDB con DAX (DynamoDB Accelerator)",
+      "C": "Amazon Aurora",
+      "D": "Amazon Redshift"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DAX proporciona latencia de microsegundos para DynamoDB\n• Caché en memoria específica para DynamoDB\n• El patrón de acceso clave-valor es perfecto para DynamoDB\n• Cumple con el requisito de latencia inferior a un milisegundo\n• RDS/Aurora tienen latencia de milisegundos\n• Redshift es para analítica, no para cargas de trabajo operativas",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "DAX proporciona latencia de microsegundos para DynamoDB.",
+      "Caché en memoria específica para DynamoDB.",
+      "El patrón de acceso clave-valor es perfecto para DynamoDB.",
+      "Cumple con el requisito de latencia inferior a un milisegundo.",
+      "RDS/Aurora tienen latencia de milisegundos.",
+      "Redshift es para analítica, no para cargas de trabajo operativas."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-9",
+    "q": "Una aplicación global necesita servir contenido estático con la menor latencia posible en todo el mundo. ¿Qué arquitectura se debe implementar?",
+    "options": {
+      "A": "Instancias EC2 en múltiples regiones",
+      "B": "S3 con distribución de CloudFront",
+      "C": "S3 con Cross-Region Replication",
+      "D": "ALB en múltiples regiones"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• CloudFront es una CDN con más de 400 Edge Locations en todo el mundo\n• Almacena contenido en caché cerca de los usuarios a nivel global\n• Origen S3 para contenido estático\n• Menor latencia para distribución global\n• EC2 requiere administración y no almacena en caché en el borde\n• CRR ayuda a la disponibilidad, pero no reduce la latencia\n• ALB no proporciona almacenamiento en caché en el borde",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "CloudFront es una CDN con más de 400 Edge Locations en todo el mundo.",
+      "Almacena contenido en caché cerca de los usuarios a nivel global.",
+      "Origen S3 para contenido estático.",
+      "Menor latencia para distribución global.",
+      "EC2 requiere administración y no almacena en caché en el borde.",
+      "CRR ayuda a la disponibilidad, pero no reduce la latencia.",
+      "ALB no proporciona almacenamiento en caché en el borde."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-10",
+    "q": "Una aplicación web de tres capas tiene capas de presentación, aplicación y base de datos. La base de datos contiene datos confidenciales de clientes. ¿Cómo deben desplegarse las capas por motivos de seguridad?",
+    "options": {
+      "A": "Todas las capas en subredes públicas",
+      "B": "Todas las capas en subredes privadas",
+      "C": "Presentación en subredes públicas; aplicación y base de datos en subredes privadas",
+      "D": "Presentación y aplicación en subredes públicas; base de datos en subred privada"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• La capa de presentación (servidores web) necesita acceso a internet: subred pública\n• La capa de aplicación no necesita acceso directo a internet: subred privada\n• La capa de base de datos debe estar aislada: subred privada\n• Sigue el principio de seguridad de defensa en profundidad\n• La capa de aplicación accede a internet a través de NAT Gateway\n• La base de datos no tiene acceso a internet\n• Minimiza la superficie de ataque",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "La capa de presentación (servidores web) necesita acceso a internet: subred pública.",
+      "La capa de aplicación no necesita acceso directo a internet: subred privada.",
+      "La capa de base de datos debe estar aislada: subred privada.",
+      "Sigue el principio de seguridad de defensa en profundidad.",
+      "La capa de aplicación accede a internet a través de NAT Gateway.",
+      "La base de datos no tiene acceso a internet.",
+      "Minimiza la superficie de ataque."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-11",
+    "q": "Una empresa necesita orquestar un flujo de trabajo complejo con múltiples funciones Lambda, manejo de errores y lógica de reintentos. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "EventBridge",
+      "B": "SNS con suscripciones de Lambda",
+      "C": "AWS Step Functions",
+      "D": "SQS con disparadores de Lambda"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Step Functions orquesta flujos de trabajo con máquinas de estados\n• Manejo de errores y lógica de reintentos integrados\n• Diseñador visual de flujos de trabajo\n• Se integra con Lambda y otros servicios de AWS\n• Ideal para flujos de trabajo complejos de múltiples pasos\n• EventBridge enruta eventos, pero no orquesta\n• SNS y SQS no proporcionan orquestación de flujos de trabajo",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "Step Functions orquesta flujos de trabajo con máquinas de estados.",
+      "Manejo de errores y lógica de reintentos integrados.",
+      "Diseñador visual de flujos de trabajo.",
+      "Se integra con Lambda y otros servicios de AWS.",
+      "Ideal para flujos de trabajo complejos de múltiples pasos.",
+      "EventBridge enruta eventos, pero no orquesta.",
+      "SNS y SQS no proporcionan orquestación de flujos de trabajo."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-12",
+    "q": "Una aplicación desplegada en múltiples regiones necesita una base de datos que soporte escrituras multirregión con resolución automática de conflictos. ¿Qué base de datos se debe utilizar?",
+    "options": {
+      "A": "RDS con Read Replicas entre regiones",
+      "B": "Aurora Global Database",
+      "C": "DynamoDB Global Tables",
+      "D": "Redshift con instantáneas entre regiones"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• DynamoDB Global Tables soporta escrituras activo-activo multirregión\n• Resolución automática de conflictos (última escritura gana / last-writer-wins)\n• Replicación multimaestro\n• Las réplicas de RDS son de solo lectura\n• Aurora Global Database tiene una sola región principal para escrituras\n• Redshift es para analítica, no para escrituras multirregión",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "Resolución automática de conflictos (última escritura gana / last-writer-wins).",
+      "Replicación multimaestro.",
+      "Las réplicas de RDS son de solo lectura.",
+      "Aurora Global Database tiene una sola región principal para escrituras.",
+      "Redshift es para analítica, no para escrituras multirregión."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-13",
+    "q": "Una empresa desea implementar un patrón de mensajería pub/sub donde múltiples consumidores reciban el mismo mensaje. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "Amazon SQS Standard Queue",
+      "B": "Amazon SQS FIFO Queue",
+      "C": "Amazon SNS",
+      "D": "Amazon Kinesis Data Streams"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• SNS es un servicio de mensajería publicación-suscripción (pub/sub)\n• Se publica un mensaje en un tema (topic) y múltiples suscriptores lo reciben\n• Patrón fan-out\n• Caso de uso clásico de pub/sub\n• SQS es punto a punto (un consumidor por mensaje)\n• Kinesis permite múltiples consumidores, pero es para datos en flujo",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "SNS es un servicio de mensajería publicación-suscripción (pub/sub).",
+      "Se publica un mensaje en un tema (topic) y múltiples suscriptores lo reciben.",
+      "Patrón fan-out.",
+      "Caso de uso clásico de pub/sub.",
+      "SQS es punto a punto (un consumidor por mensaje).",
+      "Kinesis permite múltiples consumidores, pero es para datos en flujo."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-14",
+    "q": "Una aplicación necesita procesar imágenes cargadas: redimensionar, aplicar filtros y actualizar la base de datos. El procesamiento puede tardar varios minutos. ¿Qué arquitectura garantiza un procesamiento confiable?",
+    "options": {
+      "A": "API Gateway → Lambda (procesar de forma síncrona)",
+      "B": "API Gateway → Lambda → S3 → Lambda (disparada por S3) → DynamoDB",
+      "C": "Instancias EC2 sondeando S3",
+      "D": "Cargar directamente en EC2 para el procesamiento"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• La carga activa la primera función Lambda para guardar en S3\n• El evento de S3 dispara la segunda función Lambda para el procesamiento (asíncrono)\n• Procesamiento desacoplado y confiable\n• Lambda puede ejecutarse hasta 15 minutos\n• Opción A: API Gateway tiene un tiempo de espera máximo de 29 segundos\n• Opción C: Sondeo ineficiente\n• Opción D: Sin escalado automático, no es serverless",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "La carga activa la primera función Lambda para guardar en S3.",
+      "El evento de S3 dispara la segunda función Lambda para el procesamiento (asíncrono).",
+      "Procesamiento desacoplado y confiable.",
+      "Lambda puede ejecutarse hasta 15 minutos."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "API Gateway tiene un tiempo de espera máximo de 29 segundos."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Sondeo ineficiente."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Sin escalado automático, no es serverless."
+      }
+    ]
+  },
+  {
+    "id": "12-15",
+    "q": "Una aplicación financiera requiere transacciones ACID en múltiples tablas. La base de datos debe escalar para el tráfico de lectura. ¿Qué solución de base de datos se debe utilizar?",
+    "options": {
+      "A": "DynamoDB",
+      "B": "Amazon Aurora con Read Replicas",
+      "C": "Amazon Redshift",
+      "D": "ElastiCache"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Aurora soporta transacciones ACID (base de datos relacional)\n• Las Read Replicas escalan el tráfico de lectura (hasta 15 réplicas)\n• Mejor rendimiento que RDS estándar\n• DynamoDB no soporta ACID tradicional relacional entre múltiples tablas\n• Redshift es para analítica, no para cargas transaccionales\n• ElastiCache es para caché, no como base de datos principal",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "Aurora soporta transacciones ACID (base de datos relacional).",
+      "Las Read Replicas escalan el tráfico de lectura (hasta 15 réplicas).",
+      "Mejor rendimiento que RDS estándar.",
+      "DynamoDB no soporta ACID tradicional relacional entre múltiples tablas.",
+      "Redshift es para analítica, no para cargas transaccionales.",
+      "ElastiCache es para caché, no como base de datos principal."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-16",
+    "q": "Una empresa necesita garantizar que su aplicación web pueda manejar un aumento repentino de tráfico de 10x durante lanzamientos de productos. ¿Qué patrón de arquitectura se debe implementar?",
+    "options": {
+      "A": "Capacidad estática con escalado manual",
+      "B": "Auto Scaling con target tracking basado en utilización de CPU",
+      "C": "Precalentamiento con escalado programado",
+      "D": "Arquitectura serverless con Lambda y DynamoDB on-demand"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "• Serverless escala automáticamente sin necesidad de precalentamiento\n• Lambda escala a miles de ejecuciones concurrentes\n• DynamoDB on-demand escala con el tráfico\n• No requiere planificación de capacidad\n• La opción A no escala\n• La opción B tiene tiempo de retardo al escalar\n• La opción C requiere predecir el momento del lanzamiento\n• Serverless maneja mejor los picos impredecibles",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "Serverless escala automáticamente sin necesidad de precalentamiento.",
+      "Lambda escala a miles de ejecuciones concurrentes.",
+      "DynamoDB on-demand escala con el tráfico.",
+      "No requiere planificación de capacidad.",
+      "Serverless maneja mejor los picos impredecibles."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "No escala."
+      },
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Tiene tiempo de retardo al escalar."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Requiere predecir el momento del lanzamiento."
+      }
+    ]
+  },
+  {
+    "id": "12-17",
+    "q": "Una aplicación utiliza CloudFront, ALB, EC2 y RDS. Los usuarios de una región específica experimentan un rendimiento lento. ¿Cuál es la causa y solución MÁS probable?",
+    "options": {
+      "A": "Aumentar el tamaño de la instancia EC2",
+      "B": "Desplegar la pila de la aplicación en la región del usuario con enrutamiento basado en latencia de Route 53",
+      "C": "Habilitar la compresión de CloudFront",
+      "D": "Actualizar a Provisioned IOPS para RDS"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El despliegue regional reduce la latencia para los usuarios locales\n• El enrutamiento basado en latencia de Route 53 dirige a la región más cercana\n• CloudFront almacena en caché contenido estático, pero el contenido dinámico va al origen\n• Se necesita un despliegue multirregión para contenido dinámico\n• Aumentar el tamaño de la instancia no reduce la latencia de red\n• La compresión ayuda, pero no resuelve la latencia regional\n• Los IOPS no afectan la latencia de red",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "El despliegue regional reduce la latencia para los usuarios locales.",
+      "El enrutamiento basado en latencia de Route 53 dirige a la región más cercana.",
+      "CloudFront almacena en caché contenido estático, pero el contenido dinámico va al origen.",
+      "Se necesita un despliegue multirregión para contenido dinámico.",
+      "Aumentar el tamaño de la instancia no reduce la latencia de red.",
+      "La compresión ayuda, pero no resuelve la latencia regional.",
+      "Los IOPS no afectan la latencia de red."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-18",
+    "q": "Una empresa desea implementar seguridad de defensa en profundidad para su aplicación web. ¿Qué combinación de servicios se debe utilizar?",
+    "options": {
+      "A": "Solo Security Groups",
+      "B": "WAF + Shield + Security Groups + NACLs + cifrado con KMS",
+      "C": "IAM Policies y Security Groups",
+      "D": "CloudFront solo con HTTPS"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• La defensa en profundidad requiere múltiples capas de seguridad\n• WAF: protección a nivel de aplicación (OWASP Top 10)\n• Shield: protección contra DDoS\n• Security Groups: firewall a nivel de instancia\n• NACLs: firewall a nivel de subred\n• KMS: cifrado de datos\n• El enfoque por capas brinda seguridad integral\n• La seguridad en una sola capa es insuficiente",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "La defensa en profundidad requiere múltiples capas de seguridad.",
+      "WAF: protección a nivel de aplicación (OWASP Top 10).",
+      "Shield: protección contra DDoS.",
+      "Security Groups: firewall a nivel de instancia.",
+      "NACLs: firewall a nivel de subred.",
+      "KMS: cifrado de datos.",
+      "El enfoque por capas brinda seguridad integral.",
+      "La seguridad en una sola capa es insuficiente."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-19",
+    "q": "Una aplicación de procesamiento por lotes necesita leer mensajes de una cola, procesarlos y eliminarlos solo después de un procesamiento exitoso. ¿Qué servicio y patrón se deben utilizar?",
+    "options": {
+      "A": "SNS con eliminación inmediata",
+      "B": "SQS con visibility timeout y eliminación explícita",
+      "C": "Kinesis con puntos de control (checkpointing)",
+      "D": "EventBridge con Lambda"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• SQS soporta visibility timeout (oculta el mensaje durante el procesamiento)\n• El mensaje solo se elimina tras una llamada explícita a DeleteMessage\n• Garantiza que el mensaje no se pierda si el procesamiento falla\n• Si el procesamiento falla, el mensaje vuelve a ser visible\n• SNS no persiste mensajes\n• Kinesis es para transmisión en flujo, no para patrón de colas\n• EventBridge no proporciona persistencia de mensajes",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "SQS soporta visibility timeout (oculta el mensaje durante el procesamiento).",
+      "El mensaje solo se elimina tras una llamada explícita a DeleteMessage.",
+      "Garantiza que el mensaje no se pierda si el procesamiento falla.",
+      "Si el procesamiento falla, el mensaje vuelve a ser visible.",
+      "SNS no persiste mensajes.",
+      "Kinesis es para transmisión en flujo, no para patrón de colas.",
+      "EventBridge no proporciona persistencia de mensajes."
+    ],
+    "others": []
+  },
+  {
+    "id": "12-20",
+    "q": "Una empresa desea optimizar costos para un entorno de desarrollo que opera de lunes a viernes, de 9 AM a 6 PM. El entorno utiliza EC2, RDS y NAT Gateway. ¿Qué se debe hacer?",
+    "options": {
+      "A": "Usar Reserved Instances",
+      "B": "Usar Instance Scheduler para iniciar/detener recursos fuera del horario laboral",
+      "C": "Migrar a Serverless",
+      "D": "Usar Spot Instances"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Instance Scheduler inicia y detiene recursos automáticamente según un horario\n• Ahorra costos durante noches y fines de semana (65% de la semana)\n• Funciona con EC2 y RDS\n• Las Reserved Instances requieren un compromiso de 1 a 3 años y no detienen recursos\n• Serverless puede no soportar todas las cargas de trabajo\n• Las Spot Instances pueden interrumpirse durante el horario laboral\n• El inicio/detención programado es lo más rentable para entornos de desarrollo",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "Instance Scheduler inicia y detiene recursos automáticamente según un horario.",
+      "Ahorra costos durante noches y fines de semana (65% de la semana).",
+      "Funciona con EC2 y RDS.",
+      "Las Reserved Instances requieren un compromiso de 1 a 3 años y no detienen recursos.",
+      "Serverless puede no soportar todas las cargas de trabajo.",
+      "Las Spot Instances pueden interrumpirse durante el horario laboral.",
+      "El inicio/detención programado es lo más rentable para entornos de desarrollo."
+    ],
+    "others": []
+  },
+  {
+    "id": "14-15",
+    "q": "¿Qué arquitectura implementar para un pipeline serverless de procesamiento multimedia con flujo de trabajo visual y colas de prioridad?",
+    "options": {
+      "A": "S3 → Lambda → SQS → DynamoDB",
+      "B": "S3 → Lambda → SWF → DynamoDB",
+      "C": "S3 → Lambda → procesamiento → DynamoDB",
+      "D": "S3 → Lambda → Step Functions → DynamoDB"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "Step Functions orquesta con una consola visual y gestiona prioridades mediante puntos de entrada separados.",
+    "module": "Architecture Patterns",
+    "multi": false,
+    "why": [
+      "Step Functions orquesta con una consola visual y gestiona prioridades mediante puntos de entrada separados."
+    ],
+    "others": []
+  }
+]

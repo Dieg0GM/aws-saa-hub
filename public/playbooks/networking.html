@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Redes SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the IAM and Security playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:r}
+.steps li{counter-increment:r;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(r);font-family:var(--f-display);font-weight:800;font-size:1.05rem;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:#fff}
+.steps li div{padding-top:4px}
+
+/* CIDR calculator */
+.calc{display:grid;gap:14px}
+.calc .ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.calc input[type=range]{flex:1;min-width:180px;accent-color:var(--accent)}
+.cidr{font-family:var(--f-mono);font-size:1.5rem;font-weight:500}
+.cidr b{color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.stat .v{font-family:var(--f-display);font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .k{font-size:.78rem;color:var(--muted)}
+.reserved{display:grid;gap:4px;font-size:.88rem}
+.reserved div{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:12px;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.reserved code{color:var(--deny)}
+
+/* segmented + picks */
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.pick{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.86rem;text-align:left}
+.pick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+
+/* route sim */
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.rsim{display:grid;gap:12px}
+.rsim .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+tr.match td{background:var(--amber-soft)}
+tr.win td{background:var(--allow-soft)}
+tr.win td:first-child{box-shadow:inset 3px 0 0 var(--allow)}
+.mt{font-size:.78rem;font-weight:600;white-space:nowrap}
+.verdict{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r)}
+.verdict .big{font-family:var(--f-display);font-size:1.3rem;font-weight:800;white-space:nowrap}
+.verdict.allow{background:var(--allow-soft);color:var(--allow)}
+.verdict.deny{background:var(--deny-soft);color:var(--deny)}
+.verdict .why{color:var(--ink);font-size:.9rem}
+
+/* mesh */
+.mesh{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mesh figure{margin:0;display:grid;gap:6px;justify-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.mesh svg{width:100%;max-width:260px;height:auto}
+.mesh figcaption{font-size:.9rem;text-align:center}
+.mesh figcaption b{font-family:var(--f-display);font-size:1.4rem;display:block;font-variant-numeric:tabular-nums}
+.edge{stroke:var(--muted);stroke-width:1;opacity:.55}
+.spoke{stroke:var(--accent);stroke-width:1.6}
+.node{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.hub{fill:var(--accent)}
+.hubt{fill:#fff;font:700 11px var(--f-body)}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.88rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Playbook de <span>Redes</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · VPC, híbrido, Route 53, CloudFront, Global Accelerator</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 VPC BASICS -->
+<section class="lesson" data-id="vpc" data-name="Fundamentos de VPC">
+  <div class="eyebrow">Lección 1 · 10 min</div>
+  <h2>Una VPC es tu red privada dentro de AWS</h2>
+  <p class="lede">Eliges un rango de IPs, lo divides en Subnets y decides hacia dónde puede ir el tráfico mediante Route Tables.</p>
+
+  <div class="cards">
+    <div class="c"><header><h3>VPC</h3><span class="tag">una Region</span></header><p>Vive en una Region y abarca todas sus AZs. Tamaño IPv4 desde <code>/16</code> (65,536 IPs) hasta <code>/28</code> (16 IPs). Puedes añadir más bloques CIDR después.</p></div>
+    <div class="c"><header><h3>Subnet</h3><span class="tag">una AZ</span></header><p>Una porción del rango de la VPC dentro de <b>exactamente una AZ</b>. Para alta disponibilidad, usa Subnets en al menos 2 AZs.</p></div>
+    <div class="c"><header><h3>Route Table</h3><span class="tag">el mapa</span></header><p>Cada Subnet usa una Route Table. Toda tabla tiene una ruta <code>local</code> para que todas las Subnets de la VPC puedan comunicarse entre sí.</p></div>
+    <div class="c"><header><h3>Internet Gateway (IGW)</h3><span class="tag ok">alta disponibilidad</span></header><p>Uno por VPC. Permite la entrada y salida de tráfico hacia internet. AWS lo escala; no hay límite de ancho de banda que administrar.</p></div>
+  </div>
+
+  <div class="remember"><b>¿Qué hace que una Subnet sea «pública»?</b> Solo una cosa: su Route Table tiene <code>0.0.0.0/0 → igw-…</code>. Además, la instancia necesita una IPv4 pública o una Elastic IP para ser accesible.</div>
+
+  <h3>Calculadora CIDR</h3>
+  <div class="box calc">
+    <div class="ctrl"><span class="cidr" id="cidrTxt"></span><input type="range" id="cidrR" min="16" max="28" value="24" aria-label="Longitud del prefijo"></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="cTotal"></div><div class="k">Direcciones totales</div></div>
+      <div class="stat"><div class="v" id="cUse"></div><div class="k">Utilizables en AWS (menos 5)</div></div>
+      <div class="stat"><div class="v" id="cFit"></div><div class="k">Caben en una VPC 10.0.0.0/16</div></div>
+    </div>
+    <div class="reserved" id="cRes"></div>
+    <p class="hint">Número de prefijo menor = red más grande. Cada paso hacia arriba reduce el tamaño a la mitad. Favorito del examen: un <code>/24</code> tiene 251 direcciones utilizables.</p>
+  </div>
+
+  <h3>Otros componentes</h3>
+  <div class="cards">
+    <div class="c"><h3>ENI</h3><p>Elastic Network Interface: tarjeta de red virtual con IPs privadas, dirección MAC y Security Groups. Puede moverse a otra instancia en la misma AZ.</p></div>
+    <div class="c"><h3>Elastic IP</h3><p>Una IPv4 pública estática que te pertenece hasta que la liberas. Todas las direcciones IPv4 públicas se cobran por hora.</p></div>
+    <div class="c"><h3>VPC por defecto</h3><p>Una por Region, ya construida: <code>/16</code>, una Subnet pública <code>/20</code> en cada AZ y un IGW.</p></div>
+    <div class="c"><h3>Ajustes DNS</h3><p><code>enableDnsSupport</code> y <code>enableDnsHostnames</code> deben estar activos para que funcionen las Private Hosted Zones y los Interface Endpoints.</p></div>
+    <div class="c"><h3>IPv6</h3><p>Todas las direcciones IPv6 son públicas y globalmente únicas. Una VPC recibe un /56 y las Subnets reciben /64.</p></div>
+    <div class="c"><h3>VPC Flow Logs</h3><p>Registra metadatos de tráfico aceptado/rechazado en una VPC, Subnet o ENI. Envía a CloudWatch Logs, S3 o Kinesis Data Firehose.</p></div>
+  </div>
+</section>
+
+<!-- 2 ROUTING & NAT -->
+<section class="lesson" data-id="routing" data-name="Enrutamiento y NAT">
+  <div class="eyebrow">Lección 2 · 12 min</div>
+  <h2>Cómo un paquete encuentra su camino</h2>
+  <p class="lede">La Route Table elige la ruta coincidente <b>más específica</b> (prefijo más largo). Pruébalo abajo.</p>
+
+  <div class="box rsim">
+    <div class="row">
+      <div class="tg"><span class="t">Tipo de Subnet</span><div class="seg" data-k="sub"><button type="button">Privada</button><button type="button">Pública</button></div></div>
+      <div class="tg"><span class="t">¿Gateway Endpoint de S3 en la Route Table?</span><div class="seg" data-k="vpce"><button type="button">Sí</button><button type="button">No</button></div></div>
+    </div>
+    <div class="tg"><span class="t">Enviar un paquete hacia…</span><div class="seg" data-k="dst" id="dstSeg"></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Destino</th><th>Objetivo</th><th>Significado</th><th></th></tr></thead>
+      <tbody id="rtBody"></tbody>
+    </table></div>
+    <div class="verdict" id="rtVerdict"></div>
+  </div>
+
+  <h3>Dar salida a internet a instancias privadas</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>NAT Gateway</th><th>NAT Instance</th></tr></thead>
+    <tbody>
+      <tr><td>Quién lo gestiona</td><td>AWS</td><td>Tú (una instancia EC2)</td></tr>
+      <tr><td>Dónde vive</td><td>Subnet pública, con una Elastic IP</td><td>Subnet pública, con una IP pública</td></tr>
+      <tr><td>Disponibilidad</td><td>Resiliente dentro de una AZ → <b>uno por AZ</b> para HA</td><td>Instancia única, tú construyes el failover</td></tr>
+      <tr><td>Ancho de banda</td><td>Escala automáticamente (hasta 100 Gbps)</td><td>Depende del tamaño de la instancia</td></tr>
+      <tr><td>Security Groups</td><td class="n">No (usa Network ACLs)</td><td class="y">Sí</td></tr>
+      <tr><td>Configuración especial</td><td>—</td><td>Desactivar source/destination check</td></tr>
+      <tr><td>Examen</td><td>Respuesta correcta por defecto</td><td>Solo para «más económico, pequeño, también puede ser bastion»</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cards">
+    <div class="c"><h3>Egress-Only Internet Gateway</h3><p>Solo IPv6. Salida hacia internet permitida, entrada desde internet bloqueada. La versión IPv6 de un NAT Gateway.</p></div>
+    <div class="c"><h3>Bastion host</h3><p>Una instancia EC2 en una Subnet pública a la que te conectas por SSH para saltar a instancias privadas. Respuesta moderna: Session Manager.</p></div>
+    <div class="c"><h3>VPC Endpoints</h3><p><b>Gateway Endpoint</b> (S3, DynamoDB): gratuito, entrada en la Route Table. <b>Interface Endpoint</b> (AWS PrivateLink): ENI con IP privada, mayoría de servicios, de pago. Ambos mantienen el tráfico fuera de internet y evitan costos de NAT.</p></div>
+  </div>
+  <div class="remember"><b>Trampa de costos:</b> las instancias privadas que descargan muchos datos de S3 a través de un NAT Gateway pagan cargos de procesamiento de datos de NAT. Añade un Gateway Endpoint de S3: es gratis y la ruta más específica gana.</div>
+</section>
+
+<!-- 3 VPC TO VPC -->
+<section class="lesson" data-id="connect" data-name="VPC a VPC">
+  <div class="eyebrow">Lección 3 · 10 min</div>
+  <h2>Conectar VPCs entre sí</h2>
+  <p class="lede">Tres herramientas: VPC Peering para pocas VPCs, Transit Gateway para muchas y AWS PrivateLink para compartir un servicio.</p>
+
+  <h3>Malla de peering vs. hub de Transit Gateway</h3>
+  <div class="box calc">
+    <div class="ctrl"><span class="cidr"><b id="mN">6</b> VPCs</span><input type="range" id="meshR" min="2" max="20" value="6" aria-label="Número de VPCs"></div>
+    <div class="mesh">
+      <figure><svg id="svgMesh" viewBox="0 0 260 260" role="img" aria-label="Malla completa de conexiones de peering"></svg><figcaption><b id="mPeer"></b>conexiones de peering (malla completa)</figcaption></figure>
+      <figure><svg id="svgHub" viewBox="0 0 260 260" role="img" aria-label="Hub and spoke de Transit Gateway"></svg><figcaption><b id="mTgw"></b>adjuntos (attachments) de Transit Gateway</figcaption></figure>
+    </div>
+    <p class="hint">Malla completa = n × (n − 1) ÷ 2 conexiones, y las Route Tables de cada VPC deben listar todas las demás VPCs. Un hub necesita solo un attachment por VPC.</p>
+  </div>
+
+  <div class="cards">
+    <div class="c"><header><h3>VPC Peering</h3><span class="tag">1 a 1</span></header><ul><li><b>No es transitivo</b>: A↔B y B↔C no da A↔C</li><li>Sin bloques CIDR superpuestos</li><li>Funciona entre cuentas y Regions</li><li>No puede usar el IGW, NAT o VPN del par («sin enrutamiento edge-to-edge»)</li><li>Sin costo por hora; pagas transferencia de datos</li><li>Actualiza las Route Tables en ambos lados</li></ul></div>
+    <div class="c"><header><h3>Transit Gateway</h3><span class="tag ok">hub</span></header><ul><li>Hub regional con enrutamiento <b>transitivo</b></li><li>Adjunta VPCs, Site-to-Site VPN y Direct Connect (vía DX Gateway)</li><li>Tiene sus propias Route Tables → separa prod y dev</li><li>Haz peering de TGWs entre Regions</li><li>ECMP sobre varios túneles VPN para más ancho de banda</li><li>Comparte entre cuentas con AWS RAM</li></ul></div>
+    <div class="c"><header><h3>AWS PrivateLink</h3><span class="tag amb">un servicio</span></header><ul><li>Proveedor: servicio detrás de un NLB → endpoint service</li><li>Consumidor: Interface Endpoint en su VPC</li><li>Unidireccional, consumidor → servicio</li><li><b>Los CIDRs superpuestos no son problema</b></li><li>Típico: SaaS para cientos de VPCs de clientes</li></ul></div>
+    <div class="c"><header><h3>VPC Sharing</h3><span class="tag">RAM</span></header><p>Una cuenta es dueña de la VPC y comparte Subnets con otras cuentas de AWS Organizations. Esas cuentas lanzan recursos en las Subnets compartidas. Menos VPCs que administrar.</p></div>
+  </div>
+</section>
+
+<!-- 4 HYBRID -->
+<section class="lesson" data-id="hybrid" data-name="Híbrido: VPN y DX">
+  <div class="eyebrow">Lección 4 · 12 min</div>
+  <h2>Conectar tu centro de datos a AWS</h2>
+  <p class="lede">VPN = rápido de configurar, por internet, cifrado. Direct Connect = cable privado, consistente, lento de aprovisionar.</p>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Site-to-Site VPN</th><th>Direct Connect (DX)</th></tr></thead>
+    <tbody>
+      <tr><td>Ruta</td><td>Por internet público</td><td>Línea privada dedicada a una ubicación AWS DX</td></tr>
+      <tr><td>Cifrado</td><td class="y">Sí, IPsec</td><td class="n">No por defecto (agrega VPN o MACsec)</td></tr>
+      <tr><td>Tiempo de puesta en marcha</td><td>Minutos a horas</td><td>Semanas (a menudo más de un mes)</td></tr>
+      <tr><td>Velocidad</td><td>Hasta 1.25 Gbps por túnel</td><td>Dedicada 1 / 10 / 100 Gbps (y 400); alojada desde 50 Mbps</td></tr>
+      <tr><td>Latencia</td><td>Varía según internet</td><td>Consistente y predecible</td></tr>
+      <tr><td>Costo</td><td>Bajo</td><td>Más alto; transferencia saliente más económica a gran volumen</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid2">
+    <div class="box" style="display:grid;gap:10px"><h3>Partes de la VPN</h3>
+      <ul style="margin:0;padding-left:18px;display:grid;gap:4px;font-size:.92rem">
+        <li><b>Customer Gateway</b>: tu router on-prem (AWS necesita su IP pública)</li>
+        <li><b>Virtual Private Gateway (VGW)</b> en una VPC, o un <b>Transit Gateway</b></li>
+        <li>Siempre <b>2 túneles</b> hacia dos endpoints de AWS para redundancia</li>
+        <li>Rutas estáticas o BGP dinámico</li>
+        <li><b>Accelerated VPN</b>: viaja por Global Accelerator hasta AWS (solo TGW)</li>
+      </ul>
+    </div>
+    <div class="box" style="display:grid;gap:10px"><h3>Partes de Direct Connect</h3>
+      <ul style="margin:0;padding-left:18px;display:grid;gap:4px;font-size:.92rem">
+        <li><b>Private VIF</b>: hacia VPCs (vía VGW o DX Gateway)</li>
+        <li><b>Public VIF</b>: hacia servicios públicos de AWS como S3, sobre DX</li>
+        <li><b>Transit VIF</b>: hacia Transit Gateways vía DX Gateway</li>
+        <li><b>Direct Connect Gateway</b>: un DX hacia VPCs en varias Regions</li>
+        <li><b>LAG</b>: agrupa varios enlaces en uno solo</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>¿Qué respuesta híbrida elegir?</h3>
+  <div class="picks" id="hyPicks"></div>
+  <p class="say" id="hySay"></p>
+
+  <div class="cards">
+    <div class="c"><h3>Client VPN</h3><p>Usuarios individuales desde laptops se conectan a la VPC (basado en OpenVPN). No es para oficinas enteras.</p></div>
+    <div class="c"><h3>VPN CloudHub</h3><p>Varias sucursales con VPN hacia un mismo VGW pueden comunicarse entre sí a través de AWS. Hub and spoke sobre internet.</p></div>
+    <div class="c"><h3>Resiliencia de DX</h3><p>Alta: 2 conexiones en 2 ubicaciones DX. Máxima: 2 conexiones en cada una de 2 ubicaciones, en dispositivos separados.</p></div>
+  </div>
+</section>
+
+<!-- 5 ROUTE 53 -->
+<section class="lesson" data-id="dns" data-name="Route 53">
+  <div class="eyebrow">Lección 5 · 12 min</div>
+  <h2>Route 53: DNS y direccionamiento de tráfico</h2>
+  <p class="lede">Convierte nombres en IPs. La política de enrutamiento decide <i>qué</i> IP recibe cada usuario.</p>
+
+  <div class="cards">
+    <div class="c"><h3>Hosted Zones</h3><p><b>Pública</b>: responde a internet. <b>Privada</b>: responde solo dentro de las VPCs que asocies.</p></div>
+    <div class="c"><h3>Tipos de registro</h3><p><code>A</code> IPv4 · <code>AAAA</code> IPv6 · <code>CNAME</code> nombre → nombre · <code>NS</code> servidores de nombres · <code>MX</code> correo · <code>TXT</code> texto</p></div>
+    <div class="c"><h3>TTL</h3><p>Cuánto tiempo guardan los resolvers una respuesta en caché. Bájalo antes de una migración para que los cambios se propaguen rápido.</p></div>
+  </div>
+
+  <h3>Alias vs. CNAME</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Alias</th><th>CNAME</th></tr></thead>
+    <tbody>
+      <tr><td>Ápice de zona (<code>example.com</code>)</td><td class="y">Sí</td><td class="n">No, solo subdominios</td></tr>
+      <tr><td>Apunta a</td><td>Recursos de AWS: ELB, CloudFront, sitio web S3, API Gateway, Global Accelerator, otro registro en la zona</td><td>Cualquier nombre de host</td></tr>
+      <tr><td>Costo por consulta</td><td>Gratuito para destinos AWS</td><td>Se cobra</td></tr>
+      <tr><td>No puede apuntar a</td><td>Un nombre DNS de EC2</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Políticas de enrutamiento</h3>
+  <p class="prose">Elige un requisito. La política correcta se iluminará.</p>
+  <div class="picks" id="r53Picks"></div>
+  <div class="tablewrap"><table id="r53t">
+    <thead><tr><th>Política</th><th>Qué hace</th><th>Health Checks</th></tr></thead>
+    <tbody>
+      <tr data-o="simple"><td>Simple</td><td>Un registro; varios valores se devuelven en orden aleatorio</td><td class="n">No</td></tr>
+      <tr data-o="weighted"><td>Weighted</td><td>Divide el tráfico por porcentaje (p. ej., 90 / 10)</td><td class="y">Sí</td></tr>
+      <tr data-o="latency"><td>Latency</td><td>Envía a los usuarios a la Region con menor latencia para ellos</td><td class="y">Sí</td></tr>
+      <tr data-o="failover"><td>Failover</td><td>Activo-pasivo: primario mientras esté sano; si no, secundario</td><td class="y">Obligatorio en primario</td></tr>
+      <tr data-o="geolocation"><td>Geolocation</td><td>Según el continente, país o estado de EE. UU. del usuario. Requiere registro por defecto</td><td class="y">Sí</td></tr>
+      <tr data-o="geoproximity"><td>Geoproximity</td><td>Según distancia a los recursos; un <b>bias</b> amplía o reduce una región</td><td class="y">Sí</td></tr>
+      <tr data-o="multivalue"><td>Multivalue Answer</td><td>Devuelve hasta 8 registros sanos; el cliente elige uno</td><td class="y">Sí</td></tr>
+      <tr data-o="ip"><td>IP-based</td><td>Según el rango IP del cliente (p. ej., un ISP específico)</td><td class="y">Sí</td></tr>
+    </tbody>
+  </table></div>
+  <p class="say" id="r53Say"></p>
+
+  <div class="cards">
+    <div class="c"><h3>Health Checks</h3><p>Verifican un endpoint (HTTP/HTTPS/TCP), otros health checks (calculado) o una alarma de CloudWatch. Los verificadores se ejecutan en internet, así que para <b>recursos privados usa una alarma de CloudWatch</b>.</p></div>
+    <div class="c"><h3>Route 53 Resolver: DNS híbrido</h3><p><b>Inbound endpoint</b>: los servidores on-prem resuelven nombres privados de AWS. <b>Outbound endpoint</b> + reglas de reenvío: los recursos de AWS resuelven nombres on-prem.</p></div>
+    <div class="c"><h3>Registrador ≠ host DNS</h3><p>Puedes comprar un dominio en otro proveedor y alojar el DNS en Route 53: apunta los name servers del registrador a los registros NS de la Hosted Zone.</p></div>
+  </div>
+</section>
+
+<!-- 6 EDGE -->
+<section class="lesson" data-id="edge" data-name="CloudFront y GA">
+  <div class="eyebrow">Lección 6 · 12 min</div>
+  <h2>Acercarte a usuarios globales</h2>
+  <p class="lede">CloudFront almacena contenido en caché en el borde. Global Accelerator sube a los usuarios a la red troncal de AWS rápidamente, sin caché.</p>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>CloudFront</th><th>Global Accelerator</th></tr></thead>
+    <tbody>
+      <tr><td>Qué es</td><td>CDN: almacena en caché en Edge Locations</td><td>Acelerador de red: 2 IPs estáticas anycast</td></tr>
+      <tr><td>Protocolos</td><td>HTTP / HTTPS / WebSocket</td><td><b>TCP y UDP</b>, cualquier app</td></tr>
+      <tr><td>Caché</td><td class="y">Sí</td><td class="n">No</td></tr>
+      <tr><td>IPs estáticas</td><td class="n">No</td><td class="y">Sí, 2 IPs fijas</td></tr>
+      <tr><td>Endpoints</td><td>S3, ALB, EC2, cualquier origen HTTP, orígenes VPC</td><td>ALB, NLB, EC2, Elastic IPs en una o varias Regions</td></tr>
+      <tr><td>Failover</td><td>Origin groups (origen primario/secundario)</td><td>Health checks, failover regional en menos de un minuto</td></tr>
+      <tr><td>Palabras clave del examen</td><td>«contenido estático», «caché», «reducir carga del origen», «video»</td><td>«gaming», «UDP», «VoIP», «IoT», «IP estática», «lista permitida (allowlist)»</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Detalles de CloudFront</h3>
+  <div class="cards">
+    <div class="c"><h3>Comportamientos de caché (Cache behaviors)</h3><p>Reglas distintas por ruta: <code>/images/*</code> hacia S3 con TTL largo, <code>/api/*</code> hacia un ALB sin caché.</p></div>
+    <div class="c"><h3>Invalidación</h3><p>Elimina archivos de la caché antes de que expire el TTL. Hábito más económico: nombres de archivo versionados (<code>app.v2.js</code>).</p></div>
+    <div class="c"><h3>Asegurar el origen</h3><p>S3: Origin Access Control (OAC). ALB: encabezado personalizado secreto o prefix list de CloudFront. Certificado HTTPS de ACM en us-east-1.</p></div>
+    <div class="c"><h3>Código en el borde</h3><p><b>CloudFront Functions</b>: JS diminuto, solo viewer request/response, submilisegundo, el más barato (encabezados, redirecciones). <b>Lambda@Edge</b>: Node/Python, los 4 eventos, ejecuciones más largas, llamadas de red.</p></div>
+    <div class="c"><h3>Control de acceso</h3><p>Signed URLs (un archivo) o Signed Cookies (muchos archivos). Restricción geográfica por país.</p></div>
+    <div class="c"><h3>Clases de precio</h3><p>Usa menos Edge Locations para reducir costos (p. ej., solo Norteamérica y Europa).</p></div>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>S3 Transfer Acceleration</h3><p><b>Subidas</b> más rápidas a larga distancia hacia un bucket de S3 a través de Edge Locations. Distinto de CloudFront (entrega de contenido).</p></div>
+    <div class="c"><h3>Edge Locations vs. Regions</h3><p>Cientos de Edge Locations en todo el mundo atienden a CloudFront, Route 53 y Global Accelerator. Tus recursos siguen viviendo en Regions.</p></div>
+  </div>
+</section>
+
+<!-- 7 PRACTICE -->
+<section class="lesson" data-id="practice" data-name="Elige la herramienta">
+  <div class="eyebrow">Lección 7 · juego</div>
+  <h2>Elige la herramienta de redes</h2>
+  <p class="lede">14 escenarios. Identifica la palabra clave y elige el servicio correcto.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 8 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Cuestionario tipo examen">
+  <div class="eyebrow">Lección 8 · estilo examen</div>
+  <h2>Preguntas de redes estilo SAA</h2>
+  <p class="lede">18 preguntas en el estilo del examen real.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Hoja de referencia: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación de lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('netpb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('netpb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=n=>n.toLocaleString('en-US');
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab','vpc'));
+
+  /* IP helpers */
+  const ip2i=ip=>ip.split('.').reduce((a,o)=>a*256+(+o),0);
+  const i2ip=n=>[24,16,8,0].map(s=>Math.floor(n/2**s)%256).join('.');
+  const inCidr=(ip,c)=>{const [b,p]=c.split('/');const size=2**(32-p);return Math.floor(ip2i(ip)/size)===Math.floor(ip2i(b)/size)};
+
+  /* 1 CIDR */
+  function cidr(){
+    const p=+$('#cidrR').value,total=2**(32-p),base=ip2i('10.0.0.0'),last=base+total-1;
+    $('#cidrTxt').innerHTML=`10.0.0.0<b>/${p}</b>`;
+    $('#cTotal').textContent=fmt(total);
+    $('#cUse').textContent=fmt(total-5);
+    $('#cFit').textContent=fmt(2**(p-16))+(p===16?' (toda la VPC)':'');
+    const R=[[base,'Dirección de red'],[base+1,'Router de la VPC'],[base+2,'Amazon DNS'],[base+3,'Reservada para uso futuro'],[last,'Broadcast (no soportado, igualmente reservado)']];
+    $('#cRes').innerHTML='<span class="hint">Reservadas por AWS en esta Subnet:</span>'+R.map(r=>`<div><code>${i2ip(r[0])}</code><span>${r[1]}</span></div>`).join('')+`<div><code style="color:var(--allow)">${i2ip(base+4)} – ${i2ip(last-1)}</code><span>Disponibles para ti</span></div>`;
+  }
+  $('#cidrR').addEventListener('input',cidr);cidr();
+
+  /* 2 route sim */
+  const DST=[
+    ['10.0.2.15','Servidor de apps, otra Subnet'],
+    ['8.8.8.8','Internet público'],
+    ['52.95.130.10','Amazon S3 (misma Region)'],
+    ['172.16.4.9','VPC B (con peering)'],
+    ['192.168.10.5','Oficina on-prem (VPN)'],
+    ['10.50.3.3','VPC C (en peering solo con B)']
+  ];
+  const rs={sub:'Privada',vpce:'Sí',dst:0};
+  $('#dstSeg').innerHTML=DST.map((d,i)=>`<button type="button" data-i="${i}">${d[1]}</button>`).join('');
+  function routes(){
+    const r=[['10.0.0.0/16','local','Dentro de esta VPC']];
+    r.push(['172.16.0.0/16','pcx-0b12 (peering)','VPC B']);
+    r.push(['192.168.0.0/16','vgw-07aa (VPN)','Red on-prem']);
+    if(rs.vpce==='Sí')r.push(['pl-s3 (52.95.128.0/21…)','vpce-0s3 (Gateway Endpoint)','Rangos IP de S3, vía prefix list']);
+    r.push(['0.0.0.0/0',rs.sub==='Pública'?'igw-01 (Internet Gateway)':'nat-0a1 (NAT Gateway)','Todo lo demás']);
+    return r;
+  }
+  function rsim(){
+    document.querySelectorAll('.rsim .seg').forEach(s=>{const k=s.dataset.k;s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',k==='dst'?(+b.dataset.i===rs.dst):b.textContent===rs[k]))});
+    const [ip,label]=DST[rs.dst];
+    const R=routes().map(x=>{const c=x[0].startsWith('pl-')?'52.95.128.0/21':x[0];return {x,c,len:+c.split('/')[1],m:inCidr(ip,c)}});
+    const best=R.filter(r=>r.m).sort((a,b)=>b.len-a.len)[0];
+    $('#rtBody').innerHTML=R.map(r=>`<tr class="${r===best?'win':r.m?'match':''}"><td><code>${esc(r.x[0])}</code></td><td><code>${esc(r.x[1])}</code></td><td>${r.x[2]}</td><td class="mt">${r===best?'✓ elegida /'+r.len:r.m?'coincide /'+r.len:''}</td></tr>`).join('');
+    const t=best.x[1];let ok=true,why='';
+    if(t==='local')why='Coincide la ruta local /16. Las Subnets dentro de una VPC siempre pueden comunicarse entre sí.';
+    else if(t.startsWith('pcx'))why='La ruta /16 del peering es más específica que 0.0.0.0/0, así que el tráfico va por la conexión de VPC Peering.';
+    else if(t.startsWith('vgw'))why='Coincide con la ruta on-prem. El tráfico viaja por el túnel VPN.';
+    else if(t.startsWith('vpce'))why='La prefix list de S3 (/21) es más específica que 0.0.0.0/0. El tráfico va de forma privada por el Gateway Endpoint, sin cargos de NAT.';
+    else if(rs.dst===5){ok=false;why='No hay ruta hacia VPC C. Cae en 0.0.0.0/0 y se descarta, porque las IPs privadas no son enrutables en internet. VPC Peering no es transitivo: haz peering directo con C o usa un Transit Gateway.'}
+    else if(t.startsWith('igw'))why=rs.dst===2?'Sin endpoint, el tráfico a S3 sale por el Internet Gateway. Funciona, pero por la ruta pública.':'Subnet pública: sale por el Internet Gateway. La instancia necesita una IP pública.';
+    else why=rs.dst===2?'Sin endpoint, el tráfico a S3 pasa por el NAT Gateway. Funciona, pero pagas procesamiento de datos NAT por GB.':'Subnet privada: sale por el NAT Gateway. Las respuestas regresan; internet no puede iniciar conexiones entrantes.';
+    const v=$('#rtVerdict');v.className='verdict '+(ok?'allow':'deny');
+    v.innerHTML=`<span class="big">${ok?'ENTREGADO':'DESCARTADO'}</span><span class="why"><b>${ip}</b> · ${why}</span>`;
+  }
+  document.querySelector('.rsim').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.parentNode.dataset.k;rs[k]=k==='dst'?+b.dataset.i:b.textContent;rsim()});
+  rsim();
+
+  /* 3 mesh */
+  function mesh(){
+    const n=+$('#meshR').value,cx=130,cy=130,R=105,ns=n>12?6:9;
+    const pts=[...Array(n)].map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+    let e='';for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)e+=`<line class="edge" x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[j][0].toFixed(1)}" y2="${pts[j][1].toFixed(1)}"/>`;
+    const nodes=pts.map(p=>`<circle class="node" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${ns}"/>`).join('');
+    $('#svgMesh').innerHTML=e+nodes;
+    $('#svgHub').innerHTML=pts.map(p=>`<line class="spoke" x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}"/>`).join('')+`<circle class="hub" cx="${cx}" cy="${cy}" r="22"/><text class="hubt" x="${cx}" y="${cy+4}" text-anchor="middle">TGW</text>`+nodes;
+    $('#mN').textContent=n;$('#mPeer').textContent=fmt(n*(n-1)/2);$('#mTgw').textContent=n;
+  }
+  $('#meshR').addEventListener('input',mesh);mesh();
+
+  /* picks helper */
+  function picker(boxSel,saySel,items,tableSel){
+    const box=$(boxSel);
+    box.innerHTML=items.map((p,i)=>`<button type="button" class="pick" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join('');
+    function go(i){box.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
+      if(tableSel)document.querySelectorAll(tableSel+' tbody tr').forEach(r=>r.classList.toggle('hi',r.dataset.o===items[i][1]));
+      $(saySel).innerHTML='<b>Respuesta:</b> '+items[i][2];}
+    box.addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)go(+b.dataset.i)});go(0);
+  }
+  picker('#hyPicks','#hySay',[
+    ['Conectar la oficina hoy, cifrado y bajo costo','','Site-to-Site VPN. Activa en horas, IPsec sobre internet.'],
+    ['Latencia consistente, alto ancho de banda, sin pasar por internet','','Direct Connect.'],
+    ['Necesito un enlace ya; DX está pedido pero tarda semanas','','Site-to-Site VPN ahora y migra a Direct Connect cuando esté listo.'],
+    ['El tráfico de DX debe ir cifrado','','Site-to-Site VPN con IPsec sobre el enlace Direct Connect, o MACsec en conexiones dedicadas.'],
+    ['Respaldo más económico para una conexión DX','','Site-to-Site VPN como respaldo. Un segundo DX es más resiliente pero más costoso.'],
+    ['Un solo DX hacia VPCs en varias Regions','','Direct Connect Gateway con Private VIFs (o un Transit VIF hacia Transit Gateways).'],
+    ['Acceder a endpoints públicos de S3 por DX','','Un Public VIF.'],
+    ['On-prem + 50 VPCs, enrutamiento central sencillo','','Transit Gateway con VPC attachments y un attachment de VPN o DX (Transit VIF).'],
+    ['Trabajadores remotos en laptops','','AWS Client VPN.'],
+    ['Sucursales que deben comunicarse entre sí vía AWS','','VPN CloudHub.']
+  ]);
+  picker('#r53Picks','#r53Say',[
+    ['Enviar 10% de usuarios a la nueva versión','weighted','Weighted. Define pesos como 90 y 10. Ideal para canary y blue/green.'],
+    ['Los usuarios deben llegar a la Region más rápida','latency','Enrutamiento basado en latencia (Latency).'],
+    ['Sitio primario y sitio de DR en espera','failover','Enrutamiento Failover con un health check en el primario.'],
+    ['Usuarios en Alemania deben ver el sitio alemán (ley / contenido)','geolocation','Geolocation. Agrega un registro por defecto para todos los demás.'],
+    ['Desplazar más usuarios hacia una Region según distancia','geoproximity','Geoproximity con un bias.'],
+    ['Devolver varias IPs sanas, balanceo básico en cliente','multivalue','Multivalue Answer. No reemplaza a un ELB.'],
+    ['Dirigir clientes de un ISP a un endpoint específico','ip','Enrutamiento IP-based usando colecciones CIDR.'],
+    ['Un servidor web, sin nada especial','simple','Enrutamiento Simple.']
+  ],'#r53t');
+
+  /* game */
+  const SVC=['VPC Peering','Transit Gateway','AWS PrivateLink','Site-to-Site VPN','Direct Connect','Client VPN','NAT Gateway','Egress-Only IGW','Gateway Endpoint','Route 53 Resolver','CloudFront','Global Accelerator'];
+  const G=[
+    ['Dos VPCs en la misma cuenta deben comunicarse en privado. Solo esas dos, al menor costo.','VPC Peering','Pocas VPCs, sin tarifa por hora.'],
+    ['40 VPCs en muchas cuentas más red on-prem necesitan enrutamiento transitivo de fácil gestión.','Transit Gateway','Muchas VPCs + transitivo = Transit Gateway.'],
+    ['Un proveedor SaaS debe exponer una app a cientos de VPCs de clientes. Algunos CIDRs se superponen.','AWS PrivateLink','Un servicio, muchos consumidores, tolera CIDRs superpuestos.'],
+    ['Instancias IPv4 privadas necesitan descargar parches del sistema operativo desde internet.','NAT Gateway','Salida a internet solo saliente en IPv4 para Subnets privadas.'],
+    ['Instancias IPv6 deben salir a internet pero no ser accesibles desde internet.','Egress-Only IGW','Solo salida a internet para IPv6.'],
+    ['Instancias privadas deben leer DynamoDB sin internet y sin costo adicional.','Gateway Endpoint','Gratuito, para S3 y DynamoDB.'],
+    ['Un juego multijugador UDP necesita IPs estáticas y failover rápido entre Regions.','Global Accelerator','UDP + IPs estáticas + failover regional.'],
+    ['Usuarios globales necesitan recibir imágenes y videos de forma rápida y económica.','CloudFront','Caché en Edge Locations.'],
+    ['Servidores on-prem deben resolver nombres de una Private Hosted Zone de Route 53.','Route 53 Resolver','Inbound endpoint de Route 53 Resolver.'],
+    ['Instancias EC2 deben resolver nombres como db.corp.local desde el DNS on-prem.','Route 53 Resolver','Outbound endpoint + regla de reenvío.'],
+    ['Se necesita hoy una conexión cifrada hacia el centro de datos.','Site-to-Site VPN','Rápida y cifrada con IPsec.'],
+    ['Un enlace privado dedicado de 10 Gbps con latencia consistente para grandes transferencias.','Direct Connect','Privado, consistente y de gran ancho de banda.'],
+    ['Desarrolladores en casa deben acceder a recursos privados desde sus laptops.','Client VPN','VPN por usuario.'],
+    ['El firewall de un socio permite solo 2 IPs fijas para tu API multi-Region.','Global Accelerator','2 IPs estáticas anycast frente a endpoints regionales.']
+  ];
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=12?'Excelente. Sabes elegir la herramienta adecuada.':'Repasa las Lecciones 2–6 y vuelve a jugar.'}</p><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntaje ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* quiz */
+  const Q=[
+    {q:'¿Cuántas direcciones IP puedes asignar a instancias en una Subnet con CIDR 10.0.1.0/24?',o:['256','254','251','250'],c:2,e:'256 menos las 5 direcciones que reserva AWS.'},
+    {q:'¿Qué hace que una Subnet sea pública?',o:['Tiene un NAT Gateway','Su Route Table tiene una ruta 0.0.0.0/0 hacia un Internet Gateway','Sus instancias tienen Elastic IPs','Su Network ACL permite todo el tráfico'],c:1,e:'Pública = ruta hacia un IGW. Las instancias también necesitan IPs públicas, pero la ruta define la Subnet.'},
+    {q:'Subnets privadas en 3 AZs necesitan salida a internet de alta disponibilidad. ¿Qué debe hacer el arquitecto?',o:['Un NAT Gateway en una Subnet pública','Un NAT Gateway en cada AZ, con cada Subnet privada enrutando al NAT de su propia AZ','Una NAT Instance en cada Subnet privada','Un Internet Gateway por AZ'],c:1,e:'Un NAT Gateway es resiliente solo dentro de su AZ. Uno por AZ elimina el punto único de fallo.'},
+    {q:'La VPC A tiene peering con la VPC B, y la VPC B con la VPC C. Las instancias en A no alcanzan a C. ¿Por qué?',o:['Los Security Groups lo bloquean','VPC Peering no es transitivo','El peering no funciona entre cuentas','Los CIDRs deben superponerse'],c:1,e:'Haz peering directo entre A y C, o migra a un Transit Gateway.'},
+    {q:'Una empresa tiene 100 VPCs en varias cuentas y una red on-prem. Quiere la forma más simple de conectar todo.',o:['Malla completa de VPC Peering','AWS Transit Gateway','AWS PrivateLink para cada VPC','Una VPN desde on-prem a cada VPC'],c:1,e:'Hub-and-spoke, enrutamiento transitivo y compartible con RAM.'},
+    {q:'Una empresa pidió Direct Connect, que tarda semanas. Necesita conectividad cifrada a AWS de inmediato.',o:['Esperar a Direct Connect','Usar Site-to-Site VPN ahora','Usar VPC Peering','Usar S3 Transfer Acceleration'],c:1,e:'Site-to-Site VPN se configura en horas y está cifrada con IPsec.'},
+    {q:'El tráfico sobre Direct Connect debe ir cifrado. ¿Cuál es la solución?',o:['Direct Connect siempre va cifrado','Ejecutar una Site-to-Site VPN con IPsec sobre la conexión Direct Connect','Usar un Public VIF','Habilitar cifrado en la VPC'],c:1,e:'DX es privado pero no cifrado. Agrega VPN IPsec encima o MACsec en enlaces dedicados compatibles.'},
+    {q:'¿Cuál es el respaldo MÁS económico para una única conexión Direct Connect?',o:['Un segundo Direct Connect en la misma ubicación','Una conexión Site-to-Site VPN','Un NAT Gateway','VPC Peering'],c:1,e:'El respaldo con VPN cuesta poco. Un segundo DX da mayor resiliencia a un costo más alto.'},
+    {q:'Los usuarios de todo el mundo deben ser dirigidos a la Region de AWS que les ofrezca el mejor tiempo de respuesta.',o:['Enrutamiento Geolocation','Enrutamiento basado en Latency','Enrutamiento Weighted','Enrutamiento Simple'],c:1,e:'Mejor rendimiento = Latency. Geolocation es para reglas por ubicación, no velocidad.'},
+    {q:'example.com (el ápice de zona) debe apuntar a un Application Load Balancer.',o:['Registro CNAME','Registro Alias','Registro MX','Registro A con la IP del ALB'],c:1,e:'CNAME no se permite en el ápice de zona y las IPs del ALB cambian. Usa un registro Alias.'},
+    {q:'Un equipo quiere enviar el 5% de los usuarios a una nueva versión de la app antes del despliegue completo usando DNS.',o:['Enrutamiento Failover','Enrutamiento Weighted','Enrutamiento Multivalue Answer','Enrutamiento Latency'],c:1,e:'Los pesos (Weighted) dividen el tráfico por porcentaje.'},
+    {q:'Por motivos legales, los usuarios en Francia deben ser atendidos solo desde servidores en la UE.',o:['Enrutamiento Latency','Enrutamiento Geolocation','Enrutamiento Weighted','Geoproximity sin bias'],c:1,e:'Geolocation enruta según la ubicación real del usuario. Latency podría enviarlos a otra región.'},
+    {q:'Recuperación ante desastres activo-pasivo: el tráfico debe pasar a la Region de DR cuando la primaria falle.',o:['Enrutamiento Failover con un health check','Enrutamiento Simple','Enrutamiento Weighted 50/50','Multivalue Answer'],c:0,e:'El enrutamiento Failover es activo-pasivo por diseño.'},
+    {q:'Un juego multijugador en tiempo real usa UDP, requiere direcciones IP estáticas y failover rápido entre Regions.',o:['Amazon CloudFront','AWS Global Accelerator','Enrutamiento Latency de Route 53','Un NLB en una sola Region'],c:1,e:'UDP + IPs estáticas + failover regional = Global Accelerator.'},
+    {q:'El contenido estático de un sitio web es lento para usuarios lejanos y el origen está sobrecargado. ¿Qué ayuda más?',o:['Amazon CloudFront','AWS Global Accelerator','Una instancia EC2 más grande','Direct Connect'],c:0,e:'CloudFront almacena en caché en el borde y descarga al origen.'},
+    {q:'Un servicio debe exponerse a VPCs de otros equipos. Algunas de esas VPCs usan el mismo rango CIDR.',o:['VPC Peering','Transit Gateway','AWS PrivateLink (endpoint service detrás de un NLB)','Site-to-Site VPN'],c:2,e:'AWS PrivateLink funciona con CIDRs superpuestos. VPC Peering y TGW no.'},
+    {q:'Necesitas agregar o modificar un encabezado en cada viewer request de CloudFront a muy gran escala y al menor costo.',o:['Lambda@Edge','CloudFront Functions','Una regla de ALB','AWS Lambda en la Region de origen'],c:1,e:'Lógica ligera de viewer request/response = CloudFront Functions.'},
+    {q:'Route 53 debe hacer failover según la salud de un recurso en una Subnet privada, no accesible desde internet.',o:['Un health check HTTP a la IP privada','Un health check basado en una alarma de CloudWatch','Enrutamiento Multivalue Answer','Enrutamiento Simple'],c:1,e:'Los verificadores viven en internet. Para recursos privados, monitorea con una alarma de CloudWatch y evalúa esa alarma.'}
+  ];
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Completado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en redes.':pct>=65?'Cerca. Apunta a 75–80%. Repasa los errores.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir cuestionario</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s=Q[qi];
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntaje ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  const C=[
+    ['IPs utilizables en una Subnet','Total − 5'],
+    ['Subnet pública','Ruta 0.0.0.0/0 → Internet Gateway'],
+    ['Subnet privada necesita internet (IPv4)','NAT Gateway, uno por AZ'],
+    ['IPv6 solo salida a internet','Egress-Only Internet Gateway'],
+    ['Acceso privado a S3 / DynamoDB','Gateway Endpoint (gratuito)'],
+    ['Acceso privado a otros servicios AWS','Interface Endpoint (AWS PrivateLink)'],
+    ['Reducir costos NAT por tráfico a S3','Agregar un Gateway Endpoint de S3'],
+    ['Conectar 2–3 VPCs','VPC Peering'],
+    ['Muchas VPCs, enrutamiento transitivo','Transit Gateway'],
+    ['Compartir un servicio, CIDRs superpuestos','AWS PrivateLink'],
+    ['Compartir Subnets entre cuentas','VPC Sharing (RAM)'],
+    ['Enlace híbrido rápido y cifrado','Site-to-Site VPN'],
+    ['Privado, consistente, gran ancho de banda','Direct Connect'],
+    ['Cifrar DX','VPN sobre DX / MACsec'],
+    ['Respaldo económico para DX','Site-to-Site VPN'],
+    ['Un DX, muchas Regions','Direct Connect Gateway'],
+    ['Más ancho de banda VPN','Transit Gateway + ECMP sobre múltiples túneles'],
+    ['Usuarios en laptops','Client VPN'],
+    ['Ápice de zona hacia recurso AWS','Registro Alias'],
+    ['Canary / blue-green vía DNS','Enrutamiento Weighted'],
+    ['Region más rápida para el usuario','Enrutamiento Latency'],
+    ['Contenido por país / cumplimiento','Enrutamiento Geolocation'],
+    ['DR activo-pasivo','Enrutamiento Failover'],
+    ['Health check de recurso privado','Health check con alarma de CloudWatch'],
+    ['On-prem resuelve nombres privados AWS','Resolver Inbound Endpoint'],
+    ['AWS resuelve nombres on-prem','Resolver Outbound Endpoint'],
+    ['Cachear contenido estático globalmente','CloudFront'],
+    ['TCP/UDP, IPs estáticas, failover rápido','Global Accelerator'],
+    ['Lógica ligera en el borde, más barata','CloudFront Functions'],
+    ['Subidas rápidas a larga distancia a S3','S3 Transfer Acceleration']
+  ];
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+
+</body></html>

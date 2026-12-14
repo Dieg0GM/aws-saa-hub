@@ -1,0 +1,522 @@
+[
+  {
+    "id": "10-1",
+    "q": "Una empresa desea migrar rápidamente una aplicación local grande a AWS con cambios mínimos. La aplicación se ejecuta en máquinas virtuales y debe estar operativa en un plazo de 2 semanas. ¿Qué estrategia de migración se debe utilizar?",
+    "options": {
+      "A": "Aplicar Refactor a la aplicación para usar Lambda y DynamoDB",
+      "B": "Aplicar Rehost (Lift and Shift) usando AWS Application Migration Service",
+      "C": "Aplicar Repurchase moviéndose a una solución SaaS",
+      "D": "Aplicar Replatform migrando a contenedores en ECS"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Rehost (Lift and Shift) es la estrategia de migración más rápida\n• AWS Application Migration Service (MGN) automatiza la migración de servidores\n• Mueve las VMs a EC2 con cambios mínimos\n• Cumple con el requisito del plazo de 2 semanas\n• La opción A (Refactor) toma meses de desarrollo\n• La opción C (Repurchase) requiere buscar y adoptar software nuevo\n• La opción D (Replatform) requiere esfuerzo de contenedorización",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "AWS Application Migration Service (MGN) automatiza la migración de servidores.",
+      "Mueve las VMs a EC2 con cambios mínimos.",
+      "Cumple con el requisito del plazo de 2 semanas.",
+      "La opción A (Refactor) toma meses de desarrollo.",
+      "La opción C (Repurchase) requiere buscar y adoptar software nuevo.",
+      "La opción D (Replatform) requiere esfuerzo de contenedorización."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-2",
+    "q": "Un arquitecto de soluciones necesita migrar 50 TB de datos desde un servidor NFS local a Amazon S3. La empresa cuenta con una conexión a internet de 100 Mbps. ¿Qué servicio es el MÁS apropiado?",
+    "options": {
+      "A": "AWS DataSync",
+      "B": "AWS Snowball",
+      "C": "AWS Direct Connect",
+      "D": "AWS Transfer Family"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• 50 TB a través de 100 Mbps tomarían aproximadamente 46 días\n• Snowball está diseñado para grandes transferencias de datos con ancho de banda limitado\n• Puede transferir 50-80 TB por dispositivo en aproximadamente una semana\n• DataSync funciona a través de la red, pero sería demasiado lento\n• Direct Connect es para conectividad continua, no para una migración única\n• Transfer Family es para acceso SFTP/FTPS a S3\nCálculo: 50 TB = 400,000 Gb ÷ 100 Mbps = 4,000,000 segundos ≈ 46 días",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "50 TB a través de 100 Mbps tomarían aproximadamente 46 días.",
+      "Snowball está diseñado para grandes transferencias de datos con ancho de banda limitado.",
+      "Puede transferir 50-80 TB por dispositivo en aproximadamente una semana.",
+      "DataSync funciona a través de la red, pero sería demasiado lento.",
+      "Direct Connect es para conectividad continua, no para una migración única.",
+      "Transfer Family es para acceso SFTP/FTPS a S3.",
+      "Cálculo: 50 TB = 400,000 Gb ÷ 100 Mbps = 4,000,000 segundos ≈ 46 días."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-3",
+    "q": "Una empresa desea migrar una base de datos Oracle a Amazon Aurora PostgreSQL. Es necesario convertir los esquemas de la base de datos y los procedimientos almacenados. ¿Qué combinación de servicios se debe utilizar?",
+    "options": {
+      "A": "Solo AWS DMS",
+      "B": "Solo AWS Schema Conversion Tool (SCT)",
+      "C": "AWS SCT para convertir el esquema y luego AWS DMS para migrar los datos",
+      "D": "AWS DataSync para transferir la base de datos"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Esta es una migración heterogénea (motores de base de datos diferentes)\n• SCT convierte esquemas, procedimientos almacenados y funciones\n• DMS migra los datos reales con tiempo de inactividad mínimo\n• DMS por sí solo no convierte esquemas en migraciones heterogéneas\n• SCT por sí solo no migra datos\n• DataSync es para sistemas de archivos, no para bases de datos",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "Esta es una migración heterogénea (motores de base de datos diferentes).",
+      "SCT convierte esquemas, procedimientos almacenados y funciones.",
+      "DMS migra los datos reales con tiempo de inactividad mínimo.",
+      "DMS por sí solo no convierte esquemas en migraciones heterogéneas.",
+      "SCT por sí solo no migra datos.",
+      "DataSync es para sistemas de archivos, no para bases de datos."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-4",
+    "q": "Una empresa necesita replicar datos continuamente desde una base de datos MySQL local a Amazon RDS for MySQL con fines de analítica. La base de datos de origen debe permanecer operativa. ¿Qué servicio de AWS se debe utilizar?",
+    "options": {
+      "A": "AWS DataSync",
+      "B": "AWS Database Migration Service (DMS) con CDC",
+      "C": "AWS Snowball Edge",
+      "D": "Amazon S3 Transfer Acceleration"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DMS soporta replicación continua de datos mediante Change Data Capture (CDC)\n• La base de datos de origen permanece operativa durante la migración\n• Migración homogénea (MySQL a MySQL)\n• Mantiene el origen y el destino sincronizados\n• DataSync es para sistemas de archivos, no para bases de datos\n• Snowball es para transferencias únicas\n• S3 Transfer Acceleration es para cargas a S3",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "DMS soporta replicación continua de datos mediante Change Data Capture (CDC).",
+      "La base de datos de origen permanece operativa durante la migración.",
+      "Migración homogénea (MySQL a MySQL).",
+      "Mantiene el origen y el destino sincronizados.",
+      "DataSync es para sistemas de archivos, no para bases de datos.",
+      "Snowball es para transferencias únicas.",
+      "S3 Transfer Acceleration es para cargas a S3."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-5",
+    "q": "Un arquitecto de soluciones necesita transferir datos entre Amazon EFS en us-east-1 y Amazon S3 en us-west-2 de forma diaria. ¿Qué servicio proporciona transferencias automatizadas y programadas?",
+    "options": {
+      "A": "AWS DataSync",
+      "B": "AWS Snow Family",
+      "C": "AWS Transfer Family",
+      "D": "Amazon S3 Cross-Region Replication"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• DataSync soporta transferencias entre servicios de almacenamiento de AWS\n• Permite programar tareas (por hora, diariamente, semanalmente)\n• Soporta transferencias de EFS a S3\n• Servicio automatizado y administrado\n• Snow Family es para transferencias con dispositivos físicos\n• Transfer Family es para acceso SFTP/FTPS\n• S3 CRR es solo de S3 a S3",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "DataSync soporta transferencias entre servicios de almacenamiento de AWS.",
+      "Permite programar tareas (por hora, diariamente, semanalmente).",
+      "Soporta transferencias de EFS a S3.",
+      "Servicio automatizado y administrado.",
+      "Snow Family es para transferencias con dispositivos físicos.",
+      "Transfer Family es para acceso SFTP/FTPS.",
+      "S3 CRR es solo de S3 a S3."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-6",
+    "q": "Una empresa está migrando una aplicación heredada a AWS, pero desea minimizar los cambios. La aplicación utiliza una versión específica del sistema operativo y controladores personalizados que no son compatibles con servicios nativos de la nube. ¿Qué estrategia de migración es la MÁS apropiada?",
+    "options": {
+      "A": "Aplicar Refactor hacia una arquitectura serverless",
+      "B": "Aplicar Replatform hacia servicios administrados",
+      "C": "Aplicar Rehost (Lift and Shift) hacia EC2",
+      "D": "Aplicar Repurchase con una solución SaaS"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Rehost (Lift and Shift) mueve la aplicación tal cual\n• EC2 soporta sistemas operativos y controladores personalizados\n• Requiere cambios mínimos\n• Ruta de migración rápida\n• Refactor requiere rediseñar la arquitectura\n• Replatform puede no soportar requisitos personalizados\n• Repurchase requiere encontrar una solución SaaS compatible",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "EC2 soporta sistemas operativos y controladores personalizados.",
+      "Requiere cambios mínimos.",
+      "Ruta de migración rápida.",
+      "Refactor requiere rediseñar la arquitectura.",
+      "Replatform puede no soportar requisitos personalizados.",
+      "Repurchase requiere encontrar una solución SaaS compatible."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-7",
+    "q": "Una organización desea realizar seguimiento del progreso de la migración de 200 aplicaciones distribuidas en múltiples cuentas y regiones de AWS. ¿Qué servicio proporciona visibilidad centralizada?",
+    "options": {
+      "A": "AWS CloudWatch",
+      "B": "AWS Migration Hub",
+      "C": "AWS Systems Manager",
+      "D": "AWS Config"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Migration Hub proporciona seguimiento centralizado de las migraciones\n• Agrega el progreso desde múltiples herramientas de migración\n• Soporta seguimiento multicuenta y multirregión\n• Se integra con DMS, Application Migration Service, etc.\n• CloudWatch monitorea recursos, no migraciones\n• Systems Manager administra la infraestructura\n• Config rastrea el cumplimiento de la configuración",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "Migration Hub proporciona seguimiento centralizado de las migraciones.",
+      "Agrega el progreso desde múltiples herramientas de migración.",
+      "Soporta seguimiento multicuenta y multirregión.",
+      "Se integra con DMS, Application Migration Service, etc.",
+      "CloudWatch monitorea recursos, no migraciones.",
+      "Systems Manager administra la infraestructura.",
+      "Config rastrea el cumplimiento de la configuración."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-8",
+    "q": "Una empresa necesita migrar datos desde un clúster HDFS local a Amazon S3. Los datos deben estar cifrados en tránsito. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "AWS Snowball",
+      "B": "AWS DataSync",
+      "C": "AWS Direct Connect",
+      "D": "AWS Storage Gateway"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DataSync soporta HDFS como origen\n• Cifra los datos en tránsito con TLS\n• Transferencia de datos automatizada y rápida\n• Puede transferir hacia S3\n• Snowball no soporta HDFS directamente\n• Direct Connect es para conectividad de red\n• Storage Gateway es para almacenamiento híbrido, no para migración",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "DataSync soporta HDFS como origen.",
+      "Cifra los datos en tránsito con TLS.",
+      "Transferencia de datos automatizada y rápida.",
+      "Puede transferir hacia S3.",
+      "Snowball no soporta HDFS directamente.",
+      "Direct Connect es para conectividad de red.",
+      "Storage Gateway es para almacenamiento híbrido, no para migración."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-9",
+    "q": "Una migración de base de datos con AWS DMS necesita manejar transacciones grandes y minimizar el impacto en el rendimiento de la base de datos de origen. ¿Cómo se debe dimensionar la instancia de replicación?",
+    "options": {
+      "A": "Usar la instancia más pequeña para minimizar costos",
+      "B": "Usar un tipo de instancia basado en la carga de trabajo y el volumen de datos de la base de datos de origen",
+      "C": "Usar siempre la instancia más grande disponible",
+      "D": "El tamaño de la instancia no afecta el rendimiento de DMS"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El tamaño de la instancia de replicación afecta el rendimiento\n• Debe basarse en la carga de trabajo, el volumen de datos y la complejidad\n• Las instancias más grandes manejan mayor rendimiento (throughput) y transformaciones complejas\n• Subdimensionar provoca migraciones lentas y posible impacto en el origen\n• Sobredimensionar desperdicia dinero\n• Un dimensionamiento adecuado requiere análisis de la carga de trabajo",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "El tamaño de la instancia de replicación afecta el rendimiento.",
+      "Debe basarse en la carga de trabajo, el volumen de datos y la complejidad.",
+      "Las instancias más grandes manejan mayor rendimiento (throughput) y transformaciones complejas.",
+      "Subdimensionar provoca migraciones lentas y posible impacto en el origen.",
+      "Sobredimensionar desperdicia dinero.",
+      "Un dimensionamiento adecuado requiere análisis de la carga de trabajo."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-10",
+    "q": "Una empresa desea migrar una base de datos Microsoft SQL Server local a AWS. Quiere minimizar la sobrecarga de administración y mantener la compatibilidad. ¿Qué destino debe elegir?",
+    "options": {
+      "A": "Amazon RDS for SQL Server",
+      "B": "Microsoft SQL Server en EC2",
+      "C": "Amazon Aurora PostgreSQL",
+      "D": "Amazon DynamoDB"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• RDS for SQL Server es un servicio administrado (sobrecarga mínima)\n• Mantiene la compatibilidad con SQL Server\n• Esta es una estrategia de \"Replatform\"\n• La opción B requiere administrar EC2 y el sistema operativo (mayor sobrecarga)\n• La opción C requiere migración heterogénea y cambios de código\n• La opción D es NoSQL y requiere rediseñar la arquitectura de la aplicación",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "RDS for SQL Server es un servicio administrado (sobrecarga mínima).",
+      "Mantiene la compatibilidad con SQL Server.",
+      "Esta es una estrategia de \"Replatform\"."
+    ],
+    "others": [
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Requiere administrar EC2 y el sistema operativo (mayor sobrecarga)."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Requiere migración heterogénea y cambios de código."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Es NoSQL y requiere rediseñar la arquitectura de la aplicación."
+      }
+    ]
+  },
+  {
+    "id": "10-11",
+    "q": "Durante una migración de base de datos con AWS DMS, ¿qué tipo de tarea se debe utilizar para realizar una carga inicial de datos seguida de una replicación continua?",
+    "options": {
+      "A": "Solo Full Load",
+      "B": "Solo CDC (Change Data Capture)",
+      "C": "Full Load + CDC",
+      "D": "Múltiples tareas Full Load"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Full Load + CDC es el patrón de migración más común\n• Full Load transfiere los datos existentes\n• CDC replica los cambios continuos\n• Minimiza el tiempo de inactividad\n• Solo Full Load no captura cambios posteriores a la carga inicial\n• Solo CDC no transfiere los datos existentes\n• Múltiples Full Loads no capturan cambios continuos",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "Full Load transfiere los datos existentes.",
+      "CDC replica los cambios continuos.",
+      "Minimiza el tiempo de inactividad.",
+      "Solo Full Load no captura cambios posteriores a la carga inicial.",
+      "Solo CDC no transfiere los datos existentes.",
+      "Múltiples Full Loads no capturan cambios continuos."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-12",
+    "q": "Una empresa tiene 500 TB de datos para migrar desde su entorno local a AWS. La conexión a internet es de 1 Gbps, pero los requisitos del negocio prohíben usar todo el ancho de banda. ¿Qué solución es la MÁS rentable?",
+    "options": {
+      "A": "Usar AWS DataSync con limitación de ancho de banda",
+      "B": "Solicitar múltiples dispositivos AWS Snowball",
+      "C": "Actualizar la conexión a internet a 10 Gbps",
+      "D": "Usar AWS Direct Connect con una conexión de 10 Gbps"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• 500 TB es un volumen muy grande y Snowball está diseñado para esto\n• Incluso con 1 Gbps, la transferencia tomaría meses\n• No se puede usar todo el ancho de banda debido a los requisitos del negocio\n• Snowball es más rápido y rentable para migraciones grandes\n• DataSync con limitación de ancho de banda sería demasiado lento\n• Actualizar la conexión es costoso\n• Direct Connect requiere tiempo para aprovisionarse",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "500 TB es un volumen muy grande y Snowball está diseñado para esto.",
+      "Incluso con 1 Gbps, la transferencia tomaría meses.",
+      "No se puede usar todo el ancho de banda debido a los requisitos del negocio.",
+      "Snowball es más rápido y rentable para migraciones grandes.",
+      "DataSync con limitación de ancho de banda sería demasiado lento.",
+      "Actualizar la conexión es costoso.",
+      "Direct Connect requiere tiempo para aprovisionarse."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-13",
+    "q": "Una aplicación almacena datos en un recurso compartido de archivos SMB local. La empresa desea migrar estos datos a AWS y seguir accediendo a ellos mediante el protocolo SMB. ¿Qué solución se debe implementar?",
+    "options": {
+      "A": "Usar DataSync para transferir a S3 y luego usar S3 File Gateway",
+      "B": "Usar DataSync para transferir a FSx for Windows File Server",
+      "C": "Usar Snowball para transferir a EFS",
+      "D": "Usar Storage Gateway Volume Gateway"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DataSync soporta SMB como origen\n• FSx for Windows File Server proporciona protocolo SMB nativo\n• Ruta de migración fluida para recursos compartidos de archivos de Windows\n• S3 File Gateway presenta S3 como NFS/SMB, pero usa almacenamiento de S3\n• EFS no soporta SMB de forma nativa (usa NFS)\n• Volume Gateway es para almacenamiento en bloques",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "DataSync soporta SMB como origen.",
+      "FSx for Windows File Server proporciona protocolo SMB nativo.",
+      "Ruta de migración fluida para recursos compartidos de archivos de Windows.",
+      "S3 File Gateway presenta S3 como NFS/SMB, pero usa almacenamiento de S3.",
+      "EFS no soporta SMB de forma nativa (usa NFS).",
+      "Volume Gateway es para almacenamiento en bloques."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-14",
+    "q": "Una empresa está utilizando AWS DMS para migrar una base de datos. Necesitan garantizar que los datos estén cifrados tanto en tránsito como en reposo. ¿Cómo se puede lograr esto?",
+    "options": {
+      "A": "DMS no soporta cifrado",
+      "B": "Habilitar SSL/TLS para las conexiones y usar instancias RDS cifradas",
+      "C": "Usar VPN para todas las conexiones",
+      "D": "El cifrado es automático y no se puede configurar"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DMS soporta cifrado en tránsito mediante SSL/TLS\n• Las instancias RDS de destino pueden usar cifrado en reposo\n• La instancia de replicación también puede estar cifrada\n• Tanto la conexión de origen como la de destino deben usar SSL\n• VPN agrega seguridad, pero no es obligatoria para el cifrado\n• El cifrado debe configurarse explícitamente",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "DMS soporta cifrado en tránsito mediante SSL/TLS.",
+      "Las instancias RDS de destino pueden usar cifrado en reposo.",
+      "La instancia de replicación también puede estar cifrada.",
+      "Tanto la conexión de origen como la de destino deben usar SSL.",
+      "VPN agrega seguridad, pero no es obligatoria para el cifrado.",
+      "El cifrado debe configurarse explícitamente."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-15",
+    "q": "Un arquitecto de soluciones necesita programar una tarea de DataSync para que se ejecute todos los días a las 2 AM UTC. ¿Cómo se puede configurar esto?",
+    "options": {
+      "A": "DataSync no soporta programación de tareas",
+      "B": "Usar la programación de tareas integrada en DataSync",
+      "C": "Usar EventBridge para disparar las tareas de DataSync",
+      "D": "Usar Lambda con expresiones cron"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DataSync cuenta con programación de tareas integrada\n• Puede programarse por hora, diariamente, semanalmente o en intervalos personalizados\n• No se requieren servicios adicionales\n• EventBridge también podría disparar tareas, pero no es necesario\n• Lambda agrega complejidad innecesaria\n• La programación es una característica nativa de DataSync",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "DataSync cuenta con programación de tareas integrada.",
+      "Puede programarse por hora, diariamente, semanalmente o en intervalos personalizados.",
+      "No se requieren servicios adicionales.",
+      "EventBridge también podría disparar tareas, pero no es necesario.",
+      "Lambda agrega complejidad innecesaria.",
+      "La programación es una característica nativa de DataSync."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-16",
+    "q": "Una empresa desea desactivar aplicaciones heredadas que ya no se utilizan como parte de su migración a la nube. ¿Qué estrategia de migración representa esto?",
+    "options": {
+      "A": "Rehost",
+      "B": "Replatform",
+      "C": "Retire",
+      "D": "Retain"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• La estrategia Retire identifica y apaga aplicaciones sin uso\n• Reduce costos y complejidad\n• Forma parte del marco de migración de las 6 R's\n• Rehost mueve aplicaciones a la nube\n• Replatform optimiza durante la migración\n• Retain mantiene las aplicaciones en el entorno local",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "Reduce costos y complejidad.",
+      "Forma parte del marco de migración de las 6 R's.",
+      "Rehost mueve aplicaciones a la nube.",
+      "Replatform optimiza durante la migración.",
+      "Retain mantiene las aplicaciones en el entorno local."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-17",
+    "q": "Durante una migración de base de datos, la instancia de replicación de AWS DMS se encuentra en la misma VPC que la base de datos RDS de destino, pero no puede conectarse. ¿Cuál es la causa MÁS probable?",
+    "options": {
+      "A": "La instancia de replicación es demasiado pequeña",
+      "B": "El Security Group del RDS de destino no permite tráfico entrante desde la instancia de replicación",
+      "C": "DMS no soporta RDS como destino",
+      "D": "SSL debe estar deshabilitado en RDS"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los Security Groups deben permitir el tráfico entre DMS y RDS\n• Error de configuración común durante la puesta en marcha de DMS\n• Es necesario agregar una regla de entrada al Security Group de RDS\n• El tamaño de la instancia no afecta la conectividad\n• DMS soporta completamente RDS como destino\n• SSL es opcional, no un impedimento",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "Los Security Groups deben permitir el tráfico entre DMS y RDS.",
+      "Error de configuración común durante la puesta en marcha de DMS.",
+      "Es necesario agregar una regla de entrada al Security Group de RDS.",
+      "El tamaño de la instancia no afecta la conectividad.",
+      "DMS soporta completamente RDS como destino.",
+      "SSL es opcional, no un impedimento."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-18",
+    "q": "Una empresa está planificando una migración a gran escala a AWS y necesita evaluar su entorno actual, planificar la migración y hacer seguimiento del progreso. ¿Qué servicio de AWS proporciona este enfoque integral?",
+    "options": {
+      "A": "AWS Migration Hub",
+      "B": "AWS Application Discovery Service",
+      "C": "Tanto Migration Hub como Application Discovery Service",
+      "D": "AWS CloudEndure"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Application Discovery Service descubre recursos locales\n• Recopila especificaciones de servidores, datos de rendimiento y dependencias\n• Migration Hub rastrea el progreso de la migración\n• Juntos proporcionan una solución completa de migración\n• Application Discovery envía los datos a Migration Hub\n• CloudEndure ahora es AWS Application Migration Service",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "Application Discovery Service descubre recursos locales.",
+      "Recopila especificaciones de servidores, datos de rendimiento y dependencias.",
+      "Migration Hub rastrea el progreso de la migración.",
+      "Juntos proporcionan una solución completa de migración.",
+      "Application Discovery envía los datos a Migration Hub.",
+      "CloudEndure ahora es AWS Application Migration Service."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-19",
+    "q": "Una empresa desea usar AWS DataSync para transferir datos, pero necesita verificar que los archivos sean idénticos en el origen y el destino. ¿Qué característica de DataSync garantiza esto?",
+    "options": {
+      "A": "DataSync no verifica los datos",
+      "B": "Verificación integrada de integridad de datos",
+      "C": "Comparación manual de sumas de verificación MD5",
+      "D": "Usar CloudWatch para monitorear las transferencias"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DataSync verifica automáticamente la integridad de los datos\n• Comprueba los datos en el origen y el destino\n• Garantiza la consistencia de los datos después de la transferencia\n• Característica integrada, no requiere intervención manual\n• CloudWatch monitorea el progreso, pero no verifica la integridad",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "DataSync verifica automáticamente la integridad de los datos.",
+      "Comprueba los datos en el origen y el destino.",
+      "Garantiza la consistencia de los datos después de la transferencia.",
+      "Característica integrada, no requiere intervención manual.",
+      "CloudWatch monitorea el progreso, pero no verifica la integridad."
+    ],
+    "others": []
+  },
+  {
+    "id": "10-20",
+    "q": "Una organización está migrando aplicaciones a AWS y desea refactorizar una aplicación monolítica en microservicios. ¿Qué estrategia de migración se está utilizando?",
+    "options": {
+      "A": "Rehost",
+      "B": "Replatform",
+      "C": "Refactor/Re-architect",
+      "D": "Repurchase"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Refactor/Re-architect rediseña la arquitectura de la aplicación\n• Dividir un monolito en microservicios es un ejemplo clásico de refactorización\n• Utiliza capacidades nativas de la nube (ECS, Lambda, etc.)\n• Es la más compleja, pero proporciona los máximos beneficios de la nube\n• Rehost mueve tal cual\n• Replatform realiza optimizaciones mínimas\n• Repurchase migra a SaaS",
+    "module": "Migration",
+    "multi": false,
+    "why": [
+      "Dividir un monolito en microservicios es un ejemplo clásico de refactorización.",
+      "Utiliza capacidades nativas de la nube (ECS, Lambda, etc.).",
+      "Es la más compleja, pero proporciona los máximos beneficios de la nube.",
+      "Rehost mueve tal cual.",
+      "Replatform realiza optimizaciones mínimas.",
+      "Repurchase migra a SaaS."
+    ],
+    "others": []
+  }
+]

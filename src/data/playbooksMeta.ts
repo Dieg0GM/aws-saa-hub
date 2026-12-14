@@ -1,0 +1,183 @@
+import type { PlaybookMeta } from '../types';
+
+export const PLAYBOOK_DOMAINS = [
+  { id: 'start', title: 'Empieza aquí' },
+  { id: 'secure', title: 'Dominio 1 — Diseñar arquitecturas seguras (30%)' },
+  { id: 'resilient', title: 'Dominio 2 — Diseñar arquitecturas resilientes (26%)' },
+  { id: 'perf', title: 'Dominio 3 — Diseñar arquitecturas de alto rendimiento (24%)' },
+  { id: 'cost', title: 'Dominio 4 — Diseñar arquitecturas optimizadas en costos (20%)' },
+] as const;
+
+export const PLAYBOOKS: PlaybookMeta[] = [
+  {
+    id: 'fundamentals',
+    title: 'AWS Fundamentals',
+    moduleNum: '01',
+    storagePrefix: 'fndpb',
+    lessonsCount: 8,
+    quizCount: 20,
+    domain: 'start',
+    description: 'Regions, Availability Zones, Edge Locations, alcance de servicios, Shared Responsibility Model, ARNs, cuentas y Well-Architected.',
+    keywords: ['Regions', 'Availability Zones', 'AZ', 'Edge Locations', 'Local Zones', 'Shared Responsibility', 'ARN', 'Well-Architected'],
+  },
+  {
+    id: 'iam',
+    title: 'IAM',
+    moduleNum: '02',
+    storagePrefix: 'iampb',
+    lessonsCount: 8,
+    quizCount: 12,
+    domain: 'secure',
+    description: 'Identidades, anatomía de políticas JSON, simulador de evaluación de permisos, IAM Roles, STS y IAM Identity Center.',
+    keywords: ['IAM', 'Users', 'Groups', 'IAM Roles', 'Policies', 'STS', 'AssumeRole', 'SCP', 'Permission Boundary', 'MFA', 'IAM Identity Center'],
+  },
+  {
+    id: 'security',
+    title: 'Security',
+    moduleNum: '07',
+    storagePrefix: 'secpb',
+    lessonsCount: 9,
+    quizCount: 17,
+    domain: 'secure',
+    description: 'KMS, cifrado, Secrets Manager, simulador de paquetes Security Groups vs NACL, AWS WAF, Shield, seguridad en S3 y detección.',
+    keywords: ['KMS', 'CloudHSM', 'Secrets Manager', 'Parameter Store', 'Security Groups', 'NACL', 'WAF', 'Shield', 'GuardDuty', 'Macie', 'Inspector', 'Cognito'],
+  },
+  {
+    id: 'networking',
+    title: 'Networking',
+    moduleNum: '06',
+    storagePrefix: 'netpb',
+    lessonsCount: 8,
+    quizCount: 18,
+    domain: 'resilient',
+    description: 'Calculadora CIDR, VPC, tablas de enrutamiento y NAT, VPC Peering vs Transit Gateway, VPN/Direct Connect, Route 53 y CloudFront.',
+    keywords: ['VPC', 'CIDR', 'Subnets', 'NAT Gateway', 'Route Table', 'VPC Peering', 'Transit Gateway', 'PrivateLink', 'Direct Connect', 'VPN', 'Route 53', 'CloudFront'],
+  },
+  {
+    id: 'storage',
+    title: 'Storage',
+    moduleNum: '04',
+    storagePrefix: 'stopb',
+    lessonsCount: 9,
+    quizCount: 20,
+    domain: 'resilient',
+    description: 'Clases de almacenamiento S3, constructor de reglas Lifecycle, simulador de Versioning y replicación, EBS, EFS, FSx y transferencia.',
+    keywords: ['S3', 'S3 Intelligent-Tiering', 'Glacier', 'Lifecycle', 'Versioning', 'EBS', 'EFS', 'FSx', 'Storage Gateway', 'Object Lock'],
+  },
+  {
+    id: 'architecture',
+    title: 'Architecture Patterns',
+    moduleNum: '12',
+    storagePrefix: 'archpb',
+    lessonsCount: 8,
+    quizCount: 20,
+    domain: 'resilient',
+    description: 'Well-Architected, simulador de fallos de alta disponibilidad (HA), estrategias de Disaster Recovery (RPO/RTO), desacoplamiento y caché.',
+    keywords: ['High Availability', 'Disaster Recovery', 'RPO', 'RTO', 'Pilot Light', 'Warm Standby', 'Multi-Site', 'Decoupling', 'Well-Architected'],
+  },
+  {
+    id: 'integration',
+    title: 'Application Integration',
+    moduleNum: '08',
+    storagePrefix: 'intpb',
+    lessonsCount: 8,
+    quizCount: 20,
+    domain: 'resilient',
+    description: 'Simulador del ciclo de vida SQS, filtros SNS, evaluador de reglas EventBridge, Step Functions, API Gateway, Amazon MQ y AppFlow.',
+    keywords: ['SQS', 'SNS', 'EventBridge', 'Step Functions', 'API Gateway', 'Amazon MQ', 'AppFlow', 'DLQ', 'FIFO'],
+  },
+  {
+    id: 'ec2',
+    title: 'EC2 & Scaling',
+    moduleNum: '03',
+    storagePrefix: 'ec2pb',
+    lessonsCount: 8,
+    quizCount: 20,
+    domain: 'perf',
+    description: 'Decodificador de instancias EC2, opciones de compra, Placement Groups, simulador de Auto Scaling y reglas de enrutamiento ALB.',
+    keywords: ['EC2', 'Auto Scaling', 'ALB', 'NLB', 'GWLB', 'Spot Instances', 'Reserved Instances', 'Placement Groups', 'Target Tracking'],
+  },
+  {
+    id: 'serverless',
+    title: 'Serverless & Containers',
+    moduleNum: '03',
+    storagePrefix: 'srvpb',
+    lessonsCount: 7,
+    quizCount: 20,
+    domain: 'perf',
+    description: 'Selector de cómputo, límites y concurrencia de Lambda, invocaciones, ECS/Fargate, EKS, App Runner y AWS Batch.',
+    keywords: ['Lambda', 'Concurrency', 'ECS', 'EKS', 'Fargate', 'App Runner', 'AWS Batch', 'ECR', 'Serverless'],
+  },
+  {
+    id: 'database',
+    title: 'Database',
+    moduleNum: '05',
+    storagePrefix: 'dbpb',
+    lessonsCount: 7,
+    quizCount: 20,
+    domain: 'perf',
+    description: 'Laboratorio de disponibilidad RDS Multi-AZ, quórum de almacenamiento Aurora, calculadora de capacidad DynamoDB, ElastiCache y Redshift.',
+    keywords: ['RDS', 'Aurora', 'Multi-AZ', 'Read Replicas', 'DynamoDB', 'DAX', 'ElastiCache', 'Redis', 'Memcached', 'Redshift', 'Neptune'],
+  },
+  {
+    id: 'analytics',
+    title: 'Analytics',
+    moduleNum: '11',
+    storagePrefix: 'anapb',
+    lessonsCount: 6,
+    quizCount: 20,
+    domain: 'perf',
+    description: 'Calculadoras de shards de Kinesis y costos de Athena, MSK, AWS Glue, Lake Formation, EMR, QuickSight y OpenSearch.',
+    keywords: ['Kinesis', 'MSK', 'AWS Glue', 'Athena', 'Lake Formation', 'EMR', 'QuickSight', 'OpenSearch', 'Data Lake'],
+  },
+  {
+    id: 'cost',
+    title: 'Cost Optimization',
+    moduleNum: '13',
+    storagePrefix: 'costpb',
+    lessonsCount: 7,
+    quizCount: 20,
+    domain: 'cost',
+    description: 'Calculadora de mezcla Savings Plans / On-Demand / Spot, tiers de almacenamiento, rutas de transferencia de datos y ahorro con VPC Endpoints.',
+    keywords: ['Savings Plans', 'Reserved Instances', 'Spot', 'Cost Explorer', 'AWS Budgets', 'Compute Optimizer', 'Data Transfer', 'Gateway Endpoint'],
+  },
+  {
+    id: 'migration',
+    title: 'Migration & Transfer',
+    moduleNum: '10',
+    storagePrefix: 'migpb',
+    lessonsCount: 7,
+    quizCount: 20,
+    domain: 'cost',
+    description: 'Selector de las 7 Rs, AWS MGN, DMS + SCT, DataSync, Transfer Family, Storage Gateway y calculadora red vs Snowball.',
+    keywords: ['7 Rs', 'AWS MGN', 'DMS', 'SCT', 'DataSync', 'Transfer Family', 'Storage Gateway', 'Snowball', 'Snowcone'],
+  },
+  {
+    id: 'monitoring',
+    title: 'Monitoring',
+    moduleNum: '09',
+    storagePrefix: 'monpb',
+    lessonsCount: 7,
+    quizCount: 20,
+    domain: 'cost',
+    description: 'Simulador de alarmas CloudWatch M-de-N, métricas y logs, CloudTrail, AWS Config, X-Ray y AWS Systems Manager.',
+    keywords: ['CloudWatch', 'CloudTrail', 'AWS Config', 'X-Ray', 'Systems Manager', 'SSM', 'Trusted Advisor', 'EventBridge'],
+  },
+];
+
+export function getPlaybookProgress(pb: PlaybookMeta) {
+  try {
+    const seenRaw = localStorage.getItem(`${pb.storagePrefix}:seen`);
+    const qrRaw = localStorage.getItem(`${pb.storagePrefix}:qr`);
+    const seen: unknown[] = seenRaw ? JSON.parse(seenRaw) : [];
+    const qr: unknown[] = qrRaw ? JSON.parse(qrRaw) : [];
+    const ok = qr.filter(Boolean).length;
+    return {
+      seenCount: Array.isArray(seen) ? seen.length : 0,
+      quizAnswered: Array.isArray(qr) ? qr.length : 0,
+      quizCorrect: ok,
+    };
+  } catch {
+    return { seenCount: 0, quizAnswered: 0, quizCorrect: 0 };
+  }
+}

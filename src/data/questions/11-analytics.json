@@ -1,0 +1,615 @@
+[
+  {
+    "id": "11-1",
+    "q": "Una empresa almacena registros de aplicaciones en Amazon S3 en formato CSV. Un analista de datos necesita ejecutar consultas SQL ad-hoc sobre estos datos sin aprovisionar infraestructura. ¿Qué servicio de AWS se debe utilizar?",
+    "options": {
+      "A": "Amazon EMR",
+      "B": "Amazon Athena",
+      "C": "Amazon Redshift",
+      "D": "AWS Glue"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Athena es serverless y consulta datos en S3 usando SQL\n• No hay infraestructura que administrar\n• Pago por consulta (por TB escaneado)\n• Perfecto para consultas ad-hoc\n• EMR requiere administración de clústeres\n• Redshift requiere configurar un almacén de datos\n• Glue es para ETL, no para consultas",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Athena es serverless y consulta datos en S3 usando SQL.",
+      "No hay infraestructura que administrar.",
+      "Pago por consulta (por TB escaneado).",
+      "Perfecto para consultas ad-hoc.",
+      "EMR requiere administración de clústeres.",
+      "Redshift requiere configurar un almacén de datos.",
+      "Glue es para ETL, no para consultas."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-2",
+    "q": "Un arquitecto de soluciones desea reducir el costo de las consultas de Athena sobre un gran conjunto de datos almacenado en S3. Actualmente los datos están en formato CSV y las consultas escanean todo el conjunto de datos. ¿Qué se debe hacer para optimizar los costos?",
+    "options": {
+      "A": "Aumentar el tiempo de espera (timeout) de las consultas de Athena",
+      "B": "Convertir los datos a formato Parquet y particionar por los campos consultados con más frecuencia",
+      "C": "Mover los datos a Amazon Redshift",
+      "D": "Habilitar el versionado de S3"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Athena cobra por TB escaneado ($5/TB)\n• Parquet es un formato columnar que reduce los datos escaneados entre un 30% y un 90%\n• El particionamiento limita los datos escaneados a las particiones relevantes\n• Ambas optimizaciones reducen significativamente los costos\n• Aumentar el timeout no reduce los datos escaneados\n• Redshift agrega costos de infraestructura\n• El versionado de S3 no afecta el rendimiento de las consultas",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Athena cobra por TB escaneado ($5/TB).",
+      "Parquet es un formato columnar que reduce los datos escaneados entre un 30% y un 90%.",
+      "El particionamiento limita los datos escaneados a las particiones relevantes.",
+      "Ambas optimizaciones reducen significativamente los costos.",
+      "Aumentar el timeout no reduce los datos escaneados.",
+      "Redshift agrega costos de infraestructura.",
+      "El versionado de S3 no afecta el rendimiento de las consultas."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-3",
+    "q": "Una aplicación de analítica en tiempo real necesita ingerir datos de clickstream de un sitio web, procesarlos con lógica de negocio personalizada y almacenar los resultados en DynamoDB. ¿Qué servicio de AWS se debe usar para la ingesta de datos?",
+    "options": {
+      "A": "Amazon Kinesis Data Streams",
+      "B": "Amazon Kinesis Data Firehose",
+      "C": "Amazon SQS",
+      "D": "AWS DataSync"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Kinesis Data Streams es para transmisión en tiempo real con procesamiento personalizado\n• Soporta consumidores personalizados (Lambda, EC2, KCL)\n• Capacidad de procesamiento en tiempo real\n• Firehose es para cargar datos hacia destinos (S3, Redshift, etc.)\n• SQS es para colas de mensajes, no para analítica de flujos\n• DataSync es para transferencias de archivos",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Kinesis Data Streams es para transmisión en tiempo real con procesamiento personalizado.",
+      "Soporta consumidores personalizados (Lambda, EC2, KCL).",
+      "Capacidad de procesamiento en tiempo real.",
+      "Firehose es para cargar datos hacia destinos (S3, Redshift, etc.).",
+      "SQS es para colas de mensajes, no para analítica de flujos.",
+      "DataSync es para transferencias de archivos."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-4",
+    "q": "Una empresa desea cargar datos en flujo de sensores IoT en Amazon S3 para su análisis con una sobrecarga operativa mínima. Los datos deben entregarse cada 5 minutos y comprimidos. ¿Qué servicio es el MÁS apropiado?",
+    "options": {
+      "A": "Amazon Kinesis Data Streams con Lambda",
+      "B": "Amazon Kinesis Data Firehose",
+      "C": "Amazon SQS con Lambda",
+      "D": "AWS IoT Core con una aplicación personalizada"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Kinesis Data Firehose es totalmente administrado, sin infraestructura\n• Carga automáticamente en S3\n• Compresión integrada (GZIP, Snappy)\n• El intervalo de búfer admite de 60 a 900 segundos (5 minutos = 300 segundos)\n• Sobrecarga operativa mínima\n• Data Streams requiere una aplicación consumidora\n• SQS agrega complejidad innecesaria\n• Una aplicación personalizada requiere mantenimiento",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Kinesis Data Firehose es totalmente administrado, sin infraestructura.",
+      "Carga automáticamente en S3.",
+      "Compresión integrada (GZIP, Snappy).",
+      "El intervalo de búfer admite de 60 a 900 segundos (5 minutos = 300 segundos).",
+      "Sobrecarga operativa mínima.",
+      "Data Streams requiere una aplicación consumidora.",
+      "SQS agrega complejidad innecesaria.",
+      "Una aplicación personalizada requiere mantenimiento."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-5",
+    "q": "Una consulta de Athena está escaneando 10 TB de datos, pero solo necesita registros del último mes. La estructura del bucket de S3 está organizada por año, mes y día. ¿Cómo se pueden mejorar el rendimiento y el costo de la consulta?",
+    "options": {
+      "A": "Usar S3 Select para filtrar los datos",
+      "B": "Crear una tabla particionada en Athena y consultar particiones específicas",
+      "C": "Habilitar S3 Intelligent-Tiering",
+      "D": "Usar workgroups de Athena"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El particionamiento permite que las consultas escaneen solo los datos relevantes\n• La cláusula WHERE con claves de partición limita el escaneo a particiones específicas\n• Reduce drásticamente los datos escaneados y los costos\n• Ejemplo: WHERE year='2024' AND month='01'\n• S3 Select reduce la transferencia, pero no funciona con Athena\n• Intelligent-Tiering es para costos de almacenamiento\n• Los workgroups organizan consultas, pero no optimizan escaneos",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "El particionamiento permite que las consultas escaneen solo los datos relevantes.",
+      "La cláusula WHERE con claves de partición limita el escaneo a particiones específicas.",
+      "Reduce drásticamente los datos escaneados y los costos.",
+      "Ejemplo: WHERE year='2024' AND month='01'.",
+      "S3 Select reduce la transferencia, pero no funciona con Athena.",
+      "Intelligent-Tiering es para costos de almacenamiento.",
+      "Los workgroups organizan consultas, pero no optimizan escaneos."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-6",
+    "q": "Una empresa necesita procesar datos en flujo en tiempo real utilizando consultas SQL y enviar alertas cuando se superan ciertos umbrales. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "Amazon Athena",
+      "B": "Amazon Kinesis Data Analytics",
+      "C": "Amazon Kinesis Data Firehose",
+      "D": "AWS Glue"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Kinesis Data Analytics procesa datos en flujo con SQL\n• Analítica en tiempo real sobre datos en transmisión\n• Puede enviar resultados a Lambda para generar alertas\n• Athena consulta datos estáticos en S3\n• Firehose carga datos, pero no los analiza\n• Glue es para trabajos de ETL",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Kinesis Data Analytics procesa datos en flujo con SQL.",
+      "Analítica en tiempo real sobre datos en transmisión.",
+      "Puede enviar resultados a Lambda para generar alertas.",
+      "Athena consulta datos estáticos en S3.",
+      "Firehose carga datos, pero no los analiza.",
+      "Glue es para trabajos de ETL."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-7",
+    "q": "Un equipo de ingeniería de datos necesita ejecutar trabajos de Apache Spark para procesar grandes conjuntos de datos. Desean un servicio administrado que gestione el aprovisionamiento de infraestructura. ¿Qué servicio deben utilizar?",
+    "options": {
+      "A": "Amazon Athena",
+      "B": "Amazon EMR",
+      "C": "AWS Glue",
+      "D": "Amazon Kinesis"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• EMR (Elastic MapReduce) es una plataforma administrada de big data\n• Soporta Apache Spark, Hadoop, Hive, etc.\n• Administra el aprovisionamiento y escalado de clústeres\n• Optimizado para procesamiento de datos a gran escala\n• Athena es para consultas SQL, no para Spark\n• Glue soporta Spark, pero EMR ofrece mayor control\n• Kinesis es para transmisión en flujo, no para procesamiento por lotes",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "EMR (Elastic MapReduce) es una plataforma administrada de big data.",
+      "Soporta Apache Spark, Hadoop, Hive, etc.",
+      "Administra el aprovisionamiento y escalado de clústeres.",
+      "Optimizado para procesamiento de datos a gran escala.",
+      "Athena es para consultas SQL, no para Spark.",
+      "Glue soporta Spark, pero EMR ofrece mayor control.",
+      "Kinesis es para transmisión en flujo, no para procesamiento por lotes."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-8",
+    "q": "Una empresa tiene datos en flujo en Kinesis Data Streams y desea cargarlos en Amazon Redshift para analítica. ¿Cuál es la solución MÁS eficiente desde el punto de vista operativo?",
+    "options": {
+      "A": "Usar Lambda para leer de Kinesis y escribir en Redshift",
+      "B": "Usar Kinesis Data Firehose para cargar los datos en Redshift",
+      "C": "Usar instancias EC2 con scripts personalizados",
+      "D": "Usar EMR para procesar y cargar los datos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Firehose puede leer desde Data Streams y cargar en Redshift\n• Totalmente administrado, no requiere código\n• Escala automáticamente\n• Carga a través de S3 (comando COPY)\n• Lambda requiere código personalizado y manejo de errores\n• EC2 y EMR agregan sobrecarga operativa",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Firehose puede leer desde Data Streams y cargar en Redshift.",
+      "Totalmente administrado, no requiere código.",
+      "Escala automáticamente.",
+      "Carga a través de S3 (comando COPY).",
+      "Lambda requiere código personalizado y manejo de errores.",
+      "EC2 y EMR agregan sobrecarga operativa."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-9",
+    "q": "Una organización utiliza AWS Glue Crawlers para descubrir esquemas de datos en S3. El crawler debe ejecutarse automáticamente cada vez que llegan datos nuevos. ¿Cómo se puede configurar esto?",
+    "options": {
+      "A": "Ejecutar manualmente el crawler todos los días",
+      "B": "Usar EventBridge para disparar el crawler ante eventos PutObject de S3",
+      "C": "Usar AWS Config para detectar cambios",
+      "D": "Los crawlers no pueden dispararse automáticamente"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• EventBridge (anteriormente CloudWatch Events) puede activarse con eventos de S3\n• Los eventos PutObject de S3 pueden invocar un Glue Crawler\n• Descubrimiento automatizado de esquemas cuando llegan datos nuevos\n• La ejecución manual no es automática\n• Config rastrea la configuración, no dispara flujos de trabajo\n• Glue soporta múltiples tipos de disparadores",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "EventBridge (anteriormente CloudWatch Events) puede activarse con eventos de S3.",
+      "Los eventos PutObject de S3 pueden invocar un Glue Crawler.",
+      "Descubrimiento automatizado de esquemas cuando llegan datos nuevos.",
+      "La ejecución manual no es automática.",
+      "Config rastrea la configuración, no dispara flujos de trabajo.",
+      "Glue soporta múltiples tipos de disparadores."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-10",
+    "q": "Un Kinesis Data Stream tiene 4 shards. Los productores están escribiendo 5,000 registros por segundo. ¿Cuál es el problema probable y su solución?",
+    "options": {
+      "A": "Los shards exceden su capacidad; agregar más shards",
+      "B": "El período de retención es demasiado corto; aumentarlo",
+      "C": "No hay problema, está dentro de los límites",
+      "D": "Usar Kinesis Data Firehose en su lugar"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Cada shard soporta una capacidad de escritura de 1,000 registros/segundo\n• 4 shards = capacidad de 4,000 registros/segundo\n• 5,000 registros/segundo exceden la capacidad\n• Se necesitan al menos 5 shards (o usar el modo on-demand)\n• Se recibirá la excepción ProvisionedThroughputExceededException\n• La retención no afecta la capacidad de escritura\n• Firehose es para casos de uso diferentes\nCálculo: 4 shards × 1,000 registros/seg = 4,000 registros/seg < 5,000 necesarios",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Cada shard soporta una capacidad de escritura de 1,000 registros/segundo.",
+      "4 shards = capacidad de 4,000 registros/segundo.",
+      "5,000 registros/segundo exceden la capacidad.",
+      "Se necesitan al menos 5 shards (o usar el modo on-demand).",
+      "Se recibirá la excepción ProvisionedThroughputExceededException.",
+      "La retención no afecta la capacidad de escritura.",
+      "Firehose es para casos de uso diferentes.",
+      "Cálculo: 4 shards × 1,000 registros/seg = 4,000 registros/seg < 5,000 necesarios."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-11",
+    "q": "Una empresa desea visualizar datos de múltiples fuentes, incluidos S3, RDS y Redshift. Necesitan paneles interactivos para usuarios de negocio. ¿Qué servicio de AWS se debe utilizar?",
+    "options": {
+      "A": "Amazon Athena",
+      "B": "Amazon QuickSight",
+      "C": "Amazon CloudWatch",
+      "D": "Amazon Kinesis Data Analytics"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• QuickSight es el servicio de inteligencia de negocios (BI) y visualización\n• Se conecta a múltiples fuentes de datos (S3, RDS, Redshift, etc.)\n• Crea paneles interactivos\n• Motor SPICE para analítica rápida\n• Athena consulta datos, pero no los visualiza\n• CloudWatch monitorea la infraestructura\n• Kinesis analiza datos en flujo",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "QuickSight es el servicio de inteligencia de negocios (BI) y visualización.",
+      "Se conecta a múltiples fuentes de datos (S3, RDS, Redshift, etc.).",
+      "Crea paneles interactivos.",
+      "Motor SPICE para analítica rápida.",
+      "Athena consulta datos, pero no los visualiza.",
+      "CloudWatch monitorea la infraestructura.",
+      "Kinesis analiza datos en flujo."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-12",
+    "q": "Un arquitecto de soluciones necesita garantizar que los datos en Kinesis Data Streams se retengan durante 7 días para su reprocesamiento. ¿Qué se debe configurar?",
+    "options": {
+      "A": "Establecer el período de retención en 168 horas (7 días)",
+      "B": "Usar Kinesis Data Firehose con un búfer de 7 días",
+      "C": "Habilitar retención extendida de datos en S3",
+      "D": "Kinesis no puede retener datos más allá de 24 horas"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Kinesis Data Streams soporta retención desde 24 horas hasta 365 días\n• El valor predeterminado es de 24 horas\n• La retención extendida tiene un costo adicional\n• 7 días = 168 horas\n• Firehose no tiene opción de búfer de 7 días\n• S3 es un almacenamiento independiente, no retención de Kinesis\n• La retención extendida es una característica soportada",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Kinesis Data Streams soporta retención desde 24 horas hasta 365 días.",
+      "El valor predeterminado es de 24 horas.",
+      "La retención extendida tiene un costo adicional.",
+      "7 días = 168 horas.",
+      "Firehose no tiene opción de búfer de 7 días.",
+      "S3 es un almacenamiento independiente, no retención de Kinesis.",
+      "La retención extendida es una característica soportada."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-13",
+    "q": "Un pipeline de ETL necesita transformar datos de múltiples fuentes, catalogar los metadatos y ejecutar los trabajos de forma programada. ¿Qué servicio de AWS proporciona esta funcionalidad?",
+    "options": {
+      "A": "Amazon EMR",
+      "B": "AWS Glue",
+      "C": "AWS Data Pipeline",
+      "D": "Amazon Athena"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Glue es un servicio de ETL totalmente administrado\n• Glue Data Catalog almacena metadatos\n• Glue Crawlers descubren esquemas\n• Glue Jobs realizan las transformaciones\n• Soporta programación de ejecuciones\n• EMR requiere mayor administración\n• Data Pipeline es un servicio más antiguo\n• Athena consulta, no transforma",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Glue Data Catalog almacena metadatos.",
+      "Glue Crawlers descubren esquemas.",
+      "Glue Jobs realizan las transformaciones.",
+      "Soporta programación de ejecuciones.",
+      "EMR requiere mayor administración.",
+      "Data Pipeline es un servicio más antiguo.",
+      "Athena consulta, no transforma."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-14",
+    "q": "Una empresa recopila registros de aplicaciones en CloudWatch Logs y desea analizarlos mediante consultas SQL. ¿Cuál es la solución MÁS rentable?",
+    "options": {
+      "A": "Mantener los registros en CloudWatch y usar Logs Insights",
+      "B": "Exportar los registros a S3 y consultarlos con Athena",
+      "C": "Transmitir los registros a Kinesis y usar Data Analytics",
+      "D": "Cargar los registros en Redshift"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El almacenamiento en CloudWatch Logs es costoso para retención a largo plazo\n• Exportar a S3 reduce significativamente los costos de almacenamiento\n• Athena consulta datos en S3 con SQL ($5/TB escaneado)\n• Es la opción más rentable para análisis poco frecuentes\n• Logs Insights es bueno para registros recientes\n• Kinesis agrega costos de transmisión\n• Redshift requiere costos de clúster",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "El almacenamiento en CloudWatch Logs es costoso para retención a largo plazo.",
+      "Exportar a S3 reduce significativamente los costos de almacenamiento.",
+      "Athena consulta datos en S3 con SQL ($5/TB escaneado).",
+      "Es la opción más rentable para análisis poco frecuentes.",
+      "Logs Insights es bueno para registros recientes.",
+      "Kinesis agrega costos de transmisión.",
+      "Redshift requiere costos de clúster."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-15",
+    "q": "Un flujo de entrega de Kinesis Data Firehose debe transformar los datos JSON entrantes usando una función Lambda antes de almacenarlos en S3. ¿Cómo se configura esto?",
+    "options": {
+      "A": "Firehose no soporta transformaciones",
+      "B": "Habilitar la transformación de datos y especificar el ARN de la función Lambda",
+      "C": "Usar Kinesis Data Analytics para la transformación",
+      "D": "Transformar los datos antes de enviarlos a Firehose"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Kinesis Data Firehose soporta transformación con Lambda\n• Configure la transformación en los ajustes del flujo de entrega\n• Firehose invoca a Lambda para cada lote\n• Lambda puede modificar, filtrar o enriquecer los datos\n• Característica integrada, no requiere un servicio aparte\n• Transformar antes de Firehose es posible, pero no es lo óptimo",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Kinesis Data Firehose soporta transformación con Lambda.",
+      "Configure la transformación en los ajustes del flujo de entrega.",
+      "Firehose invoca a Lambda para cada lote.",
+      "Lambda puede modificar, filtrar o enriquecer los datos.",
+      "Característica integrada, no requiere un servicio aparte.",
+      "Transformar antes de Firehose es posible, pero no es lo óptimo."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-16",
+    "q": "Una aplicación de analítica consulta datos en S3 utilizando Athena. Las consultas se ejecutan con lentitud a pesar de las optimizaciones. Los datos ya están en formato Parquet y particionados. ¿Qué más puede mejorar el rendimiento?",
+    "options": {
+      "A": "Optimizar el tamaño de los archivos a 128 MB - 1 GB por archivo",
+      "B": "Cambiar a formato CSV",
+      "C": "Deshabilitar el particionamiento",
+      "D": "Usar archivos de menor tamaño (1-10 MB)"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Demasiados archivos pequeños provocan problemas de rendimiento\n• El tamaño óptimo de archivo es de 128 MB a 1 GB\n• Athena abre cada archivo; muchos archivos pequeños generan sobrecarga\n• Combinar archivos pequeños en archivos más grandes\n• CSV es menos eficiente que Parquet\n• El particionamiento mejora el rendimiento\n• Archivos muy pequeños ralentizan las consultas",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Demasiados archivos pequeños provocan problemas de rendimiento.",
+      "El tamaño óptimo de archivo es de 128 MB a 1 GB.",
+      "Athena abre cada archivo; muchos archivos pequeños generan sobrecarga.",
+      "Combinar archivos pequeños en archivos más grandes.",
+      "CSV es menos eficiente que Parquet.",
+      "El particionamiento mejora el rendimiento.",
+      "Archivos muy pequeños ralentizan las consultas."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-17",
+    "q": "Una empresa utiliza Athena con un Glue Data Catalog. Desean asegurarse de que los distintos equipos solo puedan consultar sus propios conjuntos de datos. ¿Cómo se debe controlar el acceso?",
+    "options": {
+      "A": "Usar S3 bucket policies",
+      "B": "Usar IAM Policies con permisos de Glue Catalog",
+      "C": "Crear cuentas de AWS separadas",
+      "D": "Usar únicamente workgroups de Athena"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las IAM Policies controlan el acceso a bases de datos y tablas de Glue Catalog\n• Permisos granulares por equipo\n• Se pueden combinar con S3 bucket policies\n• Cuentas separadas resultan excesivamente complejas\n• Los workgroups organizan consultas, pero no aplican control de acceso a datos\n• Los permisos de Glue Catalog son el control principal",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Las IAM Policies controlan el acceso a bases de datos y tablas de Glue Catalog.",
+      "Permisos granulares por equipo.",
+      "Se pueden combinar con S3 bucket policies.",
+      "Cuentas separadas resultan excesivamente complejas.",
+      "Los workgroups organizan consultas, pero no aplican control de acceso a datos.",
+      "Los permisos de Glue Catalog son el control principal."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-18",
+    "q": "Una aplicación en tiempo real necesita garantizar el orden de los eventos para cada usuario. Los eventos deben procesarse en el orden en que llegan por usuario. ¿Qué característica de Kinesis asegura esto?",
+    "options": {
+      "A": "Usar el mismo shard para todos los registros",
+      "B": "Usar el ID de usuario como clave de partición (partition key)",
+      "C": "Habilitar Kinesis enhanced fan-out",
+      "D": "Usar múltiples shards con distribución round-robin"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• La clave de partición determina qué shard recibe el registro\n• La misma clave de partición siempre va al mismo shard\n• Los registros dentro de un shard se ordenan por número de secuencia\n• Usar el ID de usuario garantiza que todos los eventos de un usuario vayan al mismo shard (ordenados)\n• Un solo shard no escala\n• Enhanced fan-out es para consumidores en paralelo\n• Round-robin rompe el orden",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "La clave de partición determina qué shard recibe el registro.",
+      "La misma clave de partición siempre va al mismo shard.",
+      "Los registros dentro de un shard se ordenan por número de secuencia.",
+      "Usar el ID de usuario garantiza que todos los eventos de un usuario vayan al mismo shard (ordenados).",
+      "Un solo shard no escala.",
+      "Enhanced fan-out es para consumidores en paralelo.",
+      "Round-robin rompe el orden."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-19",
+    "q": "Una empresa necesita cargar VPC Flow Logs en Amazon S3 para analizarlos con Athena. La solución debe ser totalmente administrada con configuración mínima. ¿Qué se debe configurar?",
+    "options": {
+      "A": "Usar Kinesis Data Streams con Lambda",
+      "B": "Usar Kinesis Data Firehose como destino de los VPC Flow Logs",
+      "C": "Usar CloudWatch Logs con exportación manual",
+      "D": "Usar instancias EC2 personalizadas para recopilar los registros"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los VPC Flow Logs pueden entregarse directamente a Kinesis Data Firehose\n• Firehose carga automáticamente en S3\n• Totalmente administrado, sin código\n• Puede comprimir y particionar los datos\n• La exportación manual no es automatizada\n• Data Streams requiere una aplicación consumidora\n• Las instancias EC2 agregan sobrecarga operativa",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Los VPC Flow Logs pueden entregarse directamente a Kinesis Data Firehose.",
+      "Firehose carga automáticamente en S3.",
+      "Totalmente administrado, sin código.",
+      "Puede comprimir y particionar los datos.",
+      "La exportación manual no es automatizada.",
+      "Data Streams requiere una aplicación consumidora.",
+      "Las instancias EC2 agregan sobrecarga operativa."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-20",
+    "q": "Un workgroup de Athena está configurado con un control de uso de datos de 1 TB por día. La consulta de un usuario escanearía 1.5 TB de datos. ¿Qué sucede?",
+    "options": {
+      "A": "La consulta se ejecuta y escanea 1.5 TB",
+      "B": "La consulta es rechazada",
+      "C": "La consulta se ejecuta, pero solo escanea 1 TB",
+      "D": "El usuario recibe una advertencia, pero la consulta continúa"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los controles de uso de datos de los workgroups aplican límites estrictos\n• Las consultas que exceden el límite son rechazadas\n• Evita sobrecostos\n• El usuario debe optimizar la consulta o solicitar un aumento del límite\n• La consulta no se ejecuta parcialmente\n• Es una restricción estricta, no solo una advertencia",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Los controles de uso de datos de los workgroups aplican límites estrictos.",
+      "Las consultas que exceden el límite son rechazadas.",
+      "Evita sobrecostos.",
+      "El usuario debe optimizar la consulta o solicitar un aumento del límite.",
+      "La consulta no se ejecuta parcialmente.",
+      "Es una restricción estricta, no solo una advertencia."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-21",
+    "q": "Una empresa de servicios financieros necesita compartir de forma segura conjuntos de datos financieros curados de terceros con sus analistas de datos en AWS. La solución debe soportar acceso basado en suscripción y automatizar las actualizaciones de los conjuntos de datos. ¿Qué servicio de AWS se debe utilizar?",
+    "options": {
+      "A": "AWS Data Exchange",
+      "B": "Amazon S3",
+      "C": "AWS Glue Data Catalog",
+      "D": "Amazon Redshift Data Sharing"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• AWS Data Exchange habilita el acceso seguro basado en suscripción a conjuntos de datos de terceros\n• Automatiza las actualizaciones de conjuntos de datos y notificaciones\n• Se integra con S3, Redshift y Lake Formation\n• S3 es almacenamiento, no un mercado de datos\n• Glue Data Catalog es para metadatos, no para intercambio de datos\n• Redshift Data Sharing es para compartir datos entre clústeres de Redshift",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Automatiza las actualizaciones de conjuntos de datos y notificaciones.",
+      "Se integra con S3, Redshift y Lake Formation.",
+      "S3 es almacenamiento, no un mercado de datos.",
+      "Glue Data Catalog es para metadatos, no para intercambio de datos.",
+      "Redshift Data Sharing es para compartir datos entre clústeres de Redshift."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-22",
+    "q": "Una empresa del sector salud desea construir un data lake seguro en AWS para almacenar y analizar datos confidenciales de pacientes. Necesitan control de acceso granular, catalogación de datos e integración con servicios de analítica. ¿Qué servicio se debe usar para administrar los permisos y la catalogación de datos?",
+    "options": {
+      "A": "AWS Lake Formation",
+      "B": "Amazon S3",
+      "C": "AWS Glue",
+      "D": "Amazon Athena"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Lake Formation proporciona control de acceso granular para data lakes\n• Administra permisos a nivel de tabla, columna y fila\n• Se integra con Glue Data Catalog y servicios de analítica (Athena, Redshift, EMR)\n• S3 es almacenamiento, no gestión de acceso\n• Glue es para ETL y catalogación, pero Lake Formation extiende Glue con seguridad\n• Athena es para consultas, no para gestión de acceso",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Lake Formation proporciona control de acceso granular para data lakes.",
+      "Administra permisos a nivel de tabla, columna y fila.",
+      "Se integra con Glue Data Catalog y servicios de analítica (Athena, Redshift, EMR).",
+      "S3 es almacenamiento, no gestión de acceso.",
+      "Glue es para ETL y catalogación, pero Lake Formation extiende Glue con seguridad.",
+      "Athena es para consultas, no para gestión de acceso."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-23",
+    "q": "Una empresa de medios necesita buscar, visualizar y analizar grandes volúmenes de registros y datos de eventos casi en tiempo real. ¿Qué servicio de AWS es el más adecuado para este caso de uso?",
+    "options": {
+      "A": "Amazon OpenSearch Service",
+      "B": "Amazon Athena",
+      "C": "Amazon Redshift",
+      "D": "AWS Glue"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• OpenSearch Service (anteriormente Elasticsearch) está diseñado para analítica de registros, búsqueda y visualización\n• Proporciona indexación y consultas casi en tiempo real\n• Se integra con Kibana para paneles\n• Athena es para consultas SQL ad-hoc, no para búsqueda en tiempo real\n• Redshift es para data warehousing\n• Glue es para ETL, no para búsqueda ni visualización",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "OpenSearch Service (anteriormente Elasticsearch) está diseñado para analítica de registros, búsqueda y visualización.",
+      "Proporciona indexación y consultas casi en tiempo real.",
+      "Se integra con Kibana para paneles.",
+      "Athena es para consultas SQL ad-hoc, no para búsqueda en tiempo real.",
+      "Redshift es para data warehousing.",
+      "Glue es para ETL, no para búsqueda ni visualización."
+    ],
+    "others": []
+  },
+  {
+    "id": "11-24",
+    "q": "Un equipo de ingeniería de datos necesita ingerir datos en flujo desde Apache Kafka hacia AWS para analítica y almacenamiento. ¿Qué servicio de AWS proporciona un entorno Kafka totalmente administrado y de alta disponibilidad?",
+    "options": {
+      "A": "Amazon MSK",
+      "B": "Amazon Kinesis Data Streams",
+      "C": "Amazon SQS",
+      "D": "AWS Glue Streaming"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Amazon MSK (Managed Streaming for Apache Kafka) proporciona un servicio Kafka totalmente administrado\n• Gestiona el aprovisionamiento, la aplicación de parches y el escalado\n• Se integra con Kinesis, Lambda, S3 y Redshift\n• Kinesis es un servicio de transmisión independiente, no compatible con Kafka\n• SQS es para colas de mensajes, no para transmisión en flujo\n• Glue Streaming es para ETL, no para administración de Kafka",
+    "module": "Analytics",
+    "multi": false,
+    "why": [
+      "Gestiona el aprovisionamiento, la aplicación de parches y el escalado.",
+      "Se integra con Kinesis, Lambda, S3 y Redshift.",
+      "Kinesis es un servicio de transmisión independiente, no compatible con Kafka.",
+      "SQS es para colas de mensajes, no para transmisión en flujo.",
+      "Glue Streaming es para ETL, no para administración de Kafka."
+    ],
+    "others": []
+  }
+]

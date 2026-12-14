@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Serverless y Contenedores SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the other SAA playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+section.lesson>*{min-width:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
+.box>*{min-width:0}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600} td.m{color:var(--amber);font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.say b{font-family:var(--f-display);font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.86rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sliders label{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.85rem;font-weight:500}
+.sliders label span{display:flex;justify-content:space-between;gap:8px}
+.sliders label b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.sliders input{accent-color:var(--accent);width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.stat .v{font-family:var(--f-display);font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.8rem;color:var(--muted)}
+.work{font-family:var(--f-mono);font-size:.84rem;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;gap:2px;overflow-x:auto}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.86rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* compute picker */
+.pick{display:grid;gap:8px}
+.answer{border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);padding:14px 16px;display:grid;gap:6px}
+.answer b{font-family:var(--f-display);font-size:1.3rem}
+.answer span{font-size:.9rem}
+/* concurrency gauge */
+.gauge{height:20px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden;position:relative}
+.gauge i{display:block;height:100%;background:var(--allow);transition:width .25s}
+.gauge.warn i{background:var(--amber)}
+.gauge.over i{background:var(--deny)}
+.gauge .mark{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed var(--ink)}
+/* role sorter */
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.role{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;display:grid;gap:6px;align-content:start}
+.role b{font-family:var(--f-display)}
+.role ul{margin:0;padding-left:18px;font-size:.86rem;display:grid;gap:3px;min-height:20px}
+.role li.new{color:var(--accent);font-weight:600}
+@media (max-width:560px){.roles{grid-template-columns:1fr}}
+
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Serverless y Contenedores <span>Playbook</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · Módulo 03 · Lambda, ECS, Fargate, EKS, ECR, App Runner, Elastic Beanstalk, AWS Batch</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- 1 CHOOSE -->
+<section class="lesson" data-id="choose" data-name="Elegir cómputo">
+  <div class="eyebrow">Lección 1 · 8 min</div>
+  <h2>Elige el cómputo a partir de cuatro datos</h2>
+  <p class="lede">¿Cuánto dura la ejecución?, ¿requiere Kubernetes?, ¿necesita acceso al SO? y ¿qué forma tiene la carga? Esas cuatro respuestas deciden casi toda pregunta de cómputo.</p>
+
+  <div class="box pick">
+    <div class="tg"><span class="t">¿Cuánto dura una ejecución / solicitud?</span><div class="seg" id="kLen"></div></div>
+    <div class="tg"><span class="t">¿Se requiere Kubernetes?</span><div class="seg" id="kK8s"></div></div>
+    <div class="tg"><span class="t">¿Quién administra los servidores?</span><div class="seg" id="kOs"></div></div>
+    <div class="tg"><span class="t">Forma de la carga de trabajo</span><div class="seg" id="kShape"></div></div>
+    <div class="answer" id="kAns"></div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Servicio</th><th>Tú administras</th><th>Palabra clave</th></tr></thead>
+    <tbody>
+      <tr><td>EC2</td><td>SO, parches, escalado</td><td>"control total", "SO personalizado", GPU, licencias</td></tr>
+      <tr><td>ECS en EC2</td><td>Hosts de contenedores (capacidad del clúster)</td><td>contenedores + opciones de precios EC2 / GPUs</td></tr>
+      <tr><td>ECS en Fargate</td><td>Solo CPU/memoria de la tarea</td><td>"contenedores sin administrar servidores"</td></tr>
+      <tr><td>EKS</td><td>Cargas de Kubernetes (nodos salvo con Fargate)</td><td>"Kubernetes", "ya usa kubectl / Helm"</td></tr>
+      <tr><td>AWS Lambda</td><td>Solo código</td><td>"orientado a eventos", "menos de 15 minutos", "menor carga operativa"</td></tr>
+      <tr><td>App Runner</td><td>Solo código o imagen</td><td>"forma más simple de ejecutar una app web / API desde un contenedor o repositorio"</td></tr>
+      <tr><td>Elastic Beanstalk</td><td>Código de la app; AWS opera EC2, ASG y ELB por ti</td><td>"subir código, mantener control sobre EC2", políticas de despliegue</td></tr>
+      <tr><td>AWS Batch</td><td>Definiciones de trabajos (job definitions)</td><td>"trabajos batch", "varias horas", Spot</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 2 LAMBDA -->
+<section class="lesson" data-id="lambda" data-name="Límites de Lambda">
+  <div class="eyebrow">Lección 2 · 14 min · muy evaluado</div>
+  <h2>AWS Lambda: los números que usa el examen</h2>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Límite</th><th>Valor</th><th>Consecuencia en el examen</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td>Timeout máximo</td><td class="num">15 minutos</td><td>Trabajos más largos → Fargate, AWS Batch o Step Functions dividiendo el trabajo</td></tr>
+      <tr><td>Memoria</td><td class="num">128 MB – 10,240 MB</td><td>La CPU escala con la memoria; más memoria puede hacerlo más rápido <i>y</i> más barato</td></tr>
+      <tr><td>Almacenamiento /tmp</td><td class="num">512 MB – 10,240 MB</td><td>Archivos grandes → Amazon S3 o montar EFS</td></tr>
+      <tr><td>Tamaño del paquete</td><td class="num">50 MB comprimido al subir, 250 MB descomprimido</td><td>Más grande → imagen de contenedor (hasta 10 GB) o layers</td></tr>
+      <tr><td>Concurrencia</td><td class="num">1,000 por Region (por defecto, ampliable)</td><td>Compartida por todas las funciones → reserved concurrency protege las críticas</td></tr>
+      <tr><td>Payload síncrono solicitud/respuesta</td><td class="num">6 MB</td><td>Datos grandes → pasar una clave de S3, no los datos</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cards">
+    <div class="c"><header><h3>Reserved concurrency</h3><span class="tag">tope + garantía</span></header><p>Aparta N ejecuciones para una función <b>y</b> la limita a N. Protege una base de datos de sobrecargarse y evita que otras funciones se queden sin capacidad.</p></div>
+    <div class="c"><header><h3>Provisioned concurrency</h3><span class="tag ok">sin cold starts</span></header><p>Mantiene N entornos preinicializados. "Latencia baja consistente", "los cold starts son un problema" → provisioned concurrency (o SnapStart para Java, Python y .NET).</p></div>
+    <div class="c"><header><h3>Configuración</h3><span class="tag">ops</span></header><p>Variables de entorno (cifrar con KMS), layers para librerías compartidas, versiones y alias para despliegues seguros (alias ponderado = canary).</p></div>
+  </div>
+
+  <h3>Calculadora de concurrencia</h3>
+  <div class="box">
+    <div class="sliders">
+      <label for="lRps"><span>Solicitudes por segundo <b id="lRpsV"></b></span><input type="range" id="lRps" min="10" max="5000" step="10" value="400"></label>
+      <label for="lDur"><span>Duración promedio <b id="lDurV"></b></span><input type="range" id="lDur" min="0" max="8" value="3"></label>
+      <label for="lRes"><span>Reservada para otras funciones <b id="lResV"></b></span><input type="range" id="lRes" min="0" max="900" step="50" value="100"></label>
+    </div>
+    <div class="stats"><div class="stat"><div class="v" id="lConc"></div><div class="k">Ejecuciones concurrentes necesarias</div></div><div class="stat"><div class="v" id="lAvail"></div><div class="k">Disponibles para esta función</div></div></div>
+    <div class="gauge" id="lGauge"><i></i><span class="mark" id="lMark"></span></div>
+    <p class="say" id="lSay"></p>
+    <p class="hint">Concurrencia = solicitudes por segundo × duración en segundos. El límite Regional por defecto es 1,000 compartido entre todas las funciones de la cuenta.</p>
+  </div>
+</section>
+
+<!-- 3 INVOKE -->
+<section class="lesson" data-id="invoke" data-name="Invocación y VPC">
+  <div class="eyebrow">Lección 3 · 12 min</div>
+  <h2>Cómo se invoca Lambda y qué pasa cuando falla</h2>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Modelo</th><th>Orígenes</th><th>Ante un error</th></tr></thead>
+    <tbody>
+      <tr><td>Síncrono</td><td>API Gateway, ALB, Function URL, invocación por SDK, Cognito</td><td>El error vuelve al invocador; el invocador reintenta</td></tr>
+      <tr><td>Asíncrono</td><td>Eventos de S3, SNS, EventBridge, CloudWatch Logs</td><td>Lambda reintenta <b>2 veces más</b> y luego envía a una <b>DLQ</b> o a un <b>destino on-failure</b></td></tr>
+      <tr><td>Event source mapping (polling)</td><td>SQS, Kinesis, DynamoDB Streams, MSK</td><td>SQS: el mensaje vuelve tras el visibility timeout y luego pasa a la DLQ de la cola. Streams: los reintentos bloquean el shard hasta tener éxito o expirar</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cards">
+    <div class="c"><header><h3>SQS + Lambda</h3><span class="tag amb">ajuste</span></header><ul><li>Visibility timeout de la cola ≥ <b>6× el timeout de la función</b></li><li>Reporta fallos parciales de lote para no reintentar mensajes exitosos</li><li>Redrive policy en la cola → DLQ</li><li>Una cola FIFO mantiene el orden por grupo de mensajes</li></ul></div>
+    <div class="c"><header><h3>Lambda en una VPC</h3><span class="tag warn">trampa</span></header><ul><li>Conéctala a Subnets privadas para acceder a RDS o ElastiCache</li><li>Entonces <b>no tiene internet</b> a menos que las Subnets enruten a un NAT Gateway</li><li>Accede a S3/DynamoDB mediante VPC Endpoints</li><li>Muchas conexiones cortas a RDS → <b>RDS Proxy</b></li></ul></div>
+    <div class="c"><header><h3>En el borde</h3><span class="tag">CloudFront</span></header><p><b>CloudFront Functions</b>: JavaScript ligero, viewer request/response, reescritura de encabezados y redirecciones de URL. <b>Lambda@Edge</b>: Node/Python, los cuatro disparadores, llamadas de red y mayor tiempo de ejecución.</p></div>
+    <div class="c"><header><h3>Orquestación</h3><span class="tag">más de 15 min</span></header><p><b>Step Functions</b> encadena Lambdas con reintentos, ramas, esperas de hasta un año y aprobaciones humanas. Distributed Map distribuye en paralelo sobre millones de objetos de S3.</p></div>
+  </div>
+</section>
+
+<!-- 4 ECS -->
+<section class="lesson" data-id="ecs" data-name="ECS, Fargate, ECR">
+  <div class="eyebrow">Lección 4 · 14 min · muy evaluado</div>
+  <h2>Contenedores en ECS</h2>
+
+  <div class="cards">
+    <div class="c"><header><h3>Task definition</h3><span class="tag">plano</span></header><p>Imagen, CPU/memoria, puertos, variables de entorno, secretos, configuración de logs, IAM Roles y modo de red. Una <b>tarea (task)</b> es una copia en ejecución.</p></div>
+    <div class="c"><header><h3>Service</h3><span class="tag">mantiene N activas</span></header><p>Mantiene el conteo deseado, reemplaza tareas fallidas, las registra en un Target Group de ALB/NLB y escala con Application Auto Scaling (CPU, memoria, solicitudes ALB por target).</p></div>
+    <div class="c"><header><h3>Tipos de lanzamiento</h3><span class="tag">quién opera hosts</span></header><ul><li><b>EC2</b>: tú operas las instancias de contenedor (ASG mediante capacity provider)</li><li><b>Fargate</b>: sin hosts; pagas por vCPU/GB de la tarea</li><li><b>Fargate Spot</b>: hasta ~70% de descuento, interrumpible</li></ul></div>
+    <div class="c"><header><h3>Red</h3><span class="tag">awsvpc</span></header><p>En modo <code>awsvpc</code> (obligatorio en Fargate) cada tarea obtiene su propia ENI e IP privada, así que los <b>Security Groups aplican por tarea</b>.</p></div>
+    <div class="c"><header><h3>Almacenamiento</h3><span class="tag">estado</span></header><p>Los contenedores son efímeros. Archivos compartidos persistentes → monta <b>EFS</b> (funciona con Fargate). Guarda el estado en RDS/DynamoDB/S3.</p></div>
+    <div class="c"><header><h3>ECR</h3><span class="tag ok">registro</span></header><p>Registro privado de imágenes: escaneo de imágenes, políticas de ciclo de vida para borrar imágenes antiguas, etiquetas inmutables y replicación entre Regions y entre cuentas.</p></div>
+  </div>
+
+  <h3>¿Task role o task execution role?</h3>
+  <p>El execution role lo usa el <b>agente de ECS</b> para iniciar la tarea. El task role lo usa <b>tu código</b> dentro del contenedor. Haz clic en cada permiso para clasificarlo.</p>
+  <div class="chips" id="rPerm"></div>
+  <div class="roles">
+    <div class="role"><b>Task execution role</b><ul id="rExec"></ul></div>
+    <div class="role"><b>Task role</b><ul id="rTask"></ul></div>
+  </div>
+  <p class="say" id="rSay">Elige un permiso.</p>
+</section>
+
+<!-- 5 MORE -->
+<section class="lesson" data-id="more" data-name="EKS y PaaS">
+  <div class="eyebrow">Lección 5 · 10 min</div>
+  <h2>EKS, App Runner, Elastic Beanstalk, AWS Batch</h2>
+
+  <div class="cards">
+    <div class="c"><header><h3>EKS</h3><span class="tag">Kubernetes</span></header><ul><li>AWS administra el plano de control</li><li>Nodos de trabajo: managed node groups, nodos autogestionados o <b>Fargate profiles</b> (sin nodos)</li><li>Los pods obtienen permisos de AWS mediante IAM Roles para service accounts / Pod Identity</li><li>Elígelo cuando el equipo ya usa Kubernetes o necesita portabilidad</li></ul></div>
+    <div class="c"><header><h3>App Runner</h3><span class="tag ok">app web más simple</span></header><p>Apúntalo a una imagen de contenedor o repositorio de código y obtienes una URL HTTPS con escalado y balanceo de carga automáticos. Sin clúster ni ALB que configurar.</p></div>
+    <div class="c"><header><h3>Elastic Beanstalk</h3><span class="tag">PaaS en EC2</span></header><p>Sube el código; crea EC2, ASG, ELB y monitoreo. Políticas de despliegue: all at once, rolling, rolling with additional batch, <b>immutable</b>, traffic splitting; <b>blue/green</b> intercambiando URLs de entorno.</p></div>
+    <div class="c"><header><h3>AWS Batch</h3><span class="tag">trabajos</span></header><p>Encola y ejecuta trabajos por lotes en EC2, Spot o Fargate; dimensiona el cómputo automáticamente. Sin límite de 15 minutos.</p></div>
+    <div class="c"><header><h3>Step Functions</h3><span class="tag">flujos de trabajo</span></header><p>Flujos Standard (largos, exactamente una vez) vs Express (alto volumen, cortos). Se integra directamente con más de 200 servicios.</p></div>
+    <div class="c"><header><h3>Lightsail</h3><span class="tag">VPS simple</span></header><p>Paquetes a precio mensual fijo para sitios sencillos y apps pequeñas; requiere pocos conocimientos de AWS.</p></div>
+  </div>
+  <div class="remember"><b>Escalera de menor carga operativa:</b> Lambda / App Runner / Fargate &lt; Elastic Beanstalk &lt; ECS o EKS en EC2 &lt; EC2 puro. Si la pregunta menciona "Kubernetes", quédate con EKS aunque Fargate parezca más sencillo.</div>
+</section>
+
+<!-- 6 GAME -->
+<section class="lesson" data-id="practice" data-name="Elige el cómputo">
+  <div class="eyebrow">Lección 6 · juego</div>
+  <h2>Elige el servicio de cómputo</h2>
+  <p class="lede">16 escenarios. Usa los cuatro datos de la lección 1.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 7 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Quiz de examen">
+  <div class="eyebrow">Lección 7 · estilo examen</div>
+  <h2>Preguntas de serverless y contenedores estilo SAA</h2>
+  <p class="lede">20 preguntas al estilo del examen real.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Hoja de referencia: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación de lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('srvpb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('srvpb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const seg=(el,opts,cur)=>{el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${o===cur}">${o}</button>`).join('')};
+  const onSeg=(el,fn)=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b.textContent)});
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab',lessons[0].dataset.id));
+
+  /* ---------- playbook widgets + data ---------- */
+  /* 1 compute picker */
+  const K={len:'Menos de 15 minutos',k8s:'No',os:'Nadie (serverless)',shape:'Orientado a eventos / con picos'};
+  function pick(){
+    seg($('#kLen'),['Menos de 15 minutos','Más largo / siempre activo'],K.len);
+    seg($('#kK8s'),['No','Sí'],K.k8s);
+    seg($('#kOs'),['Nadie (serverless)','Necesitamos acceso al SO / hardware especial'],K.os);
+    seg($('#kShape'),['Orientado a eventos / con picos','Servicio web / API','Trabajos por lotes (Batch)'],K.shape);
+    const short=K.len.startsWith('Menos'),k8s=K.k8s==='Sí',sl=K.os.startsWith('Nadie');let a,w;
+    if(k8s){a=sl?'EKS con Fargate profiles':'EKS con managed node groups';w=sl?'Se requiere Kubernetes y Fargate elimina la gestión de nodos.':'Kubernetes en nodos EC2 que puedes ajustar (GPUs, AMIs personalizadas).'}
+    else if(!sl){
+      if(K.shape==='Trabajos por lotes (Batch)'){a='AWS Batch en EC2 / Spot';w='Batch elige los tipos de instancia por ti; Spot mantiene el coste bajo.'}
+      else{a='EC2 Auto Scaling Group (o ECS en EC2)';w='Acceso al SO, software personalizado o hardware especial significa que administras las instancias.'}
+    }else if(K.shape==='Trabajos por lotes (Batch)'){a=short?'AWS Lambda (o Step Functions Map)':'AWS Batch en Fargate';w=short?'Los trabajos cortos encajan en Lambda; distribuye en paralelo con Step Functions.':'Trabajos largos sin servidores: Batch programa contenedores en Fargate.'}
+    else if(K.shape==='Servicio web / API'){a=short?'API Gateway + AWS Lambda':'ECS en Fargate detrás de un ALB (o App Runner)';w=short?'Solicitud/respuesta de menos de 15 min, pago por solicitud, sin servidores.':'Contenedores siempre activos sin hosts. App Runner es lo más simple si es una app web estándar.'}
+    else{a=short?'AWS Lambda':'Tarea ECS Fargate disparada por EventBridge (o Step Functions)';w=short?'Orientado a eventos, corto, escala a cero.':'Superar los 15 minutos descarta Lambda; ejecuta una tarea de contenedor por evento.'}
+    $('#kAns').innerHTML=`<b>${a}</b><span>${w}</span>`;
+  }
+  onSeg($('#kLen'),t=>{K.len=t;pick()});onSeg($('#kK8s'),t=>{K.k8s=t;pick()});onSeg($('#kOs'),t=>{K.os=t;pick()});onSeg($('#kShape'),t=>{K.shape=t;pick()});pick();
+
+  /* 2 concurrency */
+  const DUR=[50,100,250,500,1000,2000,5000,10000,30000];
+  function conc(){
+    const rps=+$('#lRps').value,ms=DUR[+$('#lDur').value],res=+$('#lRes').value;
+    $('#lRpsV').textContent=fmt(rps);$('#lDurV').textContent=ms>=1000?(ms/1000)+' s':ms+' ms';$('#lResV').textContent=res;
+    const need=Math.ceil(rps*ms/1000),avail=1000-res;
+    $('#lConc').textContent=fmt(need);$('#lAvail').textContent=fmt(avail);
+    const g=$('#lGauge');g.className='gauge'+(need>avail?' over':need>avail*0.8?' warn':'');
+    g.querySelector('i').style.width=Math.min(100,need/1000*100)+'%';$('#lMark').style.left=(avail/1000*100)+'%';
+    let s;
+    if(need>avail)s=`<b>Limitado (throttled).</b> Se necesitan ${fmt(need)} pero solo hay ${fmt(avail)} disponibles. Los invocadores síncronos reciben errores 429; los eventos asíncronos se reintentan. Pide un aumento de cuota, reduce la duración o amortigua con SQS.`;
+    else if(need>avail*0.8)s=`<b>Cerca del límite.</b> Un pico de tráfico provocará throttling. Sube la cuota o añade reserved concurrency para esta función.`;
+    else s=`<b>Correcto.</b> Caben ${fmt(need)} ejecuciones concurrentes. Si los cold starts afectan la latencia, añade provisioned concurrency.`;
+    if(ms>=30000)s+=' 30 s por solicitud es mucho tiempo: para una API, revisa también el timeout de integración del invocador.';
+    $('#lSay').innerHTML=s;
+  }
+  ['#lRps','#lDur','#lRes'].forEach(id=>$(id).addEventListener('input',conc));conc();
+
+  /* 4 role sorter */
+  const PERM=[
+    ['Descargar la imagen desde ECR','e','El agente descarga la imagen antes de que tu código exista.'],
+    ['Enviar logs del contenedor a CloudWatch (awslogs)','e','El agente envía los logs.'],
+    ['Inyectar un secreto de Secrets Manager como variable de entorno','e','Los secretos referenciados en la task definition los obtiene el agente al inicio.'],
+    ['La app lee objetos de S3','t','Tu código llama a S3 → task role.'],
+    ['La app escribe elementos en DynamoDB','t','Tu código llama a DynamoDB → task role.'],
+    ['La app publica en un tema de SNS','t','Llamada API en tiempo de ejecución desde tu código.'],
+    ['La app obtiene un secreto en tiempo de ejecución con el SDK','t','Si el código llama directamente a Secrets Manager, corresponde al task role.']
+  ];
+  const placed={e:[],t:[]};let last=-1;
+  $('#rPerm').innerHTML=PERM.map((p,i)=>`<button type="button" class="chip" data-i="${i}">${p[0]}</button>`).join('');
+  function roles(){
+    $('#rExec').innerHTML=placed.e.map(i=>`<li class="${i===last?'new':''}">${PERM[i][0]}</li>`).join('');
+    $('#rTask').innerHTML=placed.t.map(i=>`<li class="${i===last?'new':''}">${PERM[i][0]}</li>`).join('');
+  }
+  $('#rPerm').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;
+    if(!placed.e.includes(i)&&!placed.t.includes(i))placed[PERM[i][1]].push(i);last=i;b.setAttribute('aria-pressed','true');
+    $('#rSay').innerHTML='<b>'+(PERM[i][1]==='e'?'Task execution role.':'Task role.')+'</b> '+PERM[i][2];roles()});
+  roles();
+
+  /* game data */
+  const SVC=['Lambda','Lambda + provisioned concurrency','Lambda reserved concurrency','Step Functions','ECS on Fargate','Fargate Spot','ECS on EC2','EKS','EKS on Fargate','App Runner','Elastic Beanstalk','AWS Batch','EC2','RDS Proxy','CloudFront Functions','Lambda@Edge'];
+  const G=[
+    ['Redimensionar cada imagen subida a S3; tarda 3 segundos.','Lambda','Orientado a eventos, corto.'],
+    ['Una API debe responder consistentemente en menos de 100 ms; los cold starts causan picos.','Lambda + provisioned concurrency','Entornos preinicializados.'],
+    ['Una función que escribe en una BD pequeña nunca debe correr más de 50 copias simultáneas.','Lambda reserved concurrency','Reserved concurrency pone un tope a la función.'],
+    ['Flujo de pedidos con reintentos, espera de 2 días por pago y pasos en paralelo.','Step Functions','Orquestación más allá de 15 minutos.'],
+    ['Ejecutar microservicios en contenedores sin administrar servidores ni clústeres de instancias.','ECS on Fargate','Contenedores serverless.'],
+    ['Trabajos de prueba en contenedores baratos e interrumpibles.','Fargate Spot','Hasta ~70% de descuento, puede interrumpirse.'],
+    ['Los contenedores necesitan instancias GPU y tipos específicos de instancia.','ECS on EC2','Tú eliges los hosts de contenedores.'],
+    ['La empresa ya opera Kubernetes on-premises y quiere las mismas herramientas en AWS.','EKS','Kubernetes administrado.'],
+    ['Cargas de Kubernetes, pero nadie quiere administrar nodos de trabajo (worker nodes).','EKS on Fargate','Fargate profiles eliminan los nodos.'],
+    ['Un desarrollador quiere desplegar una app web en contenedor desde un repo con la mínima configuración; HTTPS y escalado incluidos.','App Runner','El servicio administrado más simple para apps web.'],
+    ['Subir una app web Java y dejar que AWS cree EC2, ASG y ELB, manteniendo acceso a las instancias.','Elastic Beanstalk','PaaS sobre EC2.'],
+    ['Miles de trabajos de genómica que duran 3–6 horas cada uno, de forma económica.','AWS Batch','Batch en Spot, sin límite de tiempo.'],
+    ['El software necesita un módulo personalizado de kernel y acceso root.','EC2','Control total del sistema operativo.'],
+    ['Las funciones Lambda agotan las conexiones de RDS durante picos de tráfico.','RDS Proxy','Agrupa y comparte conexiones.'],
+    ['Añadir encabezados de seguridad a cada respuesta de CloudFront, al mínimo coste y latencia.','CloudFront Functions','Código ligero en viewer-response.'],
+    ['Llamar a un servicio de autenticación externo desde la etapa origin-request de CloudFront.','Lambda@Edge','Llamadas de red y disparadores de origen.']
+  ];
+
+  /* quiz */
+  const Q=[
+    {q:'Una tarea de procesamiento de datos tarda unos 40 minutos y se ejecuta cada vez que llega un archivo a S3. La empresa no quiere administrar servidores.',o:['Lambda con el timeout máximo','Tarea ECS en Fargate iniciada por una regla de EventBridge','Instancia EC2 siempre encendida','Lambda@Edge'],c:1,e:'Lambda se detiene a los 15 minutos; Fargate ejecuta tareas largas sin servidores.'},
+    {q:'Una función Lambda detrás de API Gateway muestra alta latencia en las primeras solicitudes tras periodos de inactividad.',o:['Aumentar el timeout','Configurar provisioned concurrency','Configurar reserved concurrency','Mover a una Region más grande'],c:1,e:'Provisioned concurrency elimina los cold starts.'},
+    {q:'Una función Lambda crítica sufre throttling cuando otras funciones de la cuenta tienen picos.',o:['Configurar reserved concurrency para la función crítica','Aumentar su memoria','Usar provisioned concurrency en todas las funciones','Usar una DLQ'],c:0,e:'Reserved concurrency garantiza (y limita) la capacidad.'},
+    {q:'Una función Lambda en una Subnet privada debe llamar a una API HTTPS externa y da timeout.',o:['Añadir una ruta a un NAT Gateway para las Subnets privadas','Adjuntar una Elastic IP a la función','Añadir una ruta a un Internet Gateway para las Subnets privadas','Aumentar la memoria'],c:0,e:'Lambda conectada a una VPC necesita NAT para salir a internet.'},
+    {q:'Muchas invocaciones de Lambda abren conexiones nuevas y agotan el límite de conexiones de la base de datos RDS.',o:['Usar RDS Proxy','Aumentar el timeout de Lambda','Usar más memoria en Lambda','Habilitar Multi-AZ'],c:0,e:'RDS Proxy agrupa las conexiones.'},
+    {q:'Una función Lambda consume mensajes de SQS. Los mensajes se procesan dos veces porque reaparecen antes de que la función termine.',o:['Configurar el visibility timeout de la cola en al menos 6× el timeout de la función','Reducir el tamaño de lote a 1','Usar SNS en su lugar','Aumentar la retención'],c:0,e:'El visibility timeout debe superar el tiempo de procesamiento con margen.'},
+    {q:'Las invocaciones asíncronas fallidas de una función Lambda deben guardarse para su análisis posterior.',o:['Configurar un destino on-failure o una DLQ','Usar invocación síncrona','Habilitar X-Ray','Aumentar los reintentos a 10'],c:0,e:'Los eventos asíncronos van a una DLQ o destino tras los reintentos.'},
+    {q:'Un paquete de despliegue con grandes librerías de ML ocupa 3 GB.',o:['Empaquetar la función como una imagen de contenedor','Usar layers para superar los 250 MB','Dividirlo en muchos archivos zip','Usar solo /tmp'],c:0,e:'Las imágenes de contenedor admiten hasta 10 GB.'},
+    {q:'Una empresa quiere ejecutar contenedores Docker con la MENOR carga operativa y sin instancias EC2 que administrar.',o:['Amazon ECS on Fargate','Amazon ECS on EC2','Docker autogestionado en EC2','EKS con nodos autogestionados'],c:0,e:'Fargate elimina la gestión de hosts.'},
+    {q:'Una tarea de ECS debe leer objetos de un bucket de S3. ¿Dónde debe ir el permiso?',o:['Task role','Task execution role','Solo el rol de instancia de contenedor','ACL del bucket de S3'],c:0,e:'El código de tu aplicación usa el task role.'},
+    {q:'Las tareas de ECS fallan al iniciar con un error al descargar la imagen de un repositorio privado de ECR.',o:['Conceder permisos de descarga de ECR al task execution role','Conceder permisos de ECR al task role','Hacer público el repositorio','Añadir solo un Gateway Endpoint de S3'],c:0,e:'El agente descarga las imágenes usando el execution role.'},
+    {q:'Los contenedores en Fargate necesitan un sistema de archivos compartido y persistente.',o:['Montar Amazon EFS','Usar Instance Store','Usar la capa escribible del contenedor','Usar EBS Multi-Attach en Fargate'],c:0,e:'EFS funciona con Fargate para archivos compartidos y persistentes.'},
+    {q:'Cada tarea de ECS debe tener sus propias reglas de Security Group.',o:['Usar el modo de red awsvpc','Usar el modo bridge','Usar el modo host','Usar un solo Security Group en el ASG del clúster'],c:0,e:'awsvpc asigna una ENI a cada tarea.'},
+    {q:'Una empresa opera Kubernetes on-premises y quiere un servicio administrado en AWS con las mismas herramientas, sin administrar nodos de trabajo.',o:['Amazon EKS con Fargate','Amazon ECS con Fargate','Elastic Beanstalk','AWS Batch'],c:0,e:'Requisito de Kubernetes → EKS; Fargate elimina los nodos.'},
+    {q:'Miles de simulaciones científicas corren durante varias horas cada una y toleran interrupciones. El coste debe ser mínimo.',o:['AWS Batch con Spot Instances','Lambda','Flota EC2 On-Demand','App Runner'],c:0,e:'Batch largo + interrumpible = AWS Batch sobre Spot.'},
+    {q:'Los desarrolladores quieren desplegar una aplicación web subiendo código mientras AWS aprovisiona balanceo de carga y Auto Scaling, con despliegues inmutables.',o:['Elastic Beanstalk','Lambda','ECS en EC2 manual','EC2 con user data'],c:0,e:'Elastic Beanstalk ofrece entornos administrados y política de despliegue inmutable.'},
+    {q:'Un equipo busca la forma más sencilla de ejecutar una API web en contenedor desde una imagen, con HTTPS y escalado automático, sin configurar clúster ni balanceador.',o:['AWS App Runner','Amazon EKS','ECS on EC2','EC2 Auto Scaling'],c:0,e:'App Runner es totalmente administrado para aplicaciones web.'},
+    {q:'Un flujo de trabajo debe invocar varias funciones Lambda en secuencia con reintentos, esperar hasta 3 días una aprobación y ejecutar pasos en paralelo.',o:['AWS Step Functions','Encadenar Lambdas directamente','SQS FIFO','Solo EventBridge Scheduler'],c:0,e:'Step Functions orquesta flujos de trabajo prolongados.'},
+    {q:'Se debe ejecutar manipulación sencilla de encabezados en cada viewer request de CloudFront al menor coste.',o:['CloudFront Functions','Lambda@Edge','Lambda en us-east-1 detrás de API Gateway','Proxy en EC2'],c:0,e:'CloudFront Functions es la opción más económica para lógica ligera en el visor.'},
+    {q:'Un servicio de ECS debe escalar según el número de solicitudes que cada tarea recibe desde el ALB.',o:['Target tracking en ALBRequestCountPerTarget con Service Auto Scaling','Solo escalado programado','Aumentar la CPU de la tarea','Usar un ALB más grande'],c:0,e:'Application Auto Scaling admite el conteo de solicitudes del ALB por target.'}
+  ];
+
+  const C=[
+    ['Orientado a eventos, < 15 min','Lambda'],['> 15 min, sin servidores','ECS on Fargate / AWS Batch'],['Cold starts','Provisioned concurrency / SnapStart'],['Proteger o limitar una función','Reserved concurrency'],['Throttling 429','Límite de concurrencia (1,000 por defecto)'],['Dependencias grandes','Imagen de contenedor (10 GB)'],['Lambda necesita internet desde VPC','NAT Gateway'],['Demasiadas conexiones a BD','RDS Proxy'],['Duplicados de SQS con Lambda','Visibility timeout ≥ 6× timeout de función'],['Eventos asíncronos fallidos','DLQ / destino on-failure'],['Flujo largo, reintentos, esperas','Step Functions'],
+    ['Contenedores, sin hosts','ECS on Fargate'],['Contenedores baratos interrumpibles','Fargate Spot'],['GPU / elección de instancias para contenedores','ECS on EC2'],['La app llama a APIs de AWS','Task role'],['Descargar imagen / enviar logs','Task execution role'],['SG por tarea','Modo awsvpc'],['Archivos compartidos para tareas','EFS'],['Imágenes privadas','ECR'],
+    ['Kubernetes','EKS'],['Kubernetes, sin nodos','EKS on Fargate'],['App web más simple desde imagen/repo','App Runner'],['Subir código, mantener EC2','Elastic Beanstalk'],['Despliegues inmutables / blue-green','Políticas de Beanstalk / intercambio de URL'],['Trabajos batch de horas','AWS Batch'],['Control total del SO','EC2'],['Lógica ligera en el borde','CloudFront Functions'],['Borde con llamadas de red','Lambda@Edge']
+  ];
+
+
+  /* game */
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=Math.ceil(G.length*0.8)?'Excelente. Puedes asignar cada escenario a su servicio.':'Repasa las lecciones de los que fallaste y vuelve a jugar.'}</p><div class="dots">${gr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntuación ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* quiz */
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Completado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en este módulo.':pct>=65?'Cerca. Objetivo 75–80%. Repasa los fallos.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir quiz</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s0=Q[qi],n=s0.o.length,rot=(qi*3)%n,s={q:s0.q,e:s0.e,o:s0.o.map((_,j)=>s0.o[(j+rot)%n]),c:(s0.c-rot+n)%n};
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntuación ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+</body></html>

@@ -1,0 +1,834 @@
+[
+  {
+    "id": "01-1",
+    "q": "Una empresa está desplegando una nueva aplicación en AWS y necesita garantizar el máximo nivel de alta disponibilidad y tolerancia a fallos. La aplicación debe continuar operando incluso si falla un centro de datos completo. ¿Qué componente de infraestructura de AWS se debe utilizar?",
+    "options": {
+      "A": "Desplegar en múltiples Edge Locations",
+      "B": "Desplegar en múltiples Availability Zones dentro de una sola Region",
+      "C": "Desplegar en múltiples Regions",
+      "D": "Desplegar utilizando AWS Local Zones"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las Availability Zones (AZs) son centros de datos separados dentro de una Region\n• Desplegar en múltiples AZs protege contra el fallo de un centro de datos\n• Este es el enfoque estándar para lograr alta disponibilidad dentro de una Region\n• La opción C (múltiples Regions) es para recuperación ante desastres (disaster recovery), no solo para el fallo de un centro de datos\n• Las Edge Locations son para entrega de contenido, no para alojamiento de aplicaciones\n• Las Local Zones son para latencia ultrabaja, pero no proporcionan la misma tolerancia a fallos",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Las Availability Zones (AZs) son centros de datos separados dentro de una Region.",
+      "Desplegar en múltiples AZs protege contra el fallo de un centro de datos.",
+      "Este es el enfoque estándar para lograr alta disponibilidad dentro de una Region.",
+      "La opción C (múltiples Regions) es para recuperación ante desastres (disaster recovery), no solo para el fallo de un centro de datos.",
+      "Las Edge Locations son para entrega de contenido, no para alojamiento de aplicaciones.",
+      "Las Local Zones son para latencia ultrabaja, pero no proporcionan la misma tolerancia a fallos."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-2",
+    "q": "Un arquitecto de soluciones necesita diseñar una solución que minimice la latencia para los usuarios que acceden a contenido estático a nivel global. ¿Qué combinación de servicios de AWS se debe utilizar?",
+    "options": {
+      "A": "Amazon S3 con Cross-Region Replication",
+      "B": "Amazon CloudFront con S3 como origen",
+      "C": "Amazon S3 con Transfer Acceleration",
+      "D": "Múltiples instancias EC2 en diferentes Regions"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• CloudFront es la Content Delivery Network (CDN) de AWS con más de 400 Edge Locations a nivel global\n• Almacena en caché el contenido cerca de los usuarios, minimizando la latencia\n• S3 sirve como origen para el contenido estático\n• La opción A proporciona redundancia, pero no optimiza la latencia\n• La opción C acelera las cargas (uploads), no las descargas\n• La opción D no es rentable y es compleja de administrar",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "CloudFront es la Content Delivery Network (CDN) de AWS con más de 400 Edge Locations a nivel global.",
+      "Almacena en caché el contenido cerca de los usuarios, minimizando la latencia.",
+      "S3 sirve como origen para el contenido estático."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Proporciona redundancia, pero no optimiza la latencia."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Acelera las cargas (uploads), no las descargas."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "No es rentable y es compleja de administrar."
+      }
+    ]
+  },
+  {
+    "id": "01-3",
+    "q": "Según el AWS Shared Responsibility Model, ¿cuál de las siguientes opciones es responsabilidad de AWS?",
+    "options": {
+      "A": "Cifrado de datos en reposo en S3",
+      "B": "Gestión de parches de los sistemas operativos invitados (guest OS) en EC2",
+      "C": "Seguridad física de los centros de datos",
+      "D": "Configuración de Security Groups"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• AWS es responsable de la \"Seguridad DE la nube\" (Security OF the Cloud) - infraestructura física\n• Esto incluye centros de datos, hardware e instalaciones\n• Los clientes son responsables de la \"Seguridad EN la nube\" (Security IN the Cloud)\n• Las opciones A, B y D son todas responsabilidades del cliente\n• Los clientes eligen si cifrar, aplicar parches al sistema operativo y configurar la seguridad",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "AWS es responsable de la \"Seguridad DE la nube\" (Security OF the Cloud) - infraestructura física.",
+      "Esto incluye centros de datos, hardware e instalaciones.",
+      "Los clientes son responsables de la \"Seguridad EN la nube\" (Security IN the Cloud).",
+      "Los clientes eligen si cifrar, aplicar parches al sistema operativo y configurar la seguridad."
+    ],
+    "others": [
+      {
+        "l": [
+          "A",
+          "B",
+          "D"
+        ],
+        "t": "Son todas responsabilidades del cliente."
+      }
+    ]
+  },
+  {
+    "id": "01-4",
+    "q": "Una startup desea desplegar una aplicación sin administrar servidores, sistemas operativos ni entornos de ejecución. ¿Qué categoría de servicio de AWS se ajusta mejor a este requisito?",
+    "options": {
+      "A": "Infrastructure as a Service (IaaS)",
+      "B": "Platform as a Service (PaaS)",
+      "C": "Software as a Service (SaaS)",
+      "D": "Function as a Service (FaaS)"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los servicios PaaS (como Elastic Beanstalk) abstraen la administración de la infraestructura\n• Los usuarios despliegan código sin administrar servidores ni sistemas operativos\n• IaaS (como EC2) requiere administrar máquinas virtuales\n• SaaS son aplicaciones completamente administradas (como Amazon Chime)\n• FaaS (como Lambda) está orientado a eventos y normalmente no se utiliza para aplicaciones completas\n• PaaS es la mejor opción para desplegar aplicaciones sin administrar infraestructura",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Los servicios PaaS (como Elastic Beanstalk) abstraen la administración de la infraestructura.",
+      "Los usuarios despliegan código sin administrar servidores ni sistemas operativos.",
+      "IaaS (como EC2) requiere administrar máquinas virtuales.",
+      "SaaS son aplicaciones completamente administradas (como Amazon Chime).",
+      "FaaS (como Lambda) está orientado a eventos y normalmente no se utiliza para aplicaciones completas.",
+      "PaaS es la mejor opción para desplegar aplicaciones sin administrar infraestructura."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-5",
+    "q": "Una empresa tiene requisitos regulatorios que exigen garantizar que los datos almacenados en AWS no salgan de una ubicación geográfica específica. ¿Cómo se puede lograr esto?",
+    "options": {
+      "A": "Habilitar AWS GuardDuty",
+      "B": "Elegir la AWS Region adecuada y no habilitar funciones entre Regions",
+      "C": "Utilizar AWS Organizations con Service Control Policies",
+      "D": "Habilitar AWS CloudTrail"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los datos en una AWS Region permanecen en esa Region a menos que configures explícitamente lo contrario\n• No habilitar replicación, copias de seguridad ni transferencias entre Regions garantiza la residencia de datos\n• GuardDuty es para detección de amenazas, no para residencia de datos\n• Las SCPs pueden hacer cumplir políticas, pero la clave es elegir la Region correcta\n• CloudTrail es para registro de auditoría (logging), no para residencia de datos\n• Control principal: seleccionar la Region y no configurar servicios entre Regions",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Los datos en una AWS Region permanecen en esa Region a menos que configures explícitamente lo contrario.",
+      "No habilitar replicación, copias de seguridad ni transferencias entre Regions garantiza la residencia de datos.",
+      "GuardDuty es para detección de amenazas, no para residencia de datos.",
+      "Las SCPs pueden hacer cumplir políticas, pero la clave es elegir la Region correcta.",
+      "CloudTrail es para registro de auditoría (logging), no para residencia de datos.",
+      "Control principal: seleccionar la Region y no configurar servicios entre Regions."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-6",
+    "q": "¿Qué pilar del AWS Well-Architected Framework se centra en la capacidad de recuperarse de fallos y adquirir dinámicamente recursos de cómputo para satisfacer la demanda?",
+    "options": {
+      "A": "Excelencia Operativa (Operational Excellence)",
+      "B": "Seguridad (Security)",
+      "C": "Fiabilidad (Reliability)",
+      "D": "Eficiencia del Rendimiento (Performance Efficiency)"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• El pilar de Fiabilidad (Reliability) se enfoca en la recuperación ante fallos y el mantenimiento de la funcionalidad de la carga de trabajo\n• Aspectos clave: tolerancia a fallos, recuperación ante desastres (disaster recovery), autorreparación (self-healing)\n• Excelencia Operativa se enfoca en operaciones y monitoreo\n• Seguridad se enfoca en proteger la información y los sistemas\n• Eficiencia del Rendimiento se enfoca en utilizar los recursos de forma eficiente",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Aspectos clave: tolerancia a fallos, recuperación ante desastres (disaster recovery), autorreparación (self-healing).",
+      "Excelencia Operativa se enfoca en operaciones y monitoreo.",
+      "Seguridad se enfoca en proteger la información y los sistemas.",
+      "Eficiencia del Rendimiento se enfoca en utilizar los recursos de forma eficiente."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-7",
+    "q": "Una empresa desea estimar el costo de ejecutar su infraestructura planificada en AWS antes del despliegue. ¿Qué herramienta de AWS debe utilizar?",
+    "options": {
+      "A": "AWS Cost Explorer",
+      "B": "AWS Budgets",
+      "C": "AWS Pricing Calculator",
+      "D": "AWS Cost and Usage Report"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• AWS Pricing Calculator estima los costos para arquitecturas planificadas\n• Cost Explorer analiza los costos existentes e históricos\n• AWS Budgets configura alertas de presupuesto\n• Cost and Usage Report proporciona datos detallados de facturación\n• Para estimar ANTES del despliegue, AWS Pricing Calculator es la opción correcta",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Cost Explorer analiza los costos existentes e históricos.",
+      "AWS Budgets configura alertas de presupuesto.",
+      "Cost and Usage Report proporciona datos detallados de facturación.",
+      "Para estimar ANTES del despliegue, AWS Pricing Calculator es la opción correcta."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-8",
+    "q": "Una aplicación requiere una latencia de 15 milisegundos o menos para usuarios en un área metropolitana específica. ¿Qué componente de infraestructura de AWS se debe utilizar?",
+    "options": {
+      "A": "AWS Region",
+      "B": "Availability Zone",
+      "C": "AWS Local Zone",
+      "D": "AWS Wavelength Zone"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las AWS Local Zones acercan el cómputo, almacenamiento y bases de datos a los usuarios finales\n• Están diseñadas para requisitos de latencia de milisegundos de un solo dígito\n• Se ubican en áreas metropolitanas para aplicaciones de latencia ultrabaja\n• Las Wavelength Zones son para cómputo en el borde (edge computing) de redes 5G\n• Las Regions/AZs tradicionales pueden no cumplir con requisitos de latencia ultrabaja",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Están diseñadas para requisitos de latencia de milisegundos de un solo dígito.",
+      "Se ubican en áreas metropolitanas para aplicaciones de latencia ultrabaja.",
+      "Las Wavelength Zones son para cómputo en el borde (edge computing) de redes 5G.",
+      "Las Regions/AZs tradicionales pueden no cumplir con requisitos de latencia ultrabaja."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-9",
+    "q": "¿Qué servicio de AWS proporciona una interfaz unificada para administrar múltiples cuentas de AWS dentro de una organización?",
+    "options": {
+      "A": "AWS IAM",
+      "B": "AWS Organizations",
+      "C": "AWS Control Tower",
+      "D": "AWS Systems Manager"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Organizations administra centralmente múltiples cuentas de AWS\n• Proporciona facturación consolidada, creación de cuentas y gestión de políticas\n• IAM administra permisos dentro de una sola cuenta\n• Control Tower configura entornos multicuenta (utiliza Organizations por debajo)\n• Systems Manager administra recursos de AWS, no cuentas\n• Respuesta directa para gestión multicuenta: AWS Organizations",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Proporciona facturación consolidada, creación de cuentas y gestión de políticas.",
+      "IAM administra permisos dentro de una sola cuenta.",
+      "Control Tower configura entornos multicuenta (utiliza Organizations por debajo).",
+      "Systems Manager administra recursos de AWS, no cuentas.",
+      "Respuesta directa para gestión multicuenta: AWS Organizations."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-10",
+    "q": "Según el AWS Well-Architected Framework, ¿qué principio de diseño se recomienda para el pilar de Seguridad (Security)?",
+    "options": {
+      "A": "Implementar una base sólida de identidad (Implement a strong identity foundation)",
+      "B": "Desplegar globalmente en minutos (Go global in minutes)",
+      "C": "Dejar de gastar dinero en operaciones de centros de datos (Stop spending money on data center operations)",
+      "D": "Implementar ciclos de retroalimentación (Implement feedback loops)"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• \"Implementar una base sólida de identidad\" es un principio del pilar de Seguridad\n• Incluye: principio de mínimo privilegio, separación de funciones y gestión centralizada de identidades\n• La opción B se relaciona con el despliegue global (beneficio general de AWS)\n• La opción C es una ventaja de la nube, no un principio de seguridad\n• La opción D se relaciona con el pilar de Excelencia Operativa (Operational Excellence)",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Incluye: principio de mínimo privilegio, separación de funciones y gestión centralizada de identidades."
+    ],
+    "others": [
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Se relaciona con el despliegue global (beneficio general de AWS)."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Es una ventaja de la nube, no un principio de seguridad."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Se relaciona con el pilar de Excelencia Operativa (Operational Excellence)."
+      }
+    ]
+  },
+  {
+    "id": "01-11",
+    "q": "Una empresa desea utilizar AWS CLI para administrar recursos, pero quiere evitar incrustar credenciales a largo plazo en sus scripts. ¿Cuál es la MEJOR práctica?",
+    "options": {
+      "A": "Utilizar las credenciales de la cuenta root",
+      "B": "Crear un IAM User y almacenar las credenciales en el script",
+      "C": "Utilizar IAM Roles con credenciales de seguridad temporales",
+      "D": "Utilizar access keys sin secret keys"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Los IAM Roles proporcionan credenciales de seguridad temporales a través de AWS STS\n• Las credenciales rotan automáticamente, lo que mejora la seguridad\n• Nunca utilices credenciales de la cuenta root para tareas diarias\n• Nunca codifiques credenciales directamente en scripts\n• Las access keys siempre requieren secret keys\n• Mejor práctica: IAM Roles con credenciales temporales",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Los IAM Roles proporcionan credenciales de seguridad temporales a través de AWS STS.",
+      "Las credenciales rotan automáticamente, lo que mejora la seguridad.",
+      "Nunca utilices credenciales de la cuenta root para tareas diarias.",
+      "Nunca codifiques credenciales directamente en scripts.",
+      "Las access keys siempre requieren secret keys.",
+      "Mejor práctica: IAM Roles con credenciales temporales."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-12",
+    "q": "¿Cuáles de los siguientes son beneficios de utilizar AWS Regions? (Seleccione DOS)",
+    "options": {
+      "A": "Latencia reducida para usuarios en áreas geográficas específicas",
+      "B": "Replicación automática de datos en todas las Regions",
+      "C": "Cumplimiento de requisitos de soberanía de datos",
+      "D": "Menores costos en comparación con el uso de una sola Region",
+      "E": "Conmutación por error (failover) automática entre Regions"
+    },
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "• A es correcta: Desplegar en Regions más cercanas a los usuarios reduce la latencia\n• C es correcta: Las Regions permiten cumplir con requisitos de residencia y soberanía de datos\n• B es incorrecta: La replicación NO es automática, debe configurarse explícitamente\n• D es incorrecta: Utilizar múltiples Regions suele aumentar los costos\n• E es incorrecta: El failover NO es automático, requiere diseño arquitectónico",
+    "module": "AWS Fundamentals",
+    "multi": true,
+    "why": [
+      "A es correcta: Desplegar en Regions más cercanas a los usuarios reduce la latencia.",
+      "C es correcta: Las Regions permiten cumplir con requisitos de residencia y soberanía de datos."
+    ],
+    "others": [
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Es incorrecta: La replicación NO es automática, debe configurarse explícitamente."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Es incorrecta: Utilizar múltiples Regions suele aumentar los costos."
+      },
+      {
+        "l": [
+          "E"
+        ],
+        "t": "Es incorrecta: El failover NO es automático, requiere diseño arquitectónico."
+      }
+    ]
+  },
+  {
+    "id": "01-13",
+    "q": "Un arquitecto de soluciones necesita diseñar un sistema que siga el principio \"Diseñar para fallos\" (Design for Failure) del Well-Architected Framework. ¿Qué enfoque se debe adoptar?",
+    "options": {
+      "A": "Utilizar únicamente los tipos de instancias EC2 más grandes para evitar fallos",
+      "B": "Diseñar la aplicación para manejar fallos de componentes de manera controlada",
+      "C": "Desplegar todos los recursos en una sola Availability Zone para mayor simplicidad",
+      "D": "Depender de AWS Support para gestionar todos los fallos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• \"Design for Failure\" significa asumir que los componentes fallarán y planificar en consecuencia\n• Las aplicaciones deben manejar los fallos de forma controlada mediante lógica de reintentos, health checks, etc.\n• Las instancias más grandes no evitan fallos\n• Desplegar en una sola AZ aumenta el riesgo de fallos\n• Debes diseñar para fallos, no depender únicamente del soporte\n• Enfoque adecuado: degradación controlada (graceful degradation) y recuperación automática",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "\"Design for Failure\" significa asumir que los componentes fallarán y planificar en consecuencia.",
+      "Las aplicaciones deben manejar los fallos de forma controlada mediante lógica de reintentos, health checks, etc.",
+      "Las instancias más grandes no evitan fallos.",
+      "Desplegar en una sola AZ aumenta el riesgo de fallos.",
+      "Debes diseñar para fallos, no depender únicamente del soporte.",
+      "Enfoque adecuado: degradación controlada (graceful degradation) y recuperación automática."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-14",
+    "q": "¿Qué afirmación sobre las AWS Edge Locations es correcta?",
+    "options": {
+      "A": "Las Edge Locations solo se utilizan para la entrega de contenido de CloudFront",
+      "B": "Hay menos Edge Locations que Regions",
+      "C": "Las Edge Locations pueden utilizarse tanto para entrega de contenido como para cómputo en el borde (edge computing)",
+      "D": "Las Edge Locations son lo mismo que las Availability Zones"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las Edge Locations admiten CloudFront (CDN), Lambda@Edge y otros servicios en el borde\n• Existen más de 400 Edge Locations frente a más de 30 Regions\n• Edge Locations ≠ Availability Zones (tienen propósitos distintos)\n• Se utilizan para entrega de contenido Y cómputo en el borde (Lambda@Edge, CloudFront Functions)",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Las Edge Locations admiten CloudFront (CDN), Lambda@Edge y otros servicios en el borde.",
+      "Existen más de 400 Edge Locations frente a más de 30 Regions.",
+      "Edge Locations ≠ Availability Zones (tienen propósitos distintos).",
+      "Se utilizan para entrega de contenido Y cómputo en el borde (Lambda@Edge, CloudFront Functions)."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-15",
+    "q": "Una empresa desea recibir alertas cuando sus costos mensuales de AWS superen un umbral determinado. ¿Qué servicio debe utilizar?",
+    "options": {
+      "A": "AWS Cost Explorer",
+      "B": "AWS Budgets",
+      "C": "AWS Pricing Calculator",
+      "D": "AWS Trusted Advisor"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Budgets permite establecer presupuestos personalizados de costos/uso con alertas\n• Puede enviar notificaciones a través de SNS cuando se superan los umbrales\n• Cost Explorer visualiza costos históricos, pero no envía alertas\n• Pricing Calculator estima costos futuros\n• Trusted Advisor proporciona recomendaciones de mejores prácticas\n• Para alertas de umbrales: AWS Budgets",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Puede enviar notificaciones a través de SNS cuando se superan los umbrales.",
+      "Cost Explorer visualiza costos históricos, pero no envía alertas.",
+      "Pricing Calculator estima costos futuros.",
+      "Trusted Advisor proporciona recomendaciones de mejores prácticas.",
+      "Para alertas de umbrales: AWS Budgets."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-16",
+    "q": "Según el AWS Shared Responsibility Model, ¿quién es responsable de aplicar parches al hipervisor subyacente de las instancias EC2?",
+    "options": {
+      "A": "El cliente",
+      "B": "AWS",
+      "C": "Tanto AWS como el cliente",
+      "D": "Proveedores externos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS administra la capa del hipervisor (seguridad DE la nube)\n• Los clientes administran los parches del sistema operativo invitado (seguridad EN la nube)\n• El hipervisor forma parte de la infraestructura, por lo que es responsabilidad de AWS\n• El cliente aplica parches al sistema operativo, las aplicaciones y gestiona el cifrado de datos",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Los clientes administran los parches del sistema operativo invitado (seguridad EN la nube).",
+      "El hipervisor forma parte de la infraestructura, por lo que es responsabilidad de AWS.",
+      "El cliente aplica parches al sistema operativo, las aplicaciones y gestiona el cifrado de datos."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-17",
+    "q": "Una empresa desea desplegar aplicaciones más cerca de los usuarios móviles 5G para obtener latencia ultrabaja. ¿Qué servicio de AWS se debe utilizar?",
+    "options": {
+      "A": "AWS Local Zones",
+      "B": "AWS Wavelength",
+      "C": "AWS Outposts",
+      "D": "AWS Direct Connect"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Wavelength integra recursos de cómputo en el borde de las redes 5G\n• Proporciona latencia de milisegundos de un solo dígito para dispositivos móviles\n• Las Local Zones son para áreas metropolitanas, pero no son específicas para 5G\n• Outposts es para infraestructura de AWS on-premises\n• Direct Connect es para conexiones de red dedicadas\n• Para redes móviles 5G: AWS Wavelength",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Proporciona latencia de milisegundos de un solo dígito para dispositivos móviles.",
+      "Las Local Zones son para áreas metropolitanas, pero no son específicas para 5G.",
+      "Outposts es para infraestructura de AWS on-premises.",
+      "Direct Connect es para conexiones de red dedicadas.",
+      "Para redes móviles 5G: AWS Wavelength."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-18",
+    "q": "¿Qué pilar del AWS Well-Architected Framework incluye el principio \"Dejar de adivinar tus necesidades de capacidad\" (Stop guessing your capacity needs)?",
+    "options": {
+      "A": "Optimización de Costos (Cost Optimization)",
+      "B": "Eficiencia del Rendimiento (Performance Efficiency)",
+      "C": "Fiabilidad (Reliability)",
+      "D": "Excelencia Operativa (Operational Excellence)"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El pilar de Eficiencia del Rendimiento (Performance Efficiency) incluye principios de planificación de capacidad\n• \"Dejar de adivinar la capacidad\" consiste en usar Auto Scaling y servicios elásticos\n• Permite el dimensionamiento adecuado (right-sizing) y el ajuste dinámico de la capacidad\n• Optimización de Costos se enfoca en eliminar el desperdicio\n• Fiabilidad se enfoca en la recuperación y las pruebas\n• Excelencia Operativa se enfoca en la operación y el monitoreo",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "\"Dejar de adivinar la capacidad\" consiste en usar Auto Scaling y servicios elásticos.",
+      "Permite el dimensionamiento adecuado (right-sizing) y el ajuste dinámico de la capacidad.",
+      "Optimización de Costos se enfoca en eliminar el desperdicio.",
+      "Fiabilidad se enfoca en la recuperación y las pruebas.",
+      "Excelencia Operativa se enfoca en la operación y el monitoreo."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-19",
+    "q": "Una empresa cuenta con múltiples equipos de desarrollo que necesitan cuentas de AWS separadas para lograr aislamiento, pero desea facturación consolidada. ¿Qué debe implementar?",
+    "options": {
+      "A": "AWS Control Tower",
+      "B": "AWS Organizations con facturación consolidada",
+      "C": "Múltiples IAM Users en una sola cuenta",
+      "D": "AWS Resource Groups"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Organizations proporciona facturación consolidada entre múltiples cuentas\n• Cada equipo obtiene una cuenta aislada con recursos separados\n• Una sola factura para toda la organización\n• Control Tower ayuda a configurar Organizations, pero Organizations es la respuesta directa\n• Los IAM Users no proporcionan aislamiento a nivel de cuenta\n• Resource Groups organiza recursos, no facturación",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "AWS Organizations proporciona facturación consolidada entre múltiples cuentas.",
+      "Cada equipo obtiene una cuenta aislada con recursos separados.",
+      "Una sola factura para toda la organización.",
+      "Control Tower ayuda a configurar Organizations, pero Organizations es la respuesta directa.",
+      "Los IAM Users no proporcionan aislamiento a nivel de cuenta.",
+      "Resource Groups organiza recursos, no facturación."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-20",
+    "q": "¿Cuál es el propósito principal de las Availability Zones dentro de una AWS Region?",
+    "options": {
+      "A": "Proporcionar diferentes niveles de precios",
+      "B": "Habilitar la tolerancia a fallos y la alta disponibilidad",
+      "C": "Admitir diferentes servicios de AWS",
+      "D": "Reducir los costos de transferencia de datos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las Availability Zones son ubicaciones aisladas dentro de una Region\n• Propósito principal: tolerancia a fallos y alta disponibilidad\n• Cada AZ tiene energía, refrigeración y redes independientes\n• Desplegar en múltiples AZs protege contra un único punto de fallo (single point of failure)\n• No existen para precios, disponibilidad de servicios ni reducción de costos\n• Propósito central: resiliencia y disponibilidad",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Las Availability Zones son ubicaciones aisladas dentro de una Region.",
+      "Propósito principal: tolerancia a fallos y alta disponibilidad.",
+      "Cada AZ tiene energía, refrigeración y redes independientes.",
+      "Desplegar en múltiples AZs protege contra un único punto de fallo (single point of failure).",
+      "No existen para precios, disponibilidad de servicios ni reducción de costos.",
+      "Propósito central: resiliencia y disponibilidad."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-21",
+    "q": "Una empresa tiene 50 cuentas de AWS y desea administrar la facturación de forma centralizada y aplicar políticas de seguridad a toda la organización. ¿Qué servicio de AWS debe utilizar?",
+    "options": {
+      "A": "AWS IAM",
+      "B": "AWS Organizations",
+      "C": "AWS Control Tower",
+      "D": "AWS Systems Manager"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Organizations es el servicio para administrar múltiples cuentas de AWS\n• Proporciona facturación consolidada en todas las cuentas\n• Habilita Service Control Policies (SCPs) para políticas a nivel de toda la organización\n• Permite crear Organizational Units (OUs) para agrupación lógica\n• Control Tower (C) se basa en Organizations, pero está orientado a la configuración automatizada\n• IAM (A) es para la gestión de usuarios y roles dentro de una sola cuenta\n• Systems Manager (D) es para operaciones, no para gestión multicuenta",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Proporciona facturación consolidada en todas las cuentas.",
+      "Habilita Service Control Policies (SCPs) para políticas a nivel de toda la organización.",
+      "Permite crear Organizational Units (OUs) para agrupación lógica."
+    ],
+    "others": [
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Control Tower (C) se basa en Organizations, pero está orientado a la configuración automatizada."
+      },
+      {
+        "l": [
+          "A"
+        ],
+        "t": "IAM (A) es para la gestión de usuarios y roles dentro de una sola cuenta."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Systems Manager (D) es para operaciones, no para gestión multicuenta."
+      }
+    ]
+  },
+  {
+    "id": "01-22",
+    "q": "Un equipo de seguridad desea impedir que todas las cuentas miembro de su AWS Organization creen recursos en cualquier Region excepto `us-east-1` y `eu-west-1`. ¿Cómo se debe implementar esto?",
+    "options": {
+      "A": "Crear IAM Policies en cada cuenta restringiendo las Regions",
+      "B": "Utilizar reglas de AWS Config para detectar recursos no conformes",
+      "C": "Crear una Service Control Policy (SCP) que deniegue acciones en otras Regions",
+      "D": "Utilizar AWS Firewall Manager para bloquear el acceso a Regions"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las Service Control Policies (SCPs) proporcionan controles centralizados y preventivos\n• Las SCPs pueden restringir qué AWS Regions se pueden utilizar\n• Se aplican a nivel de Organization, OU o cuenta\n• No pueden ser anuladas por los usuarios de las cuentas miembro\n• Las IAM Policies (A) pueden ser modificadas por los administradores de la cuenta\n• Las reglas de AWS Config (B) son detectivas, no preventivas\n• Firewall Manager (D) es para reglas de Security Groups/WAF, no para restricciones de Regions\nEjemplo de SCP:",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Las Service Control Policies (SCPs) proporcionan controles centralizados y preventivos.",
+      "Las SCPs pueden restringir qué AWS Regions se pueden utilizar.",
+      "Se aplican a nivel de Organization, OU o cuenta.",
+      "No pueden ser anuladas por los usuarios de las cuentas miembro.",
+      "Ejemplo de SCP:."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Las IAM Policies (A) pueden ser modificadas por los administradores de la cuenta."
+      },
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Las reglas de AWS Config (B) son detectivas, no preventivas."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Firewall Manager (D) es para reglas de Security Groups/WAF, no para restricciones de Regions."
+      }
+    ]
+  },
+  {
+    "id": "01-23",
+    "q": "¿Cuál de las siguientes afirmaciones sobre las Service Control Policies (SCPs) es VERDADERA?",
+    "options": {
+      "A": "Las SCPs otorgan permisos a usuarios y roles",
+      "B": "Las SCPs afectan a la cuenta de administración (management account) en una AWS Organization",
+      "C": "Las SCPs definen los permisos máximos para las cuentas miembro",
+      "D": "Las SCPs solo pueden aplicarse a cuentas individuales, no a OUs"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las SCPs definen permisos máximos: actúan como barreras de protección (guardrails)\n• Las SCPs NO otorgan permisos (A es incorrecta)\n• Solo restringen lo que está permitido hacer\n• Las SCPs NO afectan a la management account (B es incorrecta)\n• Las SCPs pueden aplicarse a la raíz de la Organization, a OUs o a cuentas (D es incorrecta)\n• Permisos efectivos = IAM Policy Y SCP\nReglas clave de las SCPs:\n• ❌ No otorgan permisos\n• ❌ No afectan a la management account\n• ✅ Establecen límites máximos de permisos\n• ✅ Pueden aplicarse a OUs\n• ✅ Se heredan hacia abajo en la jerarquía",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Las SCPs NO otorgan permisos (A es incorrecta).",
+      "Solo restringen lo que está permitido hacer.",
+      "Las SCPs NO afectan a la management account (B es incorrecta).",
+      "Las SCPs pueden aplicarse a la raíz de la Organization, a OUs o a cuentas (D es incorrecta).",
+      "Permisos efectivos = IAM Policy Y SCP.",
+      "Reglas clave de las SCPs:.",
+      "❌ No otorgan permisos.",
+      "❌ No afectan a la management account.",
+      "✅ Establecen límites máximos de permisos.",
+      "✅ Pueden aplicarse a OUs.",
+      "✅ Se heredan hacia abajo en la jerarquía."
+    ],
+    "others": []
+  },
+  {
+    "id": "01-24",
+    "q": "Una empresa desea configurar rápidamente un entorno AWS multicuenta seguro siguiendo las mejores prácticas, con aprovisionamiento automatizado de cuentas y guardrails de gobernanza preconfigurados. ¿Qué servicio debe utilizar?",
+    "options": {
+      "A": "AWS Organizations",
+      "B": "AWS Control Tower",
+      "C": "AWS CloudFormation StackSets",
+      "D": "AWS Service Catalog"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Control Tower proporciona una configuración multicuenta automatizada\n• Incluye una Landing Zone (línea base basada en buenas prácticas)\n• Guardrails preconfigurados (preventivos y detectivos)\n• Account Factory para aprovisionamiento automatizado de cuentas\n• Construido sobre AWS Organizations\n• AWS Organizations (A) requiere configuración manual\n• CloudFormation StackSets (C) despliega plantillas, no gobernanza integral\n• Service Catalog (D) es para recursos de TI de autoservicio\nCaracterísticas de Control Tower:\n• ✅ Configuración automatizada (minutos frente a días)\n• ✅ Guardrails preconstruidos\n• ✅ Account Factory\n• ✅ Panel de cumplimiento (compliance dashboard)\n• ✅ Integrado con Organizations, IAM Identity Center y CloudTrail\nCuándo usarlo:\n• Configuración rápida con mejores prácticas\n• Se requiere menos experiencia en AWS\n• Se desea gobernanza preconstruida\nCuándo usar Organizations directamente:\n• Se necesita máxima flexibilidad\n• Existen requisitos personalizados\n• Equipo con amplia experiencia en AWS",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Incluye una Landing Zone (línea base basada en buenas prácticas).",
+      "Guardrails preconfigurados (preventivos y detectivos).",
+      "Account Factory para aprovisionamiento automatizado de cuentas.",
+      "Construido sobre AWS Organizations.",
+      "Características de Control Tower:.",
+      "✅ Configuración automatizada (minutos frente a días).",
+      "✅ Guardrails preconstruidos.",
+      "✅ Account Factory.",
+      "✅ Panel de cumplimiento (compliance dashboard).",
+      "✅ Integrado con Organizations, IAM Identity Center y CloudTrail.",
+      "Cuándo usarlo:.",
+      "Configuración rápida con mejores prácticas.",
+      "Se requiere menos experiencia en AWS.",
+      "Se desea gobernanza preconstruida.",
+      "Cuándo usar Organizations directamente:.",
+      "Se necesita máxima flexibilidad.",
+      "Existen requisitos personalizados.",
+      "Equipo con amplia experiencia en AWS."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "AWS Organizations (A) requiere configuración manual."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "CloudFormation StackSets (C) despliega plantillas, no gobernanza integral."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Service Catalog (D) es para recursos de TI de autoservicio."
+      }
+    ]
+  },
+  {
+    "id": "01-25",
+    "q": "Una empresa tiene una cuenta centralizada de redes y desea compartir Subnets de VPC con múltiples cuentas de aplicaciones sin duplicar la infraestructura de VPC. ¿Qué servicio de AWS permite esto?",
+    "options": {
+      "A": "VPC Peering",
+      "B": "AWS Transit Gateway",
+      "C": "AWS Resource Access Manager (RAM)",
+      "D": "AWS PrivateLink"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• AWS Resource Access Manager (RAM) permite compartir recursos entre cuentas\n• Puede compartir Subnets de VPC entre cuentas\n• Los recursos permanecen en la cuenta propietaria, pero son accesibles desde las cuentas compartidas\n• No es necesario duplicar VPCs\n• VPC Peering (A) conecta VPCs, pero no comparte Subnets\n• Transit Gateway (B) conecta redes, pero no comparte Subnets\n• PrivateLink (D) es para conectividad de servicio a VPC\nBeneficios de compartir Subnets con RAM:\n• ✅ Gestión centralizada de redes\n• ✅ Menor proliferación de VPCs\n• ✅ Uso eficiente de direcciones IP\n• ✅ Arquitectura de red simplificada\n• ✅ Menor sobrecarga operativa\nOtros recursos compartibles mediante RAM:\n• VPC Subnets (el más común)\n• Adjuntos de Transit Gateway (Transit Gateway attachments)\n• Reglas de Route 53 Resolver\n• Configuraciones de License Manager\n• Clústeres de Aurora DB\n• Listas de prefijos (Prefix lists)",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Puede compartir Subnets de VPC entre cuentas.",
+      "Los recursos permanecen en la cuenta propietaria, pero son accesibles desde las cuentas compartidas.",
+      "No es necesario duplicar VPCs.",
+      "Beneficios de compartir Subnets con RAM:.",
+      "✅ Gestión centralizada de redes.",
+      "✅ Menor proliferación de VPCs.",
+      "✅ Uso eficiente de direcciones IP.",
+      "✅ Arquitectura de red simplificada.",
+      "✅ Menor sobrecarga operativa.",
+      "Otros recursos compartibles mediante RAM:.",
+      "VPC Subnets (el más común).",
+      "Adjuntos de Transit Gateway (Transit Gateway attachments).",
+      "Reglas de Route 53 Resolver.",
+      "Configuraciones de License Manager.",
+      "Clústeres de Aurora DB.",
+      "Listas de prefijos (Prefix lists)."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "VPC Peering (A) conecta VPCs, pero no comparte Subnets."
+      },
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Transit Gateway (B) conecta redes, pero no comparte Subnets."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "PrivateLink (D) es para conectividad de servicio a VPC."
+      }
+    ]
+  },
+  {
+    "id": "01-26",
+    "q": "Una empresa utiliza AWS Organizations con facturación consolidada. Nota que está recibiendo descuentos por volumen en el almacenamiento de S3 aunque ninguna cuenta individual utilice suficiente almacenamiento para calificar. ¿Por qué ocurre esto?",
+    "options": {
+      "A": "AWS ofrece descuentos automáticos por usar Organizations",
+      "B": "La facturación consolidada combina el uso de todas las cuentas para aplicar precios por volumen",
+      "C": "La cuenta de administración (management account) recibe todos los descuentos",
+      "D": "Las SCPs habilitan ahorros de costos automáticamente"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• La facturación consolidada combina el uso de todas las cuentas\n• AWS trata a toda la organización como una única entidad de facturación\n• Los descuentos por volumen se aplican al uso combinado\n• Ejemplo: 3 cuentas con 500 GB cada una = 1500 GB en total → nivel de precios superior\n• No son descuentos automáticos (A), sino agregación de uso\n• Todas las cuentas se benefician, no solo la management account (C)\n• Las SCPs son para permisos, no para costos (D)\nBeneficios de la facturación consolidada:\n• ✅ Descuentos por volumen entre cuentas\n• ✅ Un único método de pago\n• ✅ Seguimiento de costos más sencillo\n• ✅ Etiquetas de asignación de costos (Cost allocation tags) en toda la organización\n• ✅ Compartición de Reserved Instances",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "AWS trata a toda la organización como una única entidad de facturación.",
+      "Los descuentos por volumen se aplican al uso combinado.",
+      "Ejemplo: 3 cuentas con 500 GB cada una = 1500 GB en total → nivel de precios superior.",
+      "Beneficios de la facturación consolidada:.",
+      "✅ Descuentos por volumen entre cuentas.",
+      "✅ Un único método de pago.",
+      "✅ Seguimiento de costos más sencillo.",
+      "✅ Etiquetas de asignación de costos (Cost allocation tags) en toda la organización.",
+      "✅ Compartición de Reserved Instances."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "No son descuentos automáticos (A), sino agregación de uso."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Todas las cuentas se benefician, no solo la management account (C)."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Las SCPs son para permisos, no para costos (D)."
+      }
+    ]
+  },
+  {
+    "id": "01-27",
+    "q": "¿Qué característica de AWS Organizations permite crear políticas que impidan que las cuentas abandonen la organización?",
+    "options": {
+      "A": "IAM Policy",
+      "B": "Service Control Policy (SCP)",
+      "C": "Resource Control Policy",
+      "D": "Organizational Lock"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las Service Control Policies (SCPs) pueden impedir que las cuentas abandonen la organización\n• Una SCP puede denegar la acción `organizations:LeaveOrganization`\n• Se aplica a nivel de Organization o de OU\n• No puede ser anulada por las cuentas miembro",
+    "module": "AWS Fundamentals",
+    "multi": false,
+    "why": [
+      "Una SCP puede denegar la acción `organizations:LeaveOrganization`.",
+      "Se aplica a nivel de Organization o de OU.",
+      "No puede ser anulada por las cuentas miembro."
+    ],
+    "others": []
+  }
+]

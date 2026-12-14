@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Bases de Datos SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the other SAA playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+section.lesson>*{min-width:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
+.box>*{min-width:0}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600} td.m{color:var(--amber);font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.say b{font-family:var(--f-display);font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.86rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sliders label{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.85rem;font-weight:500}
+.sliders label span{display:flex;justify-content:space-between;gap:8px}
+.sliders label b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.sliders input{accent-color:var(--accent);width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.stat .v{font-family:var(--f-display);font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.8rem;color:var(--muted)}
+.work{font-family:var(--f-mono);font-size:.84rem;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;gap:2px;overflow-x:auto}
+
+/* outcome */
+.out{display:grid;gap:6px}
+.orow{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.9rem}
+.orow .k{font-weight:600}
+.orow.good{border-color:var(--allow);background:var(--allow-soft)}
+.orow.mid{border-color:var(--amber);background:var(--amber-soft)}
+.orow.bad{border-color:var(--deny);background:var(--deny-soft)}
+@media (max-width:480px){.orow{grid-template-columns:1fr;gap:2px}}
+
+/* quorum */
+.quorum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qaz{border:1px dashed var(--muted);border-radius:10px;padding:10px;display:grid;gap:8px}
+.qaz .ah{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qaz .cp{display:flex;gap:8px;flex-wrap:wrap}
+.copy{width:54px;height:54px;border-radius:8px;border:2px solid var(--allow);background:var(--allow-soft);color:var(--allow);font-weight:700;font-size:.8rem;display:grid;place-items:center}
+.copy.dead{border-color:var(--deny);background:var(--deny-soft);color:var(--deny);text-decoration:line-through}
+.qstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.qs{padding:10px 12px;border-radius:8px;font-weight:600;font-size:.95rem}
+.qs.ok{background:var(--allow-soft);color:var(--allow)}
+.qs.no{background:var(--deny-soft);color:var(--deny)}
+.qs small{display:block;font-weight:400;color:var(--ink);font-size:.82rem}
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:7px 12px;font-size:.88rem}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.86rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Playbook de <span>Bases de Datos</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · RDS, Aurora, DynamoDB, ElastiCache, Redshift, DMS</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 CHOOSE -->
+<section class="lesson" data-id="choose" data-name="Elegir base de datos">
+  <div class="eyebrow">Lección 1 · 8 min</div>
+  <h2>AWS tiene una base de datos para cada forma de datos</h2>
+  <p class="lede">El examen rara vez pregunta «cómo ajustar esta base de datos». Pregunta «qué base de datos encaja con estos datos y este patrón de acceso».</p>
+
+  <div class="grid2">
+    <div class="box prose"><h3>OLTP: operar el negocio</h3><p>Muchas lecturas y escrituras pequeñas y rápidas: pedidos, inicios de sesión, carritos. Basado en filas. <b>RDS, Aurora, DynamoDB.</b></p></div>
+    <div class="box prose"><h3>OLAP: analizar el negocio</h3><p>Pocas consultas enormes sobre millones de filas: reportes, paneles de BI. Basado en columnas. <b>Redshift</b> (y Athena sobre S3).</p></div>
+  </div>
+
+  <h3>¿Qué base de datos?</h3>
+  <div class="chips" id="dbPicks"></div>
+  <div class="tablewrap"><table id="dbT">
+    <thead><tr><th>Modelo de datos</th><th>Servicio</th><th>Palabras clave del examen</th></tr></thead>
+    <tbody>
+      <tr data-o="rds"><td>Relacional (SQL)</td><td>RDS: MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Db2</td><td>«joins», «transacciones», «app SQL existente», «lift and shift»</td></tr>
+      <tr data-o="aurora"><td>Relacional, nativa de nube</td><td>Aurora (compatible con MySQL / PostgreSQL)</td><td>«alto rendimiento», «15 réplicas», «failover rápido», «global»</td></tr>
+      <tr data-o="ddb"><td>Clave-valor / documento</td><td>DynamoDB</td><td>«ms de un solo dígito a cualquier escala», «serverless», «datos de sesión», «esquema flexible»</td></tr>
+      <tr data-o="cache"><td>En memoria</td><td>ElastiCache (Redis OSS / Valkey / Memcached), MemoryDB</td><td>«microsegundos», «caché», «tabla de posiciones», «almacén de sesiones»</td></tr>
+      <tr data-o="rs"><td>Data warehouse</td><td>Redshift</td><td>«OLAP», «BI», «petabytes», «consultas analíticas complejas»</td></tr>
+      <tr data-o="doc"><td>Documentos (API MongoDB)</td><td>DocumentDB</td><td>«compatible con MongoDB»</td></tr>
+      <tr data-o="graph"><td>Grafos</td><td>Neptune</td><td>«relaciones», «red social», «redes de fraude», «recomendaciones»</td></tr>
+      <tr data-o="wide"><td>Columnas anchas</td><td>Keyspaces</td><td>«Apache Cassandra», «CQL»</td></tr>
+      <tr data-o="ts"><td>Series temporales</td><td>Timestream</td><td>«lecturas de sensores IoT en el tiempo», «telemetría»</td></tr>
+      <tr data-o="search"><td>Búsqueda</td><td>OpenSearch Service</td><td>«búsqueda de texto completo», «analítica de logs», «coincidencia parcial»</td></tr>
+    </tbody>
+  </table></div>
+  <p class="say" id="dbSay"></p>
+  <p class="hint">QLDB (libro mayor) llegó al fin de soporte en 2025. Si una pregunta antigua pide un registro inmutable y verificable, QLDB era la respuesta prevista.</p>
+</section>
+
+<!-- 2 RDS -->
+<section class="lesson" data-id="rds" data-name="RDS">
+  <div class="eyebrow">Lección 2 · 15 min · muy evaluado</div>
+  <h2>RDS: bases de datos relacionales gestionadas</h2>
+  <p class="lede">AWS gestiona el hardware, el sistema operativo, los parches, los respaldos y la conmutación por error (failover). Recibes un endpoint DNS, no acceso SSH.</p>
+
+  <div class="cards">
+    <div class="c"><header><h3>Respaldos</h3><span class="tag">automático</span></header><ul><li>Respaldos automatizados: retención de <b>1–35 días</b> (0 los desactiva)</li><li><b>Point-in-time restore (PITR)</b> a cualquier segundo, hasta ~5 minutos atrás</li><li>Snapshots manuales: se conservan hasta que los eliminas</li><li>Copia snapshots y respaldos a otras Regions</li><li><b>Cada restauración crea una nueva instancia de BD</b> con un nuevo endpoint</li></ul></div>
+    <div class="c"><header><h3>Almacenamiento</h3><span class="tag">EBS</span></header><ul><li>Almacenamiento gp3 o io2</li><li><b>Storage autoscaling</b>: crece automáticamente hasta un máximo que defines</li><li>No se puede reducir el almacenamiento</li></ul></div>
+    <div class="c"><header><h3>Seguridad</h3><span class="tag ok">capas</span></header><ul><li>En una VPC, Subnets privadas y Security Groups</li><li>Cifrado con KMS elegido <b>al crearla</b>; réplicas y snapshots lo heredan</li><li>TLS en tránsito</li><li><b>IAM database authentication</b> (MySQL, MariaDB, PostgreSQL): token de 15 minutos en lugar de contraseña</li><li>Contraseñas en Secrets Manager con rotación</li></ul></div>
+    <div class="c"><header><h3>Operaciones</h3><span class="tag amb">domina esto</span></header><ul><li><b>RDS Proxy</b>: pooling de conexiones (Lambda) y failover más rápido</li><li><b>Blue/Green deployments</b>: actualiza sobre una copia sincronizada, cambia en ~1 minuto</li><li><b>RDS Custom</b>: Oracle / SQL Server con acceso al SO</li><li>Parameter groups y ventana de mantenimiento</li><li>Performance Insights para detectar consultas lentas</li></ul></div>
+  </div>
+
+  <h3>Laboratorio de disponibilidad</h3>
+  <p class="prose">Elige una configuración y un evento. Observa el tiempo de inactividad, la pérdida de datos y qué cambia para la aplicación.</p>
+  <div class="box">
+    <div class="tg"><span class="t">Configuración</span><div class="seg" id="hlCfg"></div></div>
+    <div class="tg"><span class="t">Evento</span><div class="seg" id="hlEv"></div></div>
+    <div class="out" id="hlOut"></div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Instancia Multi-AZ</th><th>Multi-AZ DB Cluster</th><th>Read Replica</th></tr></thead>
+    <tbody>
+      <tr><td>Propósito principal</td><td>Alta disponibilidad (HA)</td><td>HA + algo de escalado de lecturas</td><td>Escalado de lecturas, DR entre Regions</td></tr>
+      <tr><td>Replicación</td><td>Síncrona</td><td>Semisíncrona</td><td>Asíncrona</td></tr>
+      <tr><td>Standby legible</td><td class="n">No</td><td class="y">Sí, 2 standbys</td><td class="y">Sí, hasta 15</td></tr>
+      <tr><td>Failover</td><td>Automático, ~1–2 min</td><td>Automático, normalmente &lt; 35 s</td><td>Promoción manual</td></tr>
+      <tr><td>Endpoint tras failover</td><td>El mismo</td><td>El mismo</td><td>Nuevo (réplica promovida)</td></tr>
+      <tr><td>Alcance</td><td>2 AZs</td><td>3 AZs, MySQL / PostgreSQL</td><td>Misma AZ, otra AZ u otra Region</td></tr>
+    </tbody>
+  </table></div>
+  <div class="remember"><b>Single-AZ a Multi-AZ</b> es un cambio de configuración sin tiempo de inactividad (AWS toma un snapshot y construye el standby). <b>El tráfico de réplicas en la misma Region es gratis</b>; la replicación entre Regions cobra transferencia de datos.</div>
+</section>
+
+<!-- 3 AURORA -->
+<section class="lesson" data-id="aurora" data-name="Aurora">
+  <div class="eyebrow">Lección 3 · 12 min</div>
+  <h2>Aurora: relacional, rediseñada para la nube</h2>
+  <p class="lede">Compatible con MySQL o PostgreSQL. La clave está en el almacenamiento: un volumen compartido con <b>6 copias distribuidas en 3 AZs</b>, usado por el escritor y todas las réplicas.</p>
+
+  <h3>Quórum de almacenamiento: falla algunas copias</h3>
+  <div class="box">
+    <div class="quorum" id="qGrid"></div>
+    <div class="choices"><button class="btn sm" id="qAz">Fallar AZ-a</button><button class="btn sm" id="qAz2">Fallar AZ-a y 1 más</button><button class="btn sm" id="qReset">Reiniciar</button></div>
+    <div class="qstat" id="qStat"></div>
+    <p class="hint">Haz clic en una copia para simular un fallo o repararla. Las escrituras requieren 4 de 6 copias; las lecturas requieren 3 de 6. Aurora repara copias dañadas automáticamente.</p>
+  </div>
+
+  <div class="cards">
+    <div class="c"><header><h3>Réplicas y failover</h3></header><ul><li>Hasta <b>15</b> réplicas de Aurora, con retraso normalmente en milisegundos</li><li>Una réplica se promueve automáticamente, por lo general en <b>menos de 30 s</b></li><li>Define niveles de prioridad de failover</li><li>Auto Scaling de réplicas</li></ul></div>
+    <div class="c"><header><h3>Endpoints</h3></header><ul><li><b>Cluster (writer) endpoint</b>: siempre apunta al escritor actual</li><li><b>Reader endpoint</b>: balancea carga entre las réplicas</li><li><b>Custom endpoint</b>: un subconjunto elegido (p. ej., réplicas más grandes para analítica)</li><li>Instance endpoints: una instancia específica</li></ul></div>
+    <div class="c"><header><h3>Aurora Serverless v2</h3></header><p>La capacidad escala hacia arriba y abajo en pequeños incrementos (ACUs) en segundos. Ideal para cargas variables o impredecibles, dev/test o múltiples inquilinos.</p><p class="kw">«impredecible», «intermitente», «escalar automáticamente»</p></div>
+    <div class="c"><header><h3>Aurora Global Database</h3></header><p>1 Region primaria + Regions secundarias de solo lectura. Replicación a nivel de almacenamiento, normalmente &lt; 1 s de retraso. Promueve una secundaria en ~1 minuto. Write forwarding permite que secundarias envíen escrituras a la primaria.</p></div>
+    <div class="c"><header><h3>Backtrack</h3></header><p>Solo Aurora MySQL. Rebobina el clúster a un momento anterior (hasta 72 h) <b>en el mismo clúster</b>, en minutos, sin restaurar uno nuevo.</p></div>
+    <div class="c"><header><h3>Clonación</h3></header><p>Clon copy-on-write de un clúster en minutos. Ideal para crear una copia de pruebas con datos de producción.</p></div>
+  </div>
+  <p class="hint">El almacenamiento crece automáticamente, por lo que nunca lo aprovisionas. El precio Aurora I/O-Optimized conviene en cargas intensivas en I/O; Standard en el resto.</p>
+</section>
+
+<!-- 4 DYNAMODB -->
+<section class="lesson" data-id="dynamo" data-name="DynamoDB">
+  <div class="eyebrow">Lección 4 · 15 min · muy evaluado</div>
+  <h2>DynamoDB: clave-valor serverless a cualquier escala</h2>
+  <p class="lede">Sin servidores, sin joins SQL, respuestas en milisegundos de un solo dígito tanto con 1 GB como con 1 PB.</p>
+
+  <div class="cards">
+    <div class="c"><h3>Estructura de tabla</h3><ul><li><b>Partition key</b> (obligatoria): decide dónde se almacenan los datos. Elige valores de alta cardinalidad</li><li><b>Sort key</b> (opcional): ordena elementos dentro de una partición y permite consultas por rango</li><li>Elementos de hasta <b>400 KB</b>; los atributos pueden variar por elemento</li></ul></div>
+    <div class="c"><h3>Modos de capacidad</h3><ul><li><b>On-demand</b>: paga por solicitud, sin planificación. Tráfico impredecible o con picos</li><li><b>Provisioned</b>: define RCU/WCU y añade Auto Scaling. Tráfico predecible, más barato en carga estable</li><li>Superar el límite → <code>ProvisionedThroughputExceededException</code></li></ul></div>
+    <div class="c"><h3>Lecturas</h3><ul><li><b>Eventualmente consistentes</b> (por defecto): las más económicas, pueden tener un instante de desfase</li><li><b>Fuertemente consistentes</b>: datos más recientes, cuestan 2×</li><li><b>Transaccionales</b>: todo o nada entre varios elementos, cuestan 2× fuerte</li></ul></div>
+  </div>
+
+  <h3>Calculadora de capacidad</h3>
+  <div class="box">
+    <div class="sliders">
+      <label for="cSize"><span>Tamaño del elemento <b id="cSizeV"></b></span><input type="range" id="cSize" min="0.5" max="20" step="0.5" value="6"></label>
+      <label for="cR"><span>Lecturas por segundo <b id="cRV"></b></span><input type="range" id="cR" min="0" max="200" step="5" value="10"></label>
+      <label for="cW"><span>Escrituras por segundo <b id="cWV"></b></span><input type="range" id="cW" min="0" max="200" step="5" value="10"></label>
+    </div>
+    <div class="tg"><span class="t">Tipo de lectura</span><div class="seg" id="cCons"></div></div>
+    <div class="stats"><div class="stat"><div class="v" id="cRcu"></div><div class="k">Read Capacity Units (RCU)</div></div><div class="stat"><div class="v" id="cWcu"></div><div class="k">Write Capacity Units (WCU)</div></div></div>
+    <div class="work" id="cWork"></div>
+    <p class="hint">1 RCU = 1 lectura fuertemente consistente por segundo de hasta 4 KB (o 2 eventualmente consistentes). 1 WCU = 1 escritura por segundo de hasta 1 KB. Redondea siempre el tamaño del elemento <b>hacia arriba</b> primero.</p>
+  </div>
+
+  <h3>Índices</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Local Secondary Index (LSI)</th><th>Global Secondary Index (GSI)</th></tr></thead>
+    <tbody>
+      <tr><td>Claves</td><td>Misma partition key, distinta sort key</td><td>Cualquier partition key y sort key</td></tr>
+      <tr><td>Cuándo se crea</td><td><b>Solo al crear la tabla</b></td><td>En cualquier momento</td></tr>
+      <tr><td>Consistencia</td><td>Fuerte o eventual</td><td>Solo eventual</td></tr>
+      <tr><td>Capacidad</td><td>Comparte la de la tabla</td><td>Propia (un GSI limitado puede limitar escrituras de la tabla)</td></tr>
+      <tr><td>Límite</td><td class="num">5 por tabla</td><td class="num">20 por tabla (por defecto)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cards">
+    <div class="c"><h3>DAX</h3><p>Caché en memoria para DynamoDB: lecturas en microsegundos, misma API y pocos cambios de código. Ideal para lecturas intensivas y claves calientes.</p></div>
+    <div class="c"><h3>DynamoDB Streams</h3><p>Registro ordenado de cambios en elementos, retenido 24 h. Dispara AWS Lambda ante cada inserción, actualización o eliminación. O transmite a Kinesis Data Streams para mayor retención.</p></div>
+    <div class="c"><h3>Global Tables</h3><p>Multi-Region, <b>multi-activo</b>: lee y escribe en cualquier Region, replicado en ~1 segundo. Gana la última escritura (last writer wins) ante conflictos.</p></div>
+    <div class="c"><h3>TTL</h3><p>Define una marca de tiempo de expiración por elemento; DynamoDB lo elimina gratis. Sesiones y tokens temporales.</p></div>
+    <div class="c"><h3>Respaldos</h3><p><b>PITR</b>: restaura a cualquier segundo de los últimos 35 días. Respaldos bajo demanda conservados hasta borrarlos. Las restauraciones crean una nueva tabla. Exporta a S3 para analizar con Athena.</p></div>
+    <div class="c"><h3>Seguridad</h3><p>Siempre cifrado en reposo. Acceso granular con IAM (p. ej., los usuarios solo ven elementos con su ID como clave). Gateway Endpoint de VPC para acceso privado.</p></div>
+  </div>
+</section>
+
+<!-- 5 OTHERS -->
+<section class="lesson" data-id="others" data-name="Caché y warehouse">
+  <div class="eyebrow">Lección 5 · 12 min</div>
+  <h2>Cachés, data warehouses y especialistas</h2>
+
+  <h3>En memoria</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>ElastiCache Redis OSS / Valkey</th><th>ElastiCache Memcached</th><th>MemoryDB</th></tr></thead>
+    <tbody>
+      <tr><td>Rol</td><td>Caché, almacén de sesiones, tablas de posiciones</td><td>Caché simple</td><td>Base de datos primaria durable, compatible con Redis</td></tr>
+      <tr><td>Replicación / Multi-AZ</td><td class="y">Sí, failover automático</td><td class="n">No</td><td class="y">Sí, registro de transacciones Multi-AZ</td></tr>
+      <tr><td>Persistencia / respaldos</td><td class="y">Sí</td><td class="n">No</td><td class="y">Durable por diseño</td></tr>
+      <tr><td>Tipos de datos</td><td>Listas, conjuntos, conjuntos ordenados, pub/sub</td><td>Cadenas (strings)</td><td>Iguales a Redis</td></tr>
+      <tr><td>Hilos</td><td>Mayormente un hilo por shard</td><td>Multihilo</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">El almacenamiento en caché requiere cambios en el código de la app (lazy loading o write-through). Seguridad: VPC, Security Groups, token AUTH o autenticación IAM, cifrado en tránsito y en reposo.</p>
+
+  <h3>Redshift: el data warehouse</h3>
+  <div class="cards">
+    <div class="c"><h3>Cómo funciona</h3><p>Almacenamiento columnar y procesamiento masivamente paralelo (nodo líder + nodos de cómputo). SQL estándar, se conecta a herramientas de BI como QuickSight.</p></div>
+    <div class="c"><h3>Redshift Spectrum</h3><p>Consulta datos en S3 directamente desde Redshift sin cargarlos. Une tablas del warehouse con archivos del data lake.</p></div>
+    <div class="c"><h3>Serverless y escalado</h3><p><b>Redshift Serverless</b>: sin clústeres que dimensionar. <b>Concurrency scaling</b>: capacidad extra para picos de consultas. Los nodos RA3 separan el cómputo del almacenamiento gestionado.</p></div>
+    <div class="c"><h3>Carga de datos</h3><p><code>COPY</code> desde S3 (carga masiva más rápida), Kinesis Data Firehose para flujos e integraciones <b>zero-ETL</b> desde Aurora, RDS y DynamoDB.</p></div>
+    <div class="c"><h3>DR</h3><p>Snapshots automáticos en S3; configura copia de snapshots entre Regions para recuperación ante desastres.</p></div>
+    <div class="c"><h3>No es para OLTP</h3><p>Lento para inserciones y búsquedas de filas individuales. «Transacciones del sitio web» nunca es Redshift.</p></div>
+  </div>
+  <div class="remember"><b>Redshift vs. Athena.</b> Redshift: consultas frecuentes y complejas, paneles de BI, datos cargados en un warehouse. Athena: serverless, SQL ad-hoc directamente sobre S3, pago por TB escaneado.</div>
+
+  <h3>Migración: DMS y SCT</h3>
+  <div class="grid2">
+    <div class="box prose"><h3>Database Migration Service (DMS)</h3><p>Copia datos de origen a destino mientras <b>el origen sigue en línea</b>. Carga completa y luego <b>CDC</b> (change data capture) los mantiene sincronizados hasta el corte. Se ejecuta en una instancia de replicación o DMS Serverless.</p></div>
+    <div class="box prose"><h3>Schema Conversion Tool (SCT)</h3><p>Solo se necesita cuando los motores difieren (<b>heterogénea</b>, p. ej., Oracle → Aurora PostgreSQL). Convierte tablas, vistas y procedimientos almacenados. El mismo motor (MySQL → RDS MySQL) no necesita SCT. DMS Schema Conversion lo hace dentro de DMS.</p></div>
+  </div>
+</section>
+
+<!-- 6 GAME -->
+<section class="lesson" data-id="practice" data-name="Elige la base de datos">
+  <div class="eyebrow">Lección 6 · juego</div>
+  <h2>Elige la base de datos</h2>
+  <p class="lede">18 escenarios. Identifica la forma de los datos y el requisito clave.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 7 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Cuestionario tipo examen">
+  <div class="eyebrow">Lección 7 · estilo examen</div>
+  <h2>Preguntas de bases de datos estilo SAA</h2>
+  <p class="lede">20 preguntas en el estilo del examen real, incluido el cálculo de capacidad.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Hoja de referencia: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación de lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('dbpb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('dbpb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const seg=(el,opts,cur)=>{el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${o===cur}">${o}</button>`).join('')};
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab','choose'));
+
+  /* 1 picker */
+  const DP=[
+    ['App MySQL existente migrando a AWS con cambios mínimos','rds','RDS for MySQL. O Aurora MySQL si necesita más rendimiento y disponibilidad.'],
+    ['Relacional, 5× rendimiento de MySQL, failover rápido, muchas Read Replicas','aurora','Aurora.'],
+    ['Carrito de compras, millones de usuarios, ms de un solo dígito, sin servidores','ddb','DynamoDB.'],
+    ['Tabla de posiciones actualizada en tiempo real','cache','ElastiCache for Redis OSS / Valkey (conjuntos ordenados).'],
+    ['Reportes nocturnos de BI sobre 50 TB de historial de ventas','rs','Redshift.'],
+    ['El equipo usa drivers de MongoDB y quiere un servicio gestionado','doc','DocumentDB.'],
+    ['Encontrar amigos de amigos que compraron el mismo producto','graph','Neptune.'],
+    ['Migrar un clúster de Apache Cassandra','wide','Keyspaces.'],
+    ['Guardar lecturas de temperatura de 100,000 sensores cada segundo','ts','Timestream.'],
+    ['Buscar descripciones de productos con errores tipográficos y palabras parciales','search','OpenSearch Service.']
+  ];
+  $('#dbPicks').innerHTML=DP.map((p,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join('');
+  function dpick(i){$('#dbPicks').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));document.querySelectorAll('#dbT tbody tr').forEach(r=>r.classList.toggle('hi',r.dataset.o===DP[i][1]));$('#dbSay').innerHTML='<b>Respuesta:</b> '+DP[i][2]}
+  $('#dbPicks').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)dpick(+b.dataset.i)});dpick(0);
+
+  /* 2 HA lab */
+  const CF=['Single-AZ','Instancia Multi-AZ','Multi-AZ DB Cluster','Solo Read Replica','Aurora + réplica'];
+  const EV=['Falla la AZ primaria','Tráfico de lectura ×5','Falla toda la Region','Alguien elimina una tabla'];
+  // [downtime, dataLoss, endpoint, note, grade]
+  const OUT={
+    'Falla la AZ primaria':{
+      'Single-AZ':['Hasta que restaures: a menudo una hora o más','Hasta ~5 min (desde el último punto PITR)','Nueva instancia, nuevo endpoint','Restaura desde respaldo en otra AZ.','bad'],
+      'Instancia Multi-AZ':['Aprox. 1–2 minutos','Ninguna (síncrona)','Mismo endpoint (DNS cambia)','Failover automático hacia el standby.','good'],
+      'Multi-AZ DB Cluster':['Normalmente menos de 35 segundos','Ninguna (un standby confirmó cada escritura)','Mismo endpoint','Uno de los dos standbys legibles pasa a ser escritor.','good'],
+      'Solo Read Replica':['Minutos, y debes promoverla manualmente','Segundos de escrituras (retraso asíncrono)','La réplica promovida tiene nuevo endpoint','Las réplicas son para lecturas, no para HA automática.','mid'],
+      'Aurora + réplica':['Normalmente menos de 30 segundos','Ninguna (almacenamiento compartido)','Mismo cluster endpoint','Aurora promueve la réplica automáticamente.','good']},
+    'Tráfico de lectura ×5':{
+      'Single-AZ':['Ninguno, pero respuestas lentas','Ninguna','—','Escala verticalmente (breve reinicio) o agrega Read Replicas / ElastiCache.','bad'],
+      'Instancia Multi-AZ':['Ninguno, pero respuestas lentas','Ninguna','—','El standby no puede atender lecturas. Agrega Read Replicas o una caché.','bad'],
+      'Multi-AZ DB Cluster':['Ninguno','Ninguna','Usa el reader endpoint','Dos standbys legibles comparten las lecturas.','mid'],
+      'Solo Read Replica':['Ninguno','Ninguna','Envía lecturas a endpoints de réplicas','Hasta 15 réplicas, asíncronas.','good'],
+      'Aurora + réplica':['Ninguno','Ninguna','El reader endpoint balancea las réplicas','Agrega réplicas o activa Auto Scaling de réplicas.','good']},
+    'Falla toda la Region':{
+      'Single-AZ':['Horas (reconstruir en otro lugar)','Desde tu última copia de snapshot entre Regions','Nuevo endpoint en otra Region','Solo funciona si copiaste snapshots a otra Region.','bad'],
+      'Instancia Multi-AZ':['Horas','Desde la última copia entre Regions','Nueva Region, nuevo endpoint','Multi-AZ permanece dentro de una Region. No ayuda aquí.','bad'],
+      'Multi-AZ DB Cluster':['Horas','Desde la última copia entre Regions','Nueva Region, nuevo endpoint','Sigue estando en una sola Region.','bad'],
+      'Solo Read Replica':['Minutos si la réplica está en otra Region','Segundos (retraso asíncrono)','Endpoint de la réplica promovida','Una Read Replica entre Regions es una opción económica de DR.','mid'],
+      'Aurora + réplica':['Horas sin Global Database','Desde la última copia entre Regions','Nueva Region','Usa Aurora Global Database: promoción en ~1 minuto y ~1 s de pérdida de datos.','bad']},
+    'Alguien elimina una tabla':{
+      'Single-AZ':['Minutos a horas para restaurar','Cambios posteriores al punto de restauración','Nueva instancia desde point-in-time restore','PITR justo antes del error.','mid'],
+      'Instancia Multi-AZ':['Minutos a horas para restaurar','Cambios posteriores al punto de restauración','Nueva instancia desde PITR','El standby copió el DROP al instante. HA no es un respaldo.','mid'],
+      'Multi-AZ DB Cluster':['Minutos a horas para restaurar','Cambios posteriores al punto de restauración','Nuevo clúster desde PITR','Los standbys también copiaron el DROP.','mid'],
+      'Solo Read Replica':['Minutos a horas para restaurar','Cambios posteriores al punto de restauración','Nueva instancia desde PITR','La réplica también eliminó la tabla en segundos.','mid'],
+      'Aurora + réplica':['Minutos con Backtrack (Aurora MySQL)','Cambios posteriores al punto de rebobinado','Mismo clúster, rebobinado en el lugar','Sin Backtrack: PITR o clonar a un nuevo clúster.','good']}
+  };
+  let hcf='Instancia Multi-AZ',hev='Falla la AZ primaria';
+  function hl(){
+    seg($('#hlCfg'),CF,hcf);seg($('#hlEv'),EV,hev);
+    const o=OUT[hev][hcf],g=o[4];
+    $('#hlOut').innerHTML=[['Inactividad',o[0]],['Pérdida de datos',o[1]],['Para la app',o[2]],['Por qué',o[3]]].map((r,i)=>`<div class="orow ${i===3?g:''}"><span class="k">${r[0]}</span><span>${r[1]}</span></div>`).join('');
+  }
+  $('#hlCfg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){hcf=b.textContent;hl()}});
+  $('#hlEv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){hev=b.textContent;hl()}});hl();
+
+  /* 3 quorum */
+  let dead=[false,false,false,false,false,false];
+  function quorum(){
+    $('#qGrid').innerHTML=['a','b','c'].map((z,zi)=>`<div class="qaz"><span class="ah">AZ-${z}</span><div class="cp">${[0,1].map(k=>{const i=zi*2+k;return `<button type="button" class="copy${dead[i]?' dead':''}" data-i="${i}" aria-label="Copia ${i+1} ${dead[i]?'caída':'sana'}">#${i+1}</button>`}).join('')}</div></div>`).join('');
+    const up=dead.filter(d=>!d).length,w=up>=4,r=up>=3;
+    $('#qStat').innerHTML=`<div class="qs ok">${up} de 6 copias sanas</div><div class="qs ${w?'ok':'no'}">Escrituras ${w?'funcionan':'bloqueadas'}<small>${w?'Quórum de escritura 4 de 6 cumplido':'Necesita 4 copias sanas'}</small></div><div class="qs ${r?'ok':'no'}">Lecturas ${r?'funcionan':'bloqueadas'}<small>${r?'Quórum de lectura 3 de 6 cumplido':'Necesita 3 copias sanas'}</small></div>`;
+  }
+  $('#qGrid').addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;const i=+b.dataset.i;dead[i]=!dead[i];quorum()});
+  $('#qAz').onclick=()=>{dead=[true,true,false,false,false,false];quorum()};
+  $('#qAz2').onclick=()=>{dead=[true,true,true,false,false,false];quorum()};
+  $('#qReset').onclick=()=>{dead=dead.map(()=>false);quorum()};
+  quorum();
+
+  /* 4 capacity */
+  let cons='Fuertemente consistente';
+  function cap(){
+    seg($('#cCons'),['Eventualmente consistente','Fuertemente consistente','Transaccional'],cons);
+    const sz=+$('#cSize').value,r=+$('#cR').value,w=+$('#cW').value;
+    $('#cSizeV').textContent=sz+' KB';$('#cRV').textContent=r;$('#cWV').textContent=w;
+    const ru=Math.ceil(sz/4),wu=Math.ceil(sz);
+    let rcu,rline;
+    if(cons==='Eventualmente consistente'){rcu=Math.ceil(ru*r/2);rline=`${r} lecturas × ${ru} unidad${ru>1?'es':''} ÷ 2 (eventual) = ${fmt(rcu)} RCU`}
+    else if(cons==='Fuertemente consistente'){rcu=ru*r;rline=`${r} lecturas × ${ru} unidad${ru>1?'es':''} = ${fmt(rcu)} RCU`}
+    else{rcu=ru*r*2;rline=`${r} lecturas × ${ru} unidad${ru>1?'es':''} × 2 (transaccional) = ${fmt(rcu)} RCU`}
+    const wcu=wu*w*(cons==='Transaccional'?2:1);
+    $('#cRcu').textContent=fmt(rcu);$('#cWcu').textContent=fmt(wcu);
+    $('#cWork').innerHTML=`<span>Unidades de lectura por elemento: ${sz} KB ÷ 4 KB → redondeo arriba → ${ru}</span><span>${rline}</span><span>Unidades de escritura por elemento: ${sz} KB ÷ 1 KB → redondeo arriba → ${wu}</span><span>${w} escrituras × ${wu}${cons==='Transaccional'?' × 2 (transaccional)':''} = ${fmt(wcu)} WCU</span>`;
+  }
+  ['#cSize','#cR','#cW'].forEach(id=>$(id).addEventListener('input',cap));
+  $('#cCons').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cons=b.textContent;cap()}});cap();
+
+  /* 6 game */
+  const SVC=['RDS Multi-AZ','Read Replica','Aurora','Aurora Serverless v2','Aurora Global Database','RDS Proxy','RDS Custom','DynamoDB','DynamoDB Global Tables','DAX','ElastiCache','Redshift','DocumentDB','Neptune','Keyspaces','Timestream','OpenSearch','DMS + SCT'];
+  const G=[
+    ['Una base de datos PostgreSQL de producción debe hacer failover automático si falla su AZ.','RDS Multi-AZ','HA con standby síncrono.'],
+    ['Los reportes mensuales ralentizan la base de datos de pedidos. Datos ligeramente desfasados son aceptables.','Read Replica','Envía las lecturas de reportes a una réplica.'],
+    ['Una base de datos relacional de dev/test pasa inactiva casi todo el día con ráfagas aleatorias.','Aurora Serverless v2','Escala la capacidad según la carga.'],
+    ['Base de datos relacional con lecturas de baja latencia en 3 continentes y DR regional en ~1 minuto.','Aurora Global Database','Replicación entre Regions a nivel de almacenamiento.'],
+    ['Miles de funciones AWS Lambda concurrentes agotan las conexiones de la base de datos.','RDS Proxy','Pooling de conexiones.'],
+    ['Una app de proveedor en Oracle requiere acceso al sistema operativo para instalar un agente, pero debe seguir gestionada.','RDS Custom','Gestionada con acceso al SO.'],
+    ['Backend de videojuegos que guarda perfiles de jugadores, millones de solicitudes por segundo y ms de un solo dígito.','DynamoDB','Clave-valor a cualquier escala.'],
+    ['Usuarios en Europa y EE. UU. escriben en la misma tabla con baja latencia.','DynamoDB Global Tables','Multi-activo y multi-Region.'],
+    ['Las lecturas en DynamoDB de elementos calientes deben bajar a microsegundos casi sin cambios de código.','DAX','La caché propia de DynamoDB.'],
+    ['Almacenar en caché resultados repetidos de consultas SQL y guardar sesiones web.','ElastiCache','Caché en memoria.'],
+    ['Los analistas ejecutan SQL complejo sobre petabytes de datos históricos para paneles de BI.','Redshift','Data warehouse columnar.'],
+    ['Mover una carga de trabajo MongoDB a un servicio gestionado de AWS.','DocumentDB','Compatible con MongoDB.'],
+    ['Detectar redes de fraude explorando conexiones entre cuentas, dispositivos y tarjetas.','Neptune','Relaciones de grafos.'],
+    ['Migrar una aplicación existente de Cassandra con consultas CQL.','Keyspaces','Compatible con Cassandra.'],
+    ['Almacenar y analizar métricas IoT por tiempo con escalonamiento automático de datos antiguos.','Timestream','Series temporales.'],
+    ['Búsqueda de texto completo sobre catálogo de productos y paneles de analítica de logs.','OpenSearch','Búsqueda y analítica de logs.'],
+    ['Migrar una base de datos SQL Server on-prem a Aurora MySQL con tiempo de inactividad mínimo.','DMS + SCT','Migración heterogénea con CDC.'],
+    ['Base de datos de alto rendimiento compatible con MySQL con hasta 15 réplicas de bajo retraso y failover en menos de 30 s.','Aurora','Almacenamiento compartido y failover rápido.']
+  ];
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=15?'Excelente. Sabes asociar cada tipo de datos con su base de datos.':'Repasa las Lecciones 1–5 y vuelve a jugar.'}</p><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntaje ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* 7 quiz */
+  const Q=[
+    {q:'Una empresa necesita que su base de datos RDS for MySQL sobreviva a un fallo de AZ con failover automático y sin cambios en la aplicación.',o:['Crear una Read Replica en otra AZ','Habilitar Multi-AZ','Tomar snapshots cada hora','Usar una clase de instancia más grande'],c:1,e:'Multi-AZ: standby síncrono, failover automático y el mismo endpoint.'},
+    {q:'Las consultas analíticas ralentizan una base de datos RDS for PostgreSQL en producción. Los reportes pueden usar datos con unos segundos de retraso.',o:['Habilitar Multi-AZ y ejecutar los reportes en el standby','Crear una Read Replica y apuntar los reportes hacia ella','Usar RDS Proxy','Aumentar el periodo de retención de respaldos'],c:1,e:'El standby de una instancia Multi-AZ no es legible. Las Read Replicas sí lo son.'},
+    {q:'Un desarrollador eliminó filas importantes de una base de datos RDS hace 20 minutos. ¿Cómo recuperas los datos?',o:['Hacer failover al standby Multi-AZ','Promover una Read Replica','Realizar un point-in-time restore (PITR) a una nueva instancia justo antes de la eliminación','Reiniciar la instancia'],c:2,e:'Los standbys y las réplicas copian la eliminación. PITR restaura a una nueva instancia.'},
+    {q:'Una app serverless usa cientos de funciones AWS Lambda concurrentes que se conectan a Aurora y la base de datos se queda sin conexiones.',o:['Aumentar la memoria de Lambda','Usar Amazon RDS Proxy','Agregar réplicas de Aurora','Cambiar a Multi-AZ'],c:1,e:'RDS Proxy agrupa y reutiliza conexiones.'},
+    {q:'Una carga relacional es impredecible: a veces está inactiva por horas y otras tiene picos. Debe escalar automáticamente con mínima gestión.',o:['RDS for MySQL con una instancia grande','Aurora Serverless v2','Redshift Serverless','DynamoDB con capacidad aprovisionada'],c:1,e:'Aurora Serverless v2 escala la capacidad según la demanda.'},
+    {q:'Un clúster de Aurora MySQL recibió una actualización masiva errónea hace una hora. El equipo quiere deshacerla en minutos sin crear un nuevo clúster.',o:['Point-in-time restore','Aurora Backtrack','Promover una réplica','Restaurar un snapshot'],c:1,e:'Backtrack rebobina el mismo clúster en el lugar (Aurora MySQL).'},
+    {q:'El tráfico de lectura debe distribuirse automáticamente entre todas las réplicas de Aurora.',o:['Cluster (writer) endpoint','Reader endpoint','Instance endpoint de la primera réplica','Un Network Load Balancer'],c:1,e:'El reader endpoint balancea las conexiones entre las réplicas.'},
+    {q:'Una aplicación global necesita una base de datos relacional con lecturas locales en varias Regions y recuperación en ~1 minuto si falla la Region primaria.',o:['RDS Multi-AZ DB Cluster','Aurora Global Database','Copias de snapshots entre Regions','DynamoDB con DAX'],c:1,e:'Aurora Global Database: retraso menor a 1 s y promoción rápida.'},
+    {q:'¿Cuántas copias de los datos almacena Aurora y dónde?',o:['2 copias en 2 AZs','3 copias en 1 AZ','6 copias en 3 AZs','6 copias en 2 Regions'],c:2,e:'6 copias en 3 AZs. Las escrituras requieren 4, las lecturas requieren 3.'},
+    {q:'Una tabla almacena elementos de 6 KB. La app necesita 10 lecturas fuertemente consistentes por segundo. ¿Cuántas RCU necesita?',o:['10','15','20','60'],c:2,e:'6 KB → 2 unidades de lectura (redondeo arriba a 8 KB). 10 × 2 = 20.'},
+    {q:'Misma tabla, elementos de 6 KB, 10 lecturas eventualmente consistentes por segundo. ¿Cuántas RCU necesita?',o:['5','10','20','30'],c:1,e:'20 unidades fuertemente consistentes ÷ 2 = 10.'},
+    {q:'Una app escribe 10 elementos por segundo, cada uno de 2.5 KB. ¿Cuántas WCU necesita?',o:['10','25','30','40'],c:2,e:'2.5 KB se redondea arriba a 3 KB → 3 WCU por escritura × 10 = 30.'},
+    {q:'Una tabla de DynamoDB tiene tráfico impredecible con picos grandes repentinos. La empresa no quiere planificar capacidad.',o:['Capacidad aprovisionada con RCU/WCU fijos altos','Modo de capacidad On-demand','Agregar DAX','Agregar un GSI'],c:1,e:'On-demand escala al instante y factura por solicitud.'},
+    {q:'Después de crear una tabla de DynamoDB, el equipo necesita consultar por un atributo que no es la partition key.',o:['Crear un Local Secondary Index (LSI)','Crear un Global Secondary Index (GSI)','Recrear la tabla con una nueva sort key','Usar un Scan con filtro'],c:1,e:'Los LSI solo se crean junto con la tabla. Los GSI pueden añadirse en cualquier momento.'},
+    {q:'Cada nuevo pedido escrito en DynamoDB debe disparar una confirmación por correo electrónico.',o:['DynamoDB Streams con disparador de AWS Lambda','DynamoDB TTL','DAX','Un GSI en la fecha del pedido'],c:0,e:'DynamoDB Streams registra los cambios de elementos; AWS Lambda los procesa.'},
+    {q:'Usuarios en EE. UU. y Europa deben escribir en los mismos datos de DynamoDB con baja latencia en ambas Regions.',o:['DynamoDB Global Tables','Read Replicas entre Regions','Clústeres DAX en ambas Regions','Aurora Global Database'],c:0,e:'Global Tables es multi-activo entre Regions.'},
+    {q:'Los registros de sesión en DynamoDB deben eliminarse automáticamente 24 horas después de crearse, sin costo adicional.',o:['Una función de AWS Lambda programada','DynamoDB TTL','DynamoDB Streams','Una regla de ciclo de vida'],c:1,e:'TTL elimina elementos expirados de forma gratuita.'},
+    {q:'Una empresa necesita analítica SQL compleja sobre petabytes de datos históricos y también consultar archivos sin procesar en S3 sin cargarlos.',o:['Aurora con Read Replicas','Redshift con Redshift Spectrum','DynamoDB con DAX','RDS for PostgreSQL'],c:1,e:'Redshift para el warehouse; Redshift Spectrum consulta S3 directamente.'},
+    {q:'Una base de datos Oracle on-premises debe migrar a Aurora PostgreSQL con tiempo de inactividad mínimo.',o:['Exportar a S3 e importar','AWS SCT para convertir el esquema y AWS DMS con replicación continua (CDC)','AWS DataSync','Solo Snowball Edge'],c:1,e:'Heterogénea: SCT para el esquema, DMS carga completa + CDC para los datos.'},
+    {q:'Una aplicación modela relaciones complejas entre usuarios, publicaciones e intereses y necesita consultas rápidas de recorrido.',o:['DynamoDB','Amazon Neptune','Amazon Redshift','Amazon Timestream'],c:1,e:'Datos de grafos y recorridos = Neptune.'}
+  ];
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Completado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en bases de datos.':pct>=65?'Cerca. Apunta a 75–80%. Repasa los errores.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir cuestionario</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s0=Q[qi],n=s0.o.length,num=/^\d+$/.test(s0.o[0]),rot=num?0:(qi*3)%n,s={q:s0.q,e:s0.e,o:s0.o.map((_,j)=>s0.o[(j+rot)%n]),c:(s0.c-rot+n)%n};
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntaje ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  const C=[
+    ['App SQL existente, lift and shift','RDS'],['Failover automático en una Region','RDS Multi-AZ'],['Failover < 35 s + standbys legibles','Multi-AZ DB Cluster'],['Muchas lecturas, desfase aceptable','Read Replicas'],['DR económico entre Regions para RDS','Read Replica entre Regions'],['Recuperar una eliminación errónea','Point-in-time restore (nueva instancia)'],['Cifrar BD existente','Snapshot → copia cifrada → restaurar'],['Inicio de sesión sin contraseña en BD','IAM database authentication'],['Demasiadas conexiones (Lambda)','RDS Proxy'],['Acceso al SO, aún gestionada','RDS Custom'],['Actualización de bajo riesgo','Blue/Green deployment'],
+    ['Relacional de alto rendimiento','Aurora'],['Repartir lecturas entre réplicas','Aurora reader endpoint'],['Carga relacional impredecible','Aurora Serverless v2'],['Relacional global, DR en ~1 min','Aurora Global Database'],['Rebobinar en el lugar (MySQL)','Aurora Backtrack'],['Copia rápida de producción para pruebas','Aurora cloning'],
+    ['Clave-valor, cualquier escala, serverless','DynamoDB'],['Tráfico con picos / desconocido','DynamoDB On-demand'],['Consultar otro atributo después','GSI'],['Sort key alternativa, lecturas fuertes','LSI (al crearla)'],['Lecturas en microsegundos en DynamoDB','DAX'],['Reaccionar a cambios en elementos','DynamoDB Streams + Lambda'],['Escrituras multi-Region','DynamoDB Global Tables'],['Eliminar elementos antiguos automáticamente','TTL'],
+    ['Cachear resultados SQL / sesiones','ElastiCache'],['BD durable compatible con Redis','MemoryDB'],['Data warehouse / OLAP','Redshift'],['Consultar S3 desde Redshift','Redshift Spectrum'],['SQL ad-hoc sobre S3','Athena'],['MongoDB','DocumentDB'],['Grafos','Neptune'],['Cassandra','Keyspaces'],['Series temporales','Timestream'],['Búsqueda de texto completo','OpenSearch'],['Migrar BD manteniendo origen en línea','DMS (+ SCT si difieren los motores)']
+  ];
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+
+</body></html>

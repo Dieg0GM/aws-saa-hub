@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Optimización de Costos SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the other SAA playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+section.lesson>*{min-width:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
+.box>*{min-width:0}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600} td.m{color:var(--amber);font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.say b{font-family:var(--f-display);font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.86rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sliders label{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.85rem;font-weight:500}
+.sliders label span{display:flex;justify-content:space-between;gap:8px}
+.sliders label b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.sliders input{accent-color:var(--accent);width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.stat .v{font-family:var(--f-display);font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.8rem;color:var(--muted)}
+.work{font-family:var(--f-mono);font-size:.84rem;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;gap:2px;overflow-x:auto}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.86rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* stacked cost bars */
+.mix{display:grid;gap:10px}
+.mixrow{display:grid;grid-template-columns:200px minmax(0,1fr) 100px;gap:10px;align-items:center;font-size:.88rem}
+.mixrow .track{height:22px;border-radius:5px;background:var(--bg);border:1px solid var(--line);display:flex;overflow:hidden}
+.mixrow .track i{display:block;height:100%}
+.mixrow .track i.od{background:var(--deny);opacity:.75}
+.mixrow .track i.sp{background:var(--accent)}
+.mixrow .track i.spot{background:var(--allow)}
+.mixrow .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mixrow.best span:first-child{font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media (max-width:560px){.mixrow{grid-template-columns:minmax(0,1fr) 90px}.mixrow .track{grid-column:1/-1;grid-row:2}}
+/* transfer paths */
+.paths{display:grid;gap:6px}
+.path{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:9px 12px;text-align:left;width:100%}
+.path[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.path .route{font-size:.9rem}
+.price{font-family:var(--f-mono);font-size:.74rem;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.price.free{background:var(--allow-soft);color:var(--allow)}
+.price.low{background:var(--amber-soft);color:var(--amber)}
+.price.high{background:var(--deny-soft);color:var(--deny)}
+
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Playbook de <span>Optimización de Costos</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · Módulo 13 · Opciones de compra, clases de almacenamiento, transferencia de datos y herramientas de costos</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- 1 TOOLS -->
+<section class="lesson" data-id="tools" data-name="Herramientas de costos">
+  <div class="eyebrow">Lección 1 · 10 min</div>
+  <h2>Ver, alertar y atribuir: las herramientas de costos</h2>
+  <p class="lede">Costos representa el 20 % del examen. La mayoría de las preguntas son sobre «qué diseño es más barato», pero varias preguntan qué herramienta muestra, pronostica, alerta o divide la factura.</p>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Necesidad</th><th>Herramienta</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td>Visualizar y pronosticar el gasto</td><td>Cost Explorer</td><td>Filtra por servicio, cuenta y etiqueta; recomendaciones y cobertura de Reserved Instances / Savings Plans</td></tr>
+      <tr><td>Alertar cuando el gasto o uso supera un límite</td><td>AWS Budgets</td><td>Presupuestos de costo, uso y utilización de RI/SP. Las <b>Budget actions</b> pueden aplicar una IAM Policy o SCP, o detener EC2/RDS</td></tr>
+      <tr><td>Detectar picos inesperados automáticamente</td><td>Cost Anomaly Detection</td><td>ML monitorea por servicio/cuenta y alerta por correo o SNS</td></tr>
+      <tr><td>Datos más detallados por partida</td><td>Cost and Usage Reports (CUR / Data Exports)</td><td>Partidas por hora en Amazon S3; consúltalos con Athena y muéstralos en QuickSight</td></tr>
+      <tr><td>Dividir la factura por equipo / proyecto</td><td>Cost Allocation Tags</td><td>Etiqueta los recursos y luego <b>activa</b> las etiquetas en la consola de Billing</td></tr>
+      <tr><td>Una factura, descuentos compartidos</td><td>Facturación consolidada de AWS Organizations</td><td>El uso se agrupa para descuentos por volumen; Reserved Instances y Savings Plans se comparten entre cuentas</td></tr>
+      <tr><td>Estimar antes de construir</td><td>AWS Pricing Calculator</td><td>Calcula el precio de una arquitectura planificada</td></tr>
+      <tr><td>Ajustar tamaño de recursos (right-sizing)</td><td>Compute Optimizer</td><td>EC2, ASG, EBS, AWS Lambda, ECS en Fargate</td></tr>
+      <tr><td>Recursos inactivos o infrautilizados</td><td>Trusted Advisor</td><td>Comprobaciones de costos (balanceadores inactivos, instancias con bajo uso, Elastic IPs sin asociar)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="remember"><b>Trampa del examen:</b> Cost Explorer <i>muestra</i>. AWS Budgets <i>alerta</i> (y puede actuar). Cost Anomaly Detection detecta lo <i>inesperado</i> sin definir un umbral. Las etiquetas solo aparecen en los informes de costos después de activarlas.</div>
+</section>
+
+<!-- 2 COMPUTE -->
+<section class="lesson" data-id="compute" data-name="Precios de cómputo">
+  <div class="eyebrow">Lección 2 · 15 min · muy evaluado</div>
+  <h2>Pagar por cómputo de la manera correcta</h2>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Opción</th><th>Descuento máx.</th><th>Compromiso</th><th>Flexibilidad</th><th>Ideal para</th></tr></thead>
+    <tbody>
+      <tr><td>On-Demand</td><td>—</td><td>Ninguno</td><td>Total</td><td>Cargas cortas, con picos o desconocidas</td></tr>
+      <tr class="hi"><td>Compute Savings Plans</td><td class="num">~66%</td><td>$/hora, 1 o 3 años</td><td>Cualquier familia, tamaño, Region y SO; también <b>Fargate y AWS Lambda</b></td><td>Gasto constante que puede cambiar de forma</td></tr>
+      <tr><td>EC2 Instance Savings Plans</td><td class="num">~72%</td><td>$/hora, 1 o 3 años</td><td>Una familia en una Region (cualquier tamaño y SO)</td><td>Familia estable</td></tr>
+      <tr><td>Standard Reserved Instances</td><td class="num">~72%</td><td>1 o 3 años</td><td>Tipo fijo; se pueden vender en el RI Marketplace</td><td>Instancia constante y conocida</td></tr>
+      <tr><td>Convertible Reserved Instances</td><td class="num">~66%</td><td>1 o 3 años</td><td>Intercambiables por otra familia o SO</td><td>Carga constante que puede cambiar de tipo</td></tr>
+      <tr class="hi"><td>Spot Instances</td><td class="num">~90%</td><td>Ninguno</td><td>Pueden ser reclamadas con un <b>aviso de 2 minutos</b></td><td>Stateless, batch, CI, tolerantes a fallos</td></tr>
+      <tr><td>Dedicated Hosts</td><td>—</td><td>On-Demand o reservado</td><td>Servidor físico; ves sockets y núcleos</td><td>Licencias <b>BYOL</b> por socket/núcleo, cumplimiento</td></tr>
+      <tr><td>On-Demand Capacity Reservation</td><td>Ninguno por sí solo</td><td>Ninguno</td><td>Reserva capacidad en una AZ</td><td>Capacidad garantizada; combínala con un Savings Plan para el descuento</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Calculadora combinada: base constante + pico diario</h3>
+  <div class="box">
+    <div class="sliders">
+      <label for="cBase"><span>Instancias activas 24/7 <b id="cBaseV"></b></span><input type="range" id="cBase" min="0" max="20" value="6"></label>
+      <label for="cPeak"><span>Instancias adicionales en pico <b id="cPeakV"></b></span><input type="range" id="cPeak" min="0" max="30" value="10"></label>
+      <label for="cHrs"><span>Horas pico por día <b id="cHrsV"></b></span><input type="range" id="cHrs" min="1" max="24" value="8"></label>
+    </div>
+    <div class="tg"><span class="t">¿La carga de pico puede interrumpirse?</span><div class="seg" id="cInt"></div></div>
+    <div class="legend"><span><i style="background:var(--deny);opacity:.75"></i>On-Demand</span><span><i style="background:var(--accent)"></i>Savings Plan (3 años)</span><span><i style="background:var(--allow)"></i>Spot Instances</span></div>
+    <div class="mix" id="cMix"></div>
+    <p class="say" id="cSay"></p>
+    <p class="hint">Precios ilustrativos: $0.20/h On-Demand, Savings Plan 3 años −55 %, Spot −70 %. Los descuentos reales varían según el tipo, la Region y el plazo.</p>
+  </div>
+  <div class="remember"><b>Patrón:</b> adquiere compromiso (Savings Plans / Reserved Instances) para la línea base siempre activa, Auto Scaling con On-Demand para los picos y Spot Instances para todo lo que pueda interrumpirse. «No puede interrumpirse» descarta Spot. «Tipos futuros desconocidos» o «también AWS Lambda y Fargate» → Compute Savings Plan.</div>
+</section>
+
+<!-- 3 STORAGE -->
+<section class="lesson" data-id="storage" data-name="Costos de almacenamiento">
+  <div class="eyebrow">Lección 3 · 12 min</div>
+  <h2>Almacenamiento: pon cada byte en el nivel más barato que cumpla el acceso requerido</h2>
+
+  <div class="cards">
+    <div class="c"><header><h3>Clases de Amazon S3</h3><span class="tag">resumen</span></header><ul><li>Acceso desconocido o cambiante → <b>S3 Intelligent-Tiering</b> (sin tarifas de recuperación)</li><li>Patrón conocido → <b>reglas de ciclo de vida</b>: Standard → S3 Standard-IA (30 d) → niveles Glacier</li><li>Datos reproducibles, una AZ es suficiente → S3 One Zone-IA</li><li>Archivo donde restaurar en horas es aceptable → S3 Glacier Deep Archive (la más económica)</li></ul></div>
+    <div class="c"><header><h3>Higiene en Amazon S3</h3><span class="tag amb">costo oculto</span></header><ul><li>Expirar <b>versiones no actuales</b> antiguas</li><li>Abortar <b>cargas multiparte incompletas</b> tras N días</li><li><b>S3 Storage Lens</b>: visibilidad de uso y oportunidades de ahorro en toda la organización</li><li><b>Requester Pays</b>: quien descarga paga la transferencia y las solicitudes</li></ul></div>
+    <div class="c"><header><h3>EBS</h3><span class="tag ok">ahorro rápido</span></header><ul><li><b>gp2 → gp3</b>: ~20 % más barato por GB, 3,000 IOPS base en cualquier tamaño; cambio en línea</li><li>Eliminar <b>volúmenes sin adjuntar</b></li><li>Snapshots antiguos → <b>Snapshot Archive</b> (~75 % más barato, restauración en 24–72 h)</li><li>Data Lifecycle Manager automatiza la retención de snapshots</li><li>HDD st1/sc1 para grandes datos secuenciales</li></ul></div>
+    <div class="c"><header><h3>EFS y FSx</h3><span class="tag">archivos</span></header><ul><li>Ciclo de vida de EFS hacia <b>Infrequent Access</b> y <b>Archive</b></li><li>Clase One Zone cuando no se necesita Multi-AZ</li><li>FSx: almacenamiento HDD y deduplicación de datos (FSx for Windows File Server)</li></ul></div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Necesidad</th><th>La opción más barata que funciona</th></tr></thead>
+    <tbody>
+      <tr><td>Archivos compartidos para muchas instancias Linux</td><td>EFS (+ ciclo de vida a IA), no copias en EBS</td></tr>
+      <tr><td>Recursos estáticos de sitio web</td><td>Amazon S3 + CloudFront, no discos de EC2</td></tr>
+      <tr><td>Logs conservados 7 años, rara vez leídos</td><td>Ciclo de vida de Amazon S3 → S3 Glacier Deep Archive</td></tr>
+      <tr><td>Respaldos de base de datos para cumplimiento</td><td>Snapshots / AWS Backup con nivel cold storage</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 4 DATA TRANSFER -->
+<section class="lesson" data-id="transfer" data-name="Transferencia de datos">
+  <div class="eyebrow">Lección 4 · 12 min · lleno de trampas</div>
+  <h2>Transferencia de datos: qué cuesta dinero en la red</h2>
+  <p class="lede">Haz clic en cada ruta para ver si es gratuita, económica o la más costosa.</p>
+
+  <div class="paths" id="paths"></div>
+  <p class="say" id="pSay">Elige una ruta.</p>
+
+  <h3>NAT Gateway vs Gateway Endpoint</h3>
+  <div class="box">
+    <div class="sliders">
+      <label for="nGb"><span>Tráfico a S3/DynamoDB desde subredes privadas <b id="nGbV"></b></span><input type="range" id="nGb" min="1" max="100" value="20"></label>
+    </div>
+    <div class="stats"><div class="stat"><div class="v" id="nNat"></div><div class="k">Vía NAT Gateway / mes</div></div><div class="stat"><div class="v" id="nEp"></div><div class="k">Vía Gateway Endpoint</div></div><div class="stat"><div class="v" id="nSave"></div><div class="k">Ahorro al año</div></div></div>
+    <p class="hint">Procesamiento de datos en NAT ≈ $0.045/GB (us-east-1), además del cargo por hora del NAT. Los Gateway Endpoints para Amazon S3 y DynamoDB no tienen costo.</p>
+  </div>
+  <div class="remember"><b>Reglas:</b> el tráfico <i>hacia</i> AWS es gratis. Salir a internet cuesta más. Cruzar Regions cuesta. Cruzar AZs cuesta un poco en cada sentido. Misma AZ por IPs privadas es gratis. Coloca CloudFront delante de grandes salidas, usa Gateway Endpoints para S3/DynamoDB y mantén servicios muy comunicativos en una sola AZ cuando la HA lo permita.</div>
+</section>
+
+<!-- 5 DESIGN -->
+<section class="lesson" data-id="design" data-name="Diseños más económicos">
+  <div class="eyebrow">Lección 5 · 12 min</div>
+  <h2>Patrones de diseño que reducen la factura</h2>
+
+  <div class="cards">
+    <div class="c"><header><h3>Ajustar capacidad a la demanda</h3><span class="tag ok">elástico</span></header><ul><li>Auto Scaling con target tracking</li><li>Detener dev/test por la noche (Instance Scheduler, EventBridge + AWS Lambda)</li><li>RDS puede <b>detenerse hasta 7 días</b> y luego se reinicia</li><li>Aurora Serverless v2 y DynamoDB On-Demand para carga con picos o desconocida</li></ul></div>
+    <div class="c"><header><h3>Serverless para tiempos inactivos</h3><span class="tag">pago por uso</span></header><p>AWS Lambda, API Gateway, Fargate, DynamoDB, Amazon S3: no pagas nada mientras están inactivos. Excelente para cargas intermitentes u orientadas a eventos. Un tráfico alto y constante puede ser más barato en EC2 con Savings Plans.</p></div>
+    <div class="c"><header><h3>Caché en lugar de escalar</h3><span class="tag">mucha lectura</span></header><p>CloudFront, ElastiCache o DAX absorben lecturas para que la base de datos siga siendo más pequeña. Usa Read Replicas para informes en vez de un primario más grande.</p></div>
+    <div class="c"><header><h3>Silicio más económico</h3><span class="tag">Graviton</span></header><p>Instancias Graviton basadas en Arm: mejor relación precio-rendimiento para la mayoría de cargas Linux (hasta ~40 % frente a x86 comparables).</p></div>
+    <div class="c"><header><h3>Desacoplar con colas</h3><span class="tag">suavizar picos</span></header><p>SQS permite que los workers escalen según la profundidad de la cola y corran en Spot Instances en lugar de aprovisionar para el pico.</p></div>
+    <div class="c"><header><h3>Administrado vence a autoadministrado</h3><span class="tag">costo operativo</span></header><p>«Menor carga operativa» suele ganar también en costo total: RDS frente a bases de datos en EC2, Fargate frente a clústeres autoadministrados.</p></div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Capacidad de DynamoDB</th><th>Usar cuando</th></tr></thead>
+    <tbody>
+      <tr><td>On-Demand</td><td>Carga impredecible o nueva; pago por solicitud</td></tr>
+      <tr><td>Provisioned + Auto Scaling</td><td>Tráfico predecible; más económico por solicitud; añade capacidad reservada para la base constante</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 6 GAME -->
+<section class="lesson" data-id="practice" data-name="Elige el ahorro">
+  <div class="eyebrow">Lección 6 · juego</div>
+  <h2>Elige la respuesta correcta más económica</h2>
+  <p class="lede">16 escenarios. Identifica primero la restricción y luego la opción más barata que sigue cumpliéndola.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 7 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Cuestionario del examen">
+  <div class="eyebrow">Lección 7 · estilo examen</div>
+  <h2>Preguntas de costos estilo SAA</h2>
+  <p class="lede">20 preguntas en el estilo del examen real.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Guía rápida: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación entre lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('costpb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('costpb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const seg=(el,opts,cur)=>{el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${o===cur}">${o}</button>`).join('')};
+  const onSeg=(el,fn)=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b.textContent)});
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab',lessons[0].dataset.id));
+
+  /* ---------- playbook widgets + data ---------- */
+  /* 2 blend calculator */
+  const P=0.20,SP=0.45,SPOT=0.30,HM=730,DM=30.4;let intr='Sí';
+  function mix(){
+    seg($('#cInt'),['Sí','No'],intr);
+    const b=+$('#cBase').value,pk=+$('#cPeak').value,hr=+$('#cHrs').value;
+    $('#cBaseV').textContent=b;$('#cPeakV').textContent=pk;$('#cHrsV').textContent=hr+' h';
+    const baseH=b*HM,peakH=pk*hr*DM;
+    const S=[
+      {n:'Todo On-Demand',p:[['od',baseH*P+peakH*P]]},
+      {n:'Savings Plan también para pico (24/7)',p:[['sp',(b+pk)*HM*P*SP]]},
+      {n:'Base Savings Plan + pico On-Demand',p:[['sp',baseH*P*SP],['od',peakH*P]]}
+    ];
+    if(intr==='Sí')S.push({n:'Base Savings Plan + pico Spot',p:[['sp',baseH*P*SP],['spot',peakH*P*SPOT]]});
+    S.forEach(s=>s.t=s.p.reduce((a,x)=>a+x[1],0));
+    const max=Math.max(...S.map(s=>s.t),1),best=S.reduce((a,s,i)=>s.t<S[a].t?i:a,0);
+    $('#cMix').innerHTML=S.map((s,i)=>`<div class="mixrow ${i===best?'best':''}"><span>${s.n}</span><div class="track">${s.p.map(x=>`<i class="${x[0]}" style="width:${x[1]/max*100}%"></i>`).join('')}</div><span class="val">$${fmt(s.t)}</span></div>`).join('');
+    const od=S[0].t,w=S[best];
+    let say=`<b>${w.n}</b> es la opción más económica con $${fmt(w.t)}/mes, un ${od>0?fmt((1-w.t/od)*100):0}% menos que todo On-Demand.`;
+    if(best===1)say+=' El pico dura tantas horas al día que comprometerlo 24/7 sigue saliendo a cuenta.';
+    else if(S[1].t>S[2].t)say+=` Comprometer el pico 24/7 desperdiciaría $${fmt(S[1].t-S[2].t)}/mes en compromiso ocioso.`;
+    if(intr==='No')say+=' Spot queda descartado: la carga de pico no puede interrumpirse.';
+    $('#cSay').innerHTML=say;
+  }
+  ['#cBase','#cPeak','#cHrs'].forEach(id=>$(id).addEventListener('input',mix));
+  onSeg($('#cInt'),t=>{intr=t;mix()});mix();
+
+  /* 4 transfer paths */
+  const PATHS=[
+    ['Internet → EC2 (carga hacia AWS)','free','Gratis','La transferencia de datos entrante es gratuita.'],
+    ['EC2 → internet (descargas de usuarios)','high','~$0.09/GB','La salida a internet es la ruta más cara. CloudFront suele ser más económico por GB y además almacena en caché.'],
+    ['EC2 → EC2, misma AZ, IP privada','free','Gratis','El tráfico dentro de la misma AZ por IPs privadas no cuesta nada.'],
+    ['EC2 → EC2, misma AZ, IP pública o Elastic IP','low','~$0.01/GB','Salir por la IP pública se factura como tráfico entre AZs. Usa IPs privadas.'],
+    ['EC2 → EC2, distinta AZ','low','~$0.01/GB por sentido','El tráfico entre AZs se cobra en ambas direcciones. Multi-AZ vale la pena por HA; evita llamadas entre AZs muy frecuentes que no necesites.'],
+    ['EC2 → otra Region','high','~$0.02/GB','La transferencia entre Regions y la replicación cross-Region tienen costo.'],
+    ['Subred privada → Amazon S3 vía NAT Gateway','high','~$0.045/GB procesado','Los NAT Gateways cobran por GB procesado, además del cargo por hora.'],
+    ['Subred privada → Amazon S3 vía Gateway Endpoint','free','Gratis','Los Gateway Endpoints para Amazon S3 y DynamoDB no tienen costo. Solución clásica de ahorro.'],
+    ['Amazon S3 → CloudFront (origin fetch)','free','Gratis','Las consultas de origen desde servicios de AWS hacia CloudFront son gratis; pagas la salida de CloudFront, normalmente más barata que la salida directa.'],
+    ['On-premises ← AWS por Direct Connect','low','Tarifa reducida','Direct Connect ofrece tarifas de salida más bajas que internet; conviene para grandes volúmenes constantes de salida.']
+  ];
+  let pI=-1;
+  function paths(){$('#paths').innerHTML=PATHS.map((p,i)=>`<button type="button" class="path" data-i="${i}" aria-pressed="${i===pI}"><span class="route">${p[0]}</span><span class="price ${p[1]}">${p[2]}</span></button>`).join('')}
+  $('#paths').addEventListener('click',e=>{const b=e.target.closest('.path');if(!b)return;pI=+b.dataset.i;paths();$('#pSay').innerHTML='<b>'+PATHS[pI][2]+'.</b> '+PATHS[pI][3]});paths();
+
+  function nat(){const tb=+$('#nGb').value;$('#nGbV').textContent=tb+' TB/mes';
+    const c=tb*1024*0.045;$('#nNat').textContent='$'+fmt(c);$('#nEp').textContent='$0';$('#nSave').textContent='$'+fmt(c*12)}
+  $('#nGb').addEventListener('input',nat);nat();
+
+  /* game data */
+  const SVC=['Compute Savings Plan','EC2 Instance Savings Plan','Standard Reserved Instance','Spot Instances','Dedicated Host','Capacity Reservation','S3 Intelligent-Tiering','S3 Lifecycle → Glacier Deep Archive','Volúmenes EBS gp3','Gateway VPC Endpoint','CloudFront','AWS Budgets','Cost Anomaly Detection','Cost Allocation Tags','AWS Lambda (serverless)','DynamoDB On-Demand'];
+  const G=[
+    ['Gasto constante de cómputo durante 3 años en EC2, Fargate y AWS Lambda; las familias de instancias cambiarán.','Compute Savings Plan','El compromiso más flexible; cubre también Fargate y AWS Lambda.'],
+    ['Uso constante de m6i en una Region durante 3 años, los tamaños pueden variar; máximo descuento con un Savings Plan.','EC2 Instance Savings Plan','Compromiso por familia y Region, mayor descuento.'],
+    ['Renderizado nocturno de imágenes que puede reiniciarse en cualquier momento desde puntos de control.','Spot Instances','Batch interrumpible = Spot Instances.'],
+    ['Software licenciado por socket físico de CPU debe migrar a AWS.','Dedicated Host','BYOL con visibilidad de sockets y núcleos.'],
+    ['Debe garantizarse capacidad en una AZ para un lanzamiento de 2 semanas; sin compromiso a largo plazo.','Capacity Reservation','On-Demand Capacity Reservation, cancelable en cualquier momento.'],
+    ['Millones de objetos con patrones de acceso desconocidos; evitar tarifas de recuperación.','S3 Intelligent-Tiering','Mueve los objetos entre niveles automáticamente.'],
+    ['Logs de auditoría que deben conservarse 10 años y casi nunca se leen; recuperación en 48 h es aceptable.','S3 Lifecycle → Glacier Deep Archive','El archivo más económico.'],
+    ['Cientos de volúmenes gp2 necesitan 3,000 IOPS; reducir el costo de almacenamiento sin tiempo de inactividad.','Volúmenes EBS gp3','~20 % más barato, 3,000 IOPS base y cambio en línea.'],
+    ['La factura de NAT Gateway es enorme porque las instancias leen Amazon S3 constantemente.','Gateway VPC Endpoint','Ruta gratuita hacia Amazon S3 y DynamoDB.'],
+    ['Factura elevada de salida de datos por imágenes servidas a usuarios de todo el mundo.','CloudFront','Caché en el borde + salida de datos más económica.'],
+    ['Finanzas quiere recibir un correo y bloquear nuevos lanzamientos cuando el gasto mensual supere $10,000.','AWS Budgets','Alerta de presupuesto + budget action.'],
+    ['Recibir avisos ante un pico inesperado de gasto en cualquier servicio sin definir umbrales.','Cost Anomaly Detection','Monitoreo basado en ML.'],
+    ['Mostrar el costo por proyecto en Cost Explorer.','Cost Allocation Tags','Etiquetar recursos y activar las etiquetas.'],
+    ['Una API recibe unos pocos cientos de solicitudes al día y permanece casi siempre inactiva.','AWS Lambda (serverless)','Sin costo mientras está inactiva.'],
+    ['Una nueva tabla de DynamoDB con tráfico impredecible y con picos.','DynamoDB On-Demand','Pago por solicitud, sin planificación de capacidad.'],
+    ['Un servidor de base de datos con tipo de instancia fijo correrá 24/7 por 3 años y el equipo quiere poder revender el compromiso no usado si cambian los planes.','Standard Reserved Instance','Las Standard Reserved Instances pueden venderse en el RI Marketplace.']
+  ];
+
+  /* quiz */
+  const Q=[
+    {q:'Una empresa opera una flota constante de instancias EC2 24/7 y además usa Fargate y AWS Lambda. Espera cambiar familias de instancias el próximo año. ¿Qué opción brinda el mayor descuento con esa flexibilidad?',o:['Compute Savings Plan','EC2 Instance Savings Plan','Standard Reserved Instances','Spot Instances'],c:0,e:'Compute Savings Plan se aplica entre familias, Regions, Fargate y AWS Lambda.'},
+    {q:'Un trabajo batch procesa imágenes desde SQS. Las tareas pueden reintentarse si se interrumpen. ¿Cuál es el cómputo MÁS rentable?',o:['On-Demand Instances','Spot Instances en un Auto Scaling Group','Dedicated Hosts','Reserved Instances'],c:1,e:'Trabajo interrumpible y reintentable = Spot Instances.'},
+    {q:'Una aplicación web tiene una línea base constante de 10 instancias y se duplica durante 4 horas cada tarde. ¿Qué estrategia de compra es MÁS rentable? La aplicación no tolera interrupciones.',o:['Savings Plan para 20 instancias','Savings Plan para 10 instancias y On-Demand para el pico mediante Auto Scaling','Spot para todas las instancias','On-Demand para todas las instancias'],c:1,e:'Compromete la base y paga On-Demand en picos cortos; sin Spot por las interrupciones.'},
+    {q:'Una empresa debe migrar licencias vinculadas a núcleos físicos.',o:['Dedicated Hosts','Dedicated Instances','Spot Instances','Capacity Reservations'],c:0,e:'Solo Dedicated Hosts exponen sockets y núcleos para BYOL.'},
+    {q:'Instancias en subredes privadas descargan grandes volúmenes de datos desde Amazon S3 a través de un NAT Gateway. ¿Cómo reducir costos?',o:['Agregar un Gateway VPC Endpoint para Amazon S3','Usar un NAT Gateway más grande','Habilitar S3 Transfer Acceleration','Usar un Interface Endpoint para EC2'],c:0,e:'Los Gateway Endpoints para Amazon S3 son gratuitos y evitan los cargos de procesamiento del NAT.'},
+    {q:'Un sitio de medios paga demasiado por transferencia de datos saliente desde EC2 hacia usuarios de todo el mundo.',o:['Servir el contenido a través de CloudFront','Mover las instancias a otra AZ','Usar instancias más grandes','Habilitar monitoreo detallado'],c:0,e:'Caché en el borde y salida de datos más económica.'},
+    {q:'Los objetos en Amazon S3 tienen acceso impredecible. La empresa quiere ahorro automático sin tarifas de recuperación ni diseño de reglas de ciclo de vida.',o:['S3 Intelligent-Tiering','S3 One Zone-IA','S3 Glacier Flexible Retrieval','S3 Standard-IA'],c:0,e:'Cambio de nivel automático sin tarifas de recuperación.'},
+    {q:'Los archivos de log se consultan con frecuencia durante 30 días, luego rara vez, y deben conservarse 7 años.',o:['Ciclo de vida: Standard → S3 Standard-IA a los 30 días → S3 Glacier Deep Archive después','Mantenerlos en Standard para siempre','Almacenarlos en EBS','Solo S3 Intelligent-Tiering sin expiración'],c:0,e:'Patrón conocido → transiciones mediante reglas de ciclo de vida.'},
+    {q:'Muchos volúmenes gp2 necesitan el mismo rendimiento a menor costo y sin tiempo de inactividad.',o:['Modificarlos a gp3 con Elastic Volumes','Cambiarlos a sc1','Cambiarlos a io2','Recrear los volúmenes desde snapshots'],c:0,e:'gp3 es ~20 % más barato con 3,000 IOPS de línea base.'},
+    {q:'Finanzas quiere alertas cuando el gasto mensual pronosticado supere el presupuesto y detener automáticamente las instancias EC2 de desarrollo.',o:['AWS Budgets con una budget action','Informes de Cost Explorer','CloudTrail','Trusted Advisor'],c:0,e:'AWS Budgets alerta sobre pronósticos y sus acciones pueden detener EC2/RDS.'},
+    {q:'Una empresa quiere detectar aumentos inusuales de gasto en cualquier cuenta sin definir umbrales.',o:['AWS Cost Anomaly Detection','AWS Budgets','Cost and Usage Reports (CUR)','AWS Pricing Calculator'],c:0,e:'Detección de anomalías basada en ML.'},
+    {q:'Los costos deben reportarse por departamento. Los recursos ya están etiquetados con «Department».',o:['Activar la etiqueta como cost allocation tag en Billing','Crear Regions separadas','Habilitar CloudTrail','Usar AWS Config'],c:0,e:'Las etiquetas aparecen en los datos de costos solo después de activarlas.'},
+    {q:'Una empresa con 30 cuentas quiere compartir descuentos por volumen y beneficios de Savings Plans entre todas las cuentas.',o:['Facturación consolidada de AWS Organizations','Facturas separadas por cuenta','Trusted Advisor','Filtros de Cost Explorer'],c:0,e:'La facturación consolidada agrupa el uso y comparte descuentos.'},
+    {q:'Una base de datos RDS de desarrollo se utiliza únicamente en horario de oficina.',o:['Detenerla fuera del horario de oficina (hasta 7 días seguidos) con una programación','Comprar una Reserved Instance de 3 años','Usar Multi-AZ','Aumentar el almacenamiento'],c:0,e:'Las instancias RDS detenidas solo pagan por almacenamiento.'},
+    {q:'Una API interna recibe unos pocos miles de solicitudes al día en momentos aleatorios.',o:['API Gateway + AWS Lambda','Dos instancias m5.large detrás de un ALB','Un Dedicated Host','Una flota de EC2 Spot'],c:0,e:'Serverless no cuesta nada mientras está inactivo.'},
+    {q:'Una nueva tabla de DynamoDB tiene tráfico desconocido y con picos.',o:['Modo de capacidad On-Demand','Capacidad aprovisionada fija de 10,000 WCU','Capacidad reservada','Solo DAX'],c:0,e:'On-Demand se adapta a cargas impredecibles.'},
+    {q:'Una empresa necesita capacidad garantizada en una AZ para un evento de 3 días sin compromiso a largo plazo.',o:['On-Demand Capacity Reservation','Standard RI de 3 años','Spot Instances','Savings Plan'],c:0,e:'Las Capacity Reservations pueden crearse y cancelarse en cualquier momento.'},
+    {q:'¿Qué herramienta entrega los datos de facturación más granulares por partida para analizarlos con Athena?',o:['Cost and Usage Reports (CUR / Data Exports) en Amazon S3','Gráficas de Cost Explorer','AWS Budgets','PDF del panel de Billing'],c:0,e:'CUR es el conjunto de datos de facturación más detallado.'},
+    {q:'Una aplicación con mucha lectura obliga al equipo a escalar verticalmente la instancia de RDS una y otra vez.',o:['Agregar ElastiCache o Read Replicas para descargar lecturas','Cambiar solo a Provisioned IOPS','Habilitar Multi-AZ','Migrar a un Dedicated Host'],c:0,e:'Usa caché o réplicas en lugar de un primario más grande.'},
+    {q:'Dos capas de aplicación intercambian grandes volúmenes de datos entre AZs, elevando los costos. La HA se maneja en otra capa. ¿Qué reduce el costo?',o:['Mantener los componentes muy comunicativos en la misma AZ y comunicarse por IPs privadas','Usar IPs públicas entre ellos','Agregar un NAT Gateway','Habilitar VPC Flow Logs'],c:0,e:'El tráfico privado en la misma AZ es gratis; entre AZs se factura en ambos sentidos.'}
+  ];
+
+  const C=[
+    ['Visualizar / pronosticar gasto','Cost Explorer'],['Alertar por umbral (y actuar)','AWS Budgets (+ actions)'],['Picos inesperados, sin umbral','Cost Anomaly Detection'],['Datos por partida para Athena','Cost and Usage Reports (CUR)'],['Costo por equipo','Cost Allocation Tags activadas'],['Compartir descuentos entre cuentas','Facturación consolidada'],['Informe de recursos inactivos','Trusted Advisor'],['Ajustar tamaño (right-size)','Compute Optimizer'],
+    ['Constante, flexible, Fargate/Lambda','Compute Savings Plan'],['Constante, una familia/Region','EC2 Instance Savings Plan'],['Constante, revender si hace falta','Standard RI (RI Marketplace)'],['Interrumpible / batch','Spot Instances'],['Licencias por núcleo físico','Dedicated Host'],['Capacidad sin compromiso','On-Demand Capacity Reservation'],['Base constante + pico','Comprometer base, On-Demand/Spot en pico'],
+    ['Acceso desconocido en S3','S3 Intelligent-Tiering'],['Envejecimiento conocido en S3','Reglas de ciclo de vida (Lifecycle)'],['Archivo más económico','S3 Glacier Deep Archive'],['EBS más barato, mismo rendimiento','gp2 → gp3'],['Snapshots antiguos','Snapshot Archive'],['Costo oculto en S3','Versiones antiguas + cargas multiparte incompletas'],
+    ['Tráfico a S3 vía NAT','Gateway VPC Endpoint'],['Alta salida a internet','CloudFront'],['Comunicación intensa entre AZs','Misma AZ, IPs privadas'],['Datos entrantes','Gratis'],
+    ['Inactivo la mayor parte del tiempo','AWS Lambda / serverless'],['DynamoDB con picos','Modo On-Demand'],['BD de desarrollo por la noche','Detener RDS (≤ 7 días)'],['BD con mucha lectura','Caché / Read Replicas'],['Mejor precio-rendimiento','Graviton']
+  ];
+
+
+  /* game */
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=Math.ceil(G.length*0.8)?'Muy bien. Ya mapeas cada escenario con su servicio.':'Repasa las lecciones de los que fallaste y vuelve a jugar.'}</p><div class="dots">${gr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntaje ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* quiz */
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en este módulo.':pct>=65?'Cerca. Apunta a 75–80%. Repite las que fallaste.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir cuestionario</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s0=Q[qi],n=s0.o.length,rot=(qi*3)%n,s={q:s0.q,e:s0.e,o:s0.o.map((_,j)=>s0.o[(j+rot)%n]),c:(s0.c-rot+n)%n};
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntaje ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+</body></html>

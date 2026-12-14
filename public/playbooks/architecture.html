@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Arquitectura SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the other SAA playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+section.lesson>*{min-width:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
+.box>*{min-width:0}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.say b{font-family:var(--f-display);font-size:1.1rem}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.sliders label{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.85rem;font-weight:500}
+.sliders label span{display:flex;justify-content:space-between;gap:8px}
+.sliders label b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.sliders input{accent-color:var(--accent);width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.stat .v{font-family:var(--f-display);font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.8rem;color:var(--muted)}
+
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.pillar{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface);display:grid;gap:4px}
+.pillar b{font-family:var(--f-display);font-size:1rem}
+.pillar span{font-size:.86rem;color:var(--muted)}
+
+/* failure sim */
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.ladder{display:grid;gap:6px}
+.lrow{display:grid;grid-template-columns:minmax(120px,170px) 74px minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.88rem}
+.lrow .nm{font-weight:600}
+.st{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-align:center;padding:3px 0;border-radius:999px}
+.st.ok{background:var(--allow-soft);color:var(--allow)}
+.st.warn{background:var(--amber-soft);color:var(--amber)}
+.st.down{background:var(--deny-soft);color:var(--deny)}
+.lrow.down{border-color:var(--deny)}
+.lrow.warn{border-color:var(--amber)}
+@media (max-width:560px){.lrow{grid-template-columns:minmax(0,1fr) 70px}.lrow .nt{grid-column:1/-1}}
+.verdict{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r)}
+.verdict .big{font-family:var(--f-display);font-size:1.35rem;font-weight:800;white-space:nowrap}
+.verdict.ok{background:var(--allow-soft);color:var(--allow)}
+.verdict.warn{background:var(--amber-soft);color:var(--amber)}
+.verdict.down{background:var(--deny-soft);color:var(--deny)}
+.verdict .why{color:var(--ink);font-size:.9rem}
+
+/* DR */
+.dr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.dr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.drc{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface);display:grid;gap:6px;align-content:start;transition:opacity .2s}
+.drc h3{font-size:1rem}
+.drc p{font-size:.84rem}
+.drc .cost{font-family:var(--f-mono);font-size:.85rem;color:var(--amber);font-weight:600}
+.drc .rt{font-size:.78rem;color:var(--muted)}
+.drc.pick{border-color:var(--allow);background:var(--allow-soft);box-shadow:inset 0 3px 0 var(--allow)}
+.drc.over{opacity:.55}
+.drc.under{opacity:.4}
+
+/* chart */
+.chart{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .lbl{fill:var(--muted);font:11px var(--f-body)}
+.chart .ln-in{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:4 3}
+.chart .ln-out{fill:none;stroke:var(--accent);stroke-width:2.5}
+.chart .ar-q{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:1.5}
+.chart .ar-d{fill:var(--deny);fill-opacity:.25;stroke:var(--deny);stroke-width:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;background:var(--accent)}
+.legend i.in{background:var(--muted)}
+.legend i.q{height:10px;background:var(--accent);opacity:.4}
+.legend i.d{height:10px;background:var(--deny);opacity:.4}
+
+/* compare chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.86rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+tr.hi td{background:var(--accent-soft)}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.86rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Playbook de <span>Arquitectura</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · Well-Architected, HA, DR, desacoplamiento, serverless, caché</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 PRINCIPLES -->
+<section class="lesson" data-id="principles" data-name="Principios de diseño">
+  <div class="eyebrow">Lección 1 · 8 min</div>
+  <h2>Cada pregunta del examen en realidad pregunta una de cinco cosas</h2>
+  <p class="lede">La mayoría de las preguntas SAA terminan con «MÁS rentable», «MENOR carga operativa», «altamente disponible», «más seguro» o «mejor rendimiento». Esa última frase decide la respuesta.</p>
+
+  <h3>Well-Architected Framework: 6 pilares</h3>
+  <div class="pillars">
+    <div class="pillar"><b>Excelencia operativa</b><span>Automatizar, infraestructura como código, cambios pequeños y reversibles, aprender de los fallos.</span></div>
+    <div class="pillar"><b>Seguridad</b><span>Mínimo privilegio, trazabilidad, seguridad en todas las capas, cifrado en tránsito y en reposo.</span></div>
+    <div class="pillar"><b>Fiabilidad</b><span>Recuperación automática, escalado horizontal, probar la recuperación, dejar de adivinar capacidad.</span></div>
+    <div class="pillar"><b>Eficiencia de rendimiento</b><span>Usar servicios administrados y serverless, desplegar globalmente en minutos, experimentar.</span></div>
+    <div class="pillar"><b>Optimización de costos</b><span>Pagar por lo que se usa, medir, usar el modelo más económico que se ajuste.</span></div>
+    <div class="pillar"><b>Sostenibilidad</b><span>Usar solo lo necesario, ajustar el tamaño correctamente y emplear hardware eficiente como Graviton.</span></div>
+  </div>
+
+  <h3>Principios detrás de las respuestas correctas</h3>
+  <div class="cards">
+    <div class="c"><h3>Diseñar para fallos</h3><p>Todo falla tarde o temprano. Distribuye en al menos 2 Availability Zones (AZs) y elimina puntos únicos de fallo.</p></div>
+    <div class="c"><h3>Capas sin estado (stateless)</h3><p>Guarda sesiones y archivos fuera de las instancias (ElastiCache, DynamoDB, Amazon S3, EFS). Así cualquier instancia puede reemplazarse o añadirse.</p></div>
+    <div class="c"><h3>Bajo acoplamiento</h3><p>Coloca una cola o un bus de eventos entre componentes para que una parte lenta o caída no rompa a las demás.</p></div>
+    <div class="c"><h3>Escalar horizontalmente, no verticalmente</h3><p>Varias instancias pequeñas detrás de un balanceador superan a una sola instancia grande: sin tiempo de inactividad al cambiar de tamaño y sin un punto único de fallo.</p></div>
+    <div class="c"><h3>Administrado vence a autoadministrado</h3><p>«Menor carga operativa» casi siempre significa un servicio administrado o serverless, no software que administras en EC2.</p></div>
+    <div class="c"><h3>Automatizar</h3><p>CloudFormation o CDK para infraestructura, Auto Scaling para capacidad, EventBridge + AWS Lambda / Systems Manager para respuestas automáticas.</p></div>
+  </div>
+
+  <h3>RTO y RPO</h3>
+  <div class="grid2">
+    <div class="box prose"><h3>RPO: ¿cuántos datos puedes perder?</h3><p><b>Recovery Point Objective.</b> Tiempo entre la última copia válida y el desastre. Respaldos cada 24 h → RPO de hasta 24 h. Replicación continua → segundos.</p></div>
+    <div class="box prose"><h3>RTO: ¿cuánto tiempo puedes estar fuera de servicio?</h3><p><b>Recovery Time Objective.</b> Tiempo desde el desastre hasta que vuelve el servicio. Restaurar desde respaldo → horas. Entorno en espera ya en ejecución → minutos.</p></div>
+  </div>
+  <div class="remember"><b>Menores RTO y RPO siempre cuestan más.</b> El examen busca el diseño más económico que cumpla los valores indicados. No elijas Multi-Site Active-Active cuando «4 horas» es aceptable.</div>
+</section>
+
+<!-- 2 HA -->
+<section class="lesson" data-id="ha" data-name="Alta disponibilidad">
+  <div class="eyebrow">Lección 2 · 15 min</div>
+  <h2>La aplicación web clásica de alta disponibilidad</h2>
+  <p class="lede">Route 53 → CloudFront → ALB → Auto Scaling Group en 2+ AZs → ElastiCache → RDS Multi-AZ. Archivos estáticos en Amazon S3.</p>
+
+  <h3>Simulador de fallos</h3>
+  <p class="prose">Elige tu diseño y luego provoca un fallo. Los recursos individuales se asumen ubicados en AZ-a.</p>
+  <div class="box">
+    <div class="cfg" id="haCfg"></div>
+    <div class="tg"><span class="t">Provocar un fallo</span><div class="seg" id="haFail"></div></div>
+    <div class="verdict" id="haVerdict"></div>
+    <div class="ladder" id="haLadder"></div>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>Multi-AZ vs Multi-Region</h3><p><b>Multi-AZ</b> protege contra la caída de un centro de datos y es la respuesta habitual para «alta disponibilidad». <b>Multi-Region</b> es para recuperación ante desastres, latencia global o residencia de datos, y cuesta más.</p></div>
+    <div class="c"><h3>Contenido estático</h3><p>Imágenes, CSS y JS van a Amazon S3 + CloudFront, no a los servidores web. Menor carga, más barato y más rápido.</p></div>
+    <div class="c"><h3>Archivos compartidos</h3><p>Las instancias que necesitan los mismos archivos usan EFS (Linux) o FSx (Windows), no copias en cada volumen de EBS.</p></div>
+    <div class="c"><h3>Comprobaciones de estado en todas partes</h3><p>Health checks de Route 53 entre Regions, health checks de ALB entre instancias y ELB health checks en el ASG.</p></div>
+  </div>
+</section>
+
+<!-- 3 DR -->
+<section class="lesson" data-id="dr" data-name="Recuperación ante desastres">
+  <div class="eyebrow">Lección 3 · 12 min · muy evaluado</div>
+  <h2>Cuatro estrategias de recuperación ante desastres</h2>
+  <p class="lede">De económica y lenta a costosa e instantánea. Ajusta el RTO y el RPO; se resaltará la estrategia más económica que cumple ambos.</p>
+
+  <div class="box">
+    <div class="sliders">
+      <label for="rtoR"><span>RTO: inactividad máxima <b id="rtoV"></b></span><input type="range" id="rtoR" min="0" max="5" value="3"></label>
+      <label for="rpoR"><span>RPO: pérdida máxima de datos <b id="rpoV"></b></span><input type="range" id="rpoR" min="0" max="5" value="3"></label>
+    </div>
+    <div class="dr" id="drCards"></div>
+    <p class="say" id="drSay"></p>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Estrategia</th><th>Qué se ejecuta en la Region de DR</th><th>Pasos de recuperación</th></tr></thead>
+    <tbody>
+      <tr><td>Backup &amp; Restore</td><td>Nada. Solo respaldos y AMIs copiados allí</td><td>Desplegar con IaC, restaurar datos y cambiar el DNS</td></tr>
+      <tr><td>Pilot Light</td><td>Datos críticos replicados en vivo (réplica de BD). Servidores de app apagados o no creados</td><td>Iniciar/crear servidores de app, escalar, promover la BD y cambiar el DNS</td></tr>
+      <tr><td>Warm Standby</td><td>Una copia completa del stack ejecutándose a escala reducida</td><td>Escalar horizontalmente, promover la BD y cambiar el DNS</td></tr>
+      <tr><td>Multi-Site Active-Active</td><td>Producción completa en 2+ Regions, todas recibiendo tráfico</td><td>Route 53 o Global Accelerator deja de enviar tráfico a la Region caída</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cards">
+    <div class="c"><h3>Herramientas para DR</h3><ul><li><b>AWS Backup</b>: copias entre Regions y entre cuentas</li><li><b>Aurora Global Database</b>: replicación habitualmente menor a 1 s, promoción de secundaria en cerca de un minuto</li><li><b>DynamoDB Global Tables</b>: escrituras multi-activas en varias Regions</li><li><b>S3 CRR</b>, copia de snapshots de EBS y copia de AMIs</li></ul></div>
+    <div class="c"><h3>AWS Elastic Disaster Recovery</h3><p>Replica continuamente servidores on-premises o en la nube a nivel de bloque en un área de staging de bajo costo. Lanza instancias recuperadas en minutos. RPO de segundos, RTO de minutos.</p></div>
+    <div class="c"><h3>Enrutamiento de failover</h3><p>Política failover de Route 53 con health checks, o Global Accelerator para un failover más rápido sin esperar a las cachés de DNS.</p></div>
+  </div>
+</section>
+
+<!-- 4 DECOUPLING -->
+<section class="lesson" data-id="decouple" data-name="Desacoplamiento">
+  <div class="eyebrow">Lección 4 · 15 min</div>
+  <h2>Coloca un búfer entre los componentes</h2>
+  <p class="lede">Cuando el front-end llama directamente al back-end, un pico o una caída en uno afecta a ambos. Una cola absorbe el pico y los workers se ponen al día después.</p>
+
+  <h3>Simulador de pico de tráfico</h3>
+  <div class="box">
+    <div class="tg"><span class="t">Diseño</span><div class="seg" id="qMode"></div></div>
+    <div class="sliders"><label for="qCap"><span>Los workers pueden procesar <b id="qCapV"></b></span><input type="range" id="qCap" min="60" max="320" step="20" value="120"></label></div>
+    <div class="legend"><span><i class="in"></i>Solicitudes entrantes/s</span><span><i></i>Procesadas/s</span><span id="qLeg2"></span></div>
+    <svg class="chart" id="qChart1" viewBox="0 0 640 200" role="img" aria-label="Solicitudes por segundo a lo largo del tiempo"></svg>
+    <svg class="chart" id="qChart2" viewBox="0 0 640 150" role="img" aria-label="Acumulación en cola o solicitudes fallidas a lo largo del tiempo"></svg>
+    <div class="stats" id="qStats"></div>
+    <p class="say" id="qSay"></p>
+  </div>
+
+  <h3>¿Qué servicio de mensajería elegir?</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Servicio</th><th>Modelo</th><th>Úsalo cuando</th></tr></thead>
+    <tbody>
+      <tr><td>SQS Standard</td><td>Cola, modelo pull. Entrega al menos una vez, orden de mejor esfuerzo, rendimiento casi ilimitado</td><td>Almacenar trabajo en búfer para workers; desacoplar capas</td></tr>
+      <tr><td>SQS FIFO</td><td>Cola con orden estricto y procesamiento exactamente una vez. 300 msg/s por acción (3,000 en lotes); modo de alto rendimiento para más</td><td>El orden importa: pagos, eventos de pedidos</td></tr>
+      <tr><td>SNS</td><td>Pub/sub, push a muchos suscriptores</td><td>Un evento → muchos receptores (SQS, AWS Lambda, HTTP, correo, SMS)</td></tr>
+      <tr><td>EventBridge</td><td>Bus de eventos con reglas, filtrado, programaciones, orígenes SaaS, archivo y replay</td><td>Reaccionar a eventos de AWS o SaaS; enrutar por contenido; tareas cron</td></tr>
+      <tr><td>Kinesis Data Streams</td><td>Stream ordenado por shard, replay, muchos consumidores, retención de 24 h hasta 365 días</td><td>Analítica en tiempo real, clickstreams, IoT</td></tr>
+      <tr><td>Kinesis Data Firehose</td><td>Entrega administrada, almacena en búfer y carga datos</td><td>Cargar streams a Amazon S3, Redshift, OpenSearch y Splunk sin código</td></tr>
+      <tr><td>Step Functions</td><td>Máquina de estados para flujos con reintentos, ramas, esperas y aprobación humana</td><td>Orquestar varios pasos o funciones de AWS Lambda</td></tr>
+      <tr><td>Amazon MQ</td><td>ActiveMQ / RabbitMQ administrado</td><td>Migrar aplicaciones que usan MQTT, AMQP o JMS</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cards">
+    <div class="c"><h3>Ajustes clave de SQS</h3><ul><li><b>Visibility timeout</b> (30 s por defecto, máx. 12 h): oculta el mensaje mientras un worker lo procesa. Si es muy corto = se procesa dos veces</li><li><b>Dead-Letter Queue (DLQ)</b>: tras N recepciones fallidas</li><li><b>Long polling</b> (hasta 20 s): menos respuestas vacías, menor costo</li><li><b>Delay queue</b>: hasta 15 min</li><li>Retención de 4 días por defecto, máx. 14</li></ul></div>
+    <div class="c"><h3>Patrón fan-out</h3><p>Un tópico de SNS → varias colas de SQS. Cada consumidor recibe su propia copia y trabaja a su ritmo. Usa filtrado de mensajes en SNS para enviar a cada cola solo lo que necesita.</p></div>
+    <div class="c"><h3>Escalar workers según la cola</h3><p>Auto Scaling Group con target tracking sobre una métrica personalizada: <b>backlog por instancia</b> (<code>ApproximateNumberOfMessagesVisible</code> ÷ instancias). O AWS Lambda con trigger de SQS.</p></div>
+  </div>
+</section>
+
+<!-- 5 COMPUTE -->
+<section class="lesson" data-id="compute" data-name="Serverless y contenedores">
+  <div class="eyebrow">Lección 5 · 15 min</div>
+  <h2>Elegir dónde se ejecuta el código</h2>
+  <p class="lede">Cuanto menos administras, menos flexibilidad tienes. Selecciona un requisito para ver la respuesta habitual.</p>
+
+  <div class="chips" id="cPicks"></div>
+  <div class="tablewrap"><table id="cT">
+    <thead><tr><th>Opción</th><th>Qué administras</th><th>Límites / notas</th><th>Ideal para</th></tr></thead>
+    <tbody>
+      <tr data-o="ec2"><td>EC2</td><td>SO, parches, configuración de escalado</td><td>Control total, cualquier software</td><td>Apps heredadas, SO o licencias especiales, procesos largos</td></tr>
+      <tr data-o="ecs"><td>ECS en EC2</td><td>Instancias del clúster + contenedores</td><td>Más económico a escala constante, GPU, hosts personalizados</td><td>Contenedores con control del host</td></tr>
+      <tr data-o="fargate"><td>Fargate (ECS / EKS)</td><td>Solo imagen del contenedor + CPU/memoria</td><td>Sin servidores; pago por vCPU y memoria de cada tarea</td><td>Contenedores sin administrar servidores</td></tr>
+      <tr data-o="eks"><td>EKS</td><td>Cargas de trabajo de Kubernetes (control plane administrado)</td><td>API de Kubernetes, portable</td><td>Equipos que ya usan Kubernetes</td></tr>
+      <tr data-o="lambda"><td>AWS Lambda</td><td>Solo código</td><td>Máx. 15 min, hasta 10 GB de memoria, 1,000 ejecuciones concurrentes por defecto por Region</td><td>Trabajo orientado a eventos, corto y con picos</td></tr>
+      <tr data-o="apprunner"><td>App Runner</td><td>Código fuente o imagen</td><td>Apps web y APIs con escalado y HTTPS integrados</td><td>El alojamiento más simple para apps web o APIs</td></tr>
+      <tr data-o="eb"><td>Elastic Beanstalk</td><td>Código; AWS aprovisiona EC2, ALB y ASG</td><td>Sigues viendo y puedes ajustar los recursos</td><td>Apps web clásicas, despliegue rápido</td></tr>
+    </tbody>
+  </table></div>
+  <p class="say" id="cSay"></p>
+
+  <h3>Patrones serverless</h3>
+  <div class="cards">
+    <div class="c"><h3>API serverless</h3><p>API Gateway → AWS Lambda → DynamoDB. Cognito para inicio de sesión. Escala a cero, pago por solicitud.</p></div>
+    <div class="c"><h3>Procesamiento de archivos</h3><p>Carga en Amazon S3 → evento → AWS Lambda (o SQS → AWS Lambda para búfer y reintentos) → resultados a Amazon S3 o DynamoDB.</p></div>
+    <div class="c"><h3>Sitio web estático</h3><p>Amazon S3 + CloudFront (OAC) + registro alias de Route 53 + certificado ACM en <code>us-east-1</code>.</p></div>
+    <div class="c"><h3>Tareas programadas</h3><p>EventBridge Scheduler → AWS Lambda (menos de 15 min) o tarea de ECS en Fargate (más tiempo).</p></div>
+    <div class="c"><h3>Flujo multipaso</h3><p>Step Functions coordina funciones de AWS Lambda con reintentos y manejo de errores en lugar de que unas Lambdas llamen a otras.</p></div>
+    <div class="c"><h3>Stream en tiempo real</h3><p>Kinesis Data Streams → AWS Lambda o Managed Service for Apache Flink → Amazon S3 mediante Firehose.</p></div>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>Datos clave de AWS Lambda</h3><ul><li>Timeout máximo de 15 minutos</li><li>Memoria de 128 MB a 10 GB (la CPU escala con ella)</li><li><code>/tmp</code> hasta 10 GB</li><li><b>Provisioned concurrency</b> elimina los arranques en frío (cold starts)</li><li><b>Reserved concurrency</b> limita o garantiza concurrencia a una función</li><li>Dentro de una VPC: usa RDS Proxy para bases de datos</li></ul></div>
+    <div class="c"><h3>Datos clave de API Gateway</h3><ul><li>APIs REST, HTTP (más económicas y simples) y WebSocket</li><li>Throttling, planes de uso y API keys</li><li>Caché de respuestas (APIs REST)</li><li>Endpoints edge-optimized, Regional o privados</li><li>Timeout de integración de unos 29 s por defecto</li></ul></div>
+    <div class="c"><h3>Datos clave de contenedores</h3><ul><li><b>Task role</b>: IAM Role por cada tarea de ECS</li><li>ECR almacena las imágenes</li><li>ECS Service Auto Scaling para tareas; capacity providers para hosts</li><li>Almacenamiento persistente compartido: EFS</li></ul></div>
+  </div>
+</section>
+
+<!-- 6 CACHING & DATA -->
+<section class="lesson" data-id="cache" data-name="Caché y datos">
+  <div class="eyebrow">Lección 6 · 12 min</div>
+  <h2>Haz las lecturas rápidas y económicas</h2>
+  <p class="lede">Almacena en caché en cada capa por la que pasa el usuario, desde el borde hasta la base de datos.</p>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Capa</th><th>Servicio</th><th>Qué almacena en caché</th></tr></thead>
+    <tbody>
+      <tr><td>Borde (Edge)</td><td>CloudFront</td><td>Archivos estáticos, páginas completas, respuestas de API cerca de los usuarios</td></tr>
+      <tr><td>API</td><td>Caché de API Gateway</td><td>Respuestas durante un TTL (APIs REST)</td></tr>
+      <tr><td>Aplicación</td><td>ElastiCache (Redis / Valkey / Memcached)</td><td>Resultados de consultas, sesiones, tablas de clasificación</td></tr>
+      <tr><td>DynamoDB</td><td>DAX</td><td>Lecturas en microsegundos delante de DynamoDB, sin cambios en la lógica del código</td></tr>
+      <tr><td>Base de datos relacional</td><td>Read Replicas</td><td>Descarga consultas de lectura intensiva e informes</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid2">
+    <div class="box prose"><h3>Carga diferida (lazy loading / cache-aside)</h3><p>Leer caché → fallo (miss) → leer BD → escribir en caché. Solo se almacena lo que se solicita. Los datos pueden quedar desactualizados; la primera lectura es más lenta.</p></div>
+    <div class="box prose"><h3>Write-through</h3><p>Cada escritura en la BD también actualiza la caché. Nunca está desactualizada, pero cada escritura cuesta más y datos sin uso llenan la caché. Agrega siempre un TTL en ambos casos.</p></div>
+  </div>
+  <div class="cards">
+    <div class="c"><h3>Redis / Valkey</h3><p>Replicación, failover Multi-AZ, respaldos, persistencia, conjuntos ordenados (leaderboards) y pub/sub.</p></div>
+    <div class="c"><h3>Memcached</h3><p>Sencillo, multihilo, particionado (sharding). Sin replicación ni persistencia.</p></div>
+  </div>
+
+  <h3>Multi-AZ vs Read Replicas</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>RDS Multi-AZ (instancia)</th><th>Read Replica</th></tr></thead>
+    <tbody>
+      <tr><td>Propósito</td><td>Alta disponibilidad</td><td>Escalado de lecturas (y DR si es entre Regions)</td></tr>
+      <tr><td>Replicación</td><td>Síncrona</td><td>Asíncrona</td></tr>
+      <tr><td>¿Puedes leer desde ella?</td><td class="n">No, solo standby</td><td class="y">Sí</td></tr>
+      <tr><td>Failover</td><td>Automático, mismo endpoint, unos 1–2 min</td><td>Promoción manual, nuevo endpoint</td></tr>
+      <tr><td>Ubicación</td><td>Otra AZ, misma Region</td><td>Misma AZ, otra AZ u otra Region</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Un <b>DB cluster Multi-AZ de RDS</b> (MySQL, PostgreSQL) tiene dos instancias standby legibles. Aurora siempre almacena 6 copias en 3 AZs y permite hasta 15 réplicas detrás de un reader endpoint.</p>
+
+  <div class="cards">
+    <div class="c"><h3>RDS Proxy</h3><p>Agrupa conexiones de base de datos (connection pooling). Resuelve «demasiadas conexiones» desde AWS Lambda, acelera el failover y admite autenticación con IAM.</p></div>
+    <div class="c"><h3>Datos globales</h3><p><b>Aurora Global Database</b>: una Region de escritura, lecturas rápidas entre Regions y DR. <b>DynamoDB Global Tables</b>: escritura en cualquier Region.</p></div>
+    <div class="c"><h3>Estado de sesión</h3><p>Prefiere ElastiCache o DynamoDB en lugar de sticky sessions en ALB. Así cualquier instancia puede atender a cualquier usuario.</p></div>
+  </div>
+</section>
+
+<!-- 7 GAME -->
+<section class="lesson" data-id="practice" data-name="Elige el patrón">
+  <div class="eyebrow">Lección 7 · juego</div>
+  <h2>Elige el patrón</h2>
+  <p class="lede">18 escenarios. Identifica el requisito y selecciona el servicio o la estrategia.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 8 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Cuestionario del examen">
+  <div class="eyebrow">Lección 8 · estilo examen</div>
+  <h2>Preguntas de arquitectura estilo SAA</h2>
+  <p class="lede">20 preguntas en el estilo del examen real.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Guía rápida: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación entre lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('archpb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('archpb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const seg=(el,opts,cur)=>{el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${o===cur}">${o}</button>`).join('')};
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab','principles'));
+
+  /* 2 failure simulator */
+  const CFG=[
+    {k:'asg',t:'Capa web',o:['Un solo EC2','ASG en 2 AZs']},
+    {k:'sess',t:'Sesiones de usuario',o:['En memoria de la instancia','ElastiCache / DynamoDB']},
+    {k:'nat',t:'NAT Gateways',o:['Un NAT','Uno por AZ']},
+    {k:'db',t:'Base de datos',o:['RDS Single-AZ','RDS Multi-AZ']},
+    {k:'reg',t:'Segunda Region',o:['Ninguna','Warm Standby']}
+  ];
+  const FAILS=['Nada','Cae una instancia','Caída de AZ-a','Caída de Region','Pico de tráfico 10×'];
+  const hc={asg:'Un solo EC2',sess:'En memoria de la instancia',nat:'Un NAT',db:'RDS Single-AZ',reg:'Ninguna'},hf={f:'Caída de AZ-a'};
+  function haDraw(){
+    $('#haCfg').innerHTML=CFG.map(c=>`<div class="tg"><span class="t">${c.t}</span><div class="seg" data-k="${c.k}">${c.o.map(o=>`<button type="button" aria-pressed="${hc[c.k]===o}">${o}</button>`).join('')}</div></div>`).join('');
+    seg($('#haFail'),FAILS,hf.f);
+    const asg=hc.asg!=='Un solo EC2',sess=hc.sess!=='En memoria de la instancia',nat=hc.nat==='Uno por AZ',maz=hc.db==='RDS Multi-AZ',r2=hc.reg!=='Ninguna',f=hf.f;
+    const R=[];const add=(n,s,t)=>R.push([n,s,t]);
+    if(f==='Caída de Region'){
+      add('Route 53',r2?'ok':'ok',r2?'El health check falla y el DNS apunta a la Region 2':'El DNS sigue funcionando, pero no hay adónde enviar a los usuarios');
+      ['ALB','Capa web','Base de datos'].forEach(n=>add(n,r2?'ok':'down',r2?(n==='Base de datos'?'Promueve la réplica en la Region 2':'La copia de la Region 2 escala y atiende el tráfico'):'Toda la Region dejó de responder'));
+      add('Sesiones de usuario',r2?'warn':'down',r2?'Las sesiones de la Region 1 se pierden salvo que se repliquen (ej. DynamoDB Global Tables)':'Se perdieron junto con la Region');
+    } else {
+      add('Route 53','ok','Servicio global, siempre respondiendo');
+      add('ALB',f==='Caída de AZ-a'?'ok':'ok',f==='Caída de AZ-a'?'Abarca varias AZs; deja de enviar tráfico a AZ-a':'Distribuye el tráfico entre los targets saludables');
+      if(f==='Cae una instancia')add('Capa web',asg?'ok':'down',asg?'El health check del ALB la retira; el ASG lanza un reemplazo':'El único servidor se cayó');
+      else if(f==='Caída de AZ-a')add('Capa web',asg?'ok':'down',asg?'Las instancias en AZ-b siguen atendiendo; el ASG lanza más en AZ-b':'El único servidor estaba en AZ-a');
+      else if(f==='Pico de tráfico 10×')add('Capa web',asg?'ok':'down',asg?'Escala horizontalmente hasta el tamaño máximo':'Un solo servidor sobrecargado: timeouts y errores');
+      else add('Capa web','ok',asg?'Instancias en 2 AZs detrás del ALB':'Una sola instancia, punto único de fallo');
+      const lost=(f==='Cae una instancia'||f==='Caída de AZ-a')&&asg;
+      add('Sesiones de usuario',sess?'ok':lost?'warn':'ok',sess?'Almacenadas fuera de las instancias, cualquier servidor atiende a cualquier usuario':lost?(f==='Caída de AZ-a'?'Cerca de la mitad de los usuarios pierden su sesión':'Los usuarios de la instancia caída pierden su sesión'):'Almacenadas en memoria de la instancia: bien hasta que una instancia falle');
+      add('NAT / salida a internet',f==='Caída de AZ-a'&&!nat?'warn':'ok',f==='Caída de AZ-a'?(nat?'AZ-b tiene su propio NAT Gateway':'El único NAT estaba en AZ-a; AZ-b no puede alcanzar APIs externas'):(nat?'Un NAT Gateway por AZ':'Un solo NAT Gateway, en AZ-a'));
+      if(f==='Caída de AZ-a')add('Base de datos',maz?'ok':'down',maz?'Failover automático hacia el standby en AZ-b (unos 1–2 min)':'La base de datos Single-AZ estaba en AZ-a');
+      else if(f==='Pico de tráfico 10×')add('Base de datos','warn','Muchas más lecturas. Agrega ElastiCache o Read Replicas');
+      else add('Base de datos','ok',maz?'Standby síncrono en AZ-b':'Una sola instancia en AZ-a');
+    }
+    const worst=R.some(r=>r[1]==='down')?'down':R.some(r=>r[1]==='warn')?'warn':'ok';
+    const label={ok:'ACTIVO',warn:'DEGRADADO',down:'CAÍDO'}[worst];
+    const why=worst==='ok'?(f==='Nada'?'Funcionando normalmente. Ahora provoca un fallo.':'Tu diseño sobrevive a este fallo.'):worst==='warn'?'Los usuarios notan un impacto, pero la aplicación sigue funcionando.':'Los usuarios no pueden usar la aplicación. Corrige las filas en rojo.';
+    const v=$('#haVerdict');v.className='verdict '+worst;v.innerHTML=`<span class="big">${label}</span><span class="why">${why}</span>`;
+    $('#haLadder').innerHTML=R.map(r=>`<div class="lrow ${r[1]}"><span class="nm">${r[0]}</span><span class="st ${r[1]}">${{ok:'OK',warn:'AVISO',down:'CAÍDO'}[r[1]]}</span><span class="nt">${r[2]}</span></div>`).join('');
+  }
+  $('#haCfg').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;hc[b.parentNode.dataset.k]=b.textContent;haDraw()});
+  $('#haFail').addEventListener('click',e=>{const b=e.target.closest('button');if(b){hf.f=b.textContent;haDraw()}});
+  haDraw();
+
+  /* 3 DR */
+  const TL=['casi cero','1 minuto','15 minutos','4 horas','24 horas','3 días'];
+  const DR=[
+    {n:'Backup & Restore',c:'$',rt:'RPO/RTO: horas',p:'Respalda datos y AMIs en la Region de DR. Reconstruye todo después del desastre.'},
+    {n:'Pilot Light',c:'$$',rt:'RPO: segundos–minutos · RTO: decenas de minutos',p:'Los datos se replican en vivo. El resto permanece apagado hasta que se necesite.'},
+    {n:'Warm Standby',c:'$$$',rt:'RPO: segundos · RTO: minutos',p:'Se ejecuta una copia pequeña pero completa. Escálala y redirige el tráfico.'},
+    {n:'Multi-Site Active-Active',c:'$$$$',rt:'RPO/RTO: casi cero',p:'Producción completa en dos o más Regions al mismo tiempo.'}
+  ];
+  function dr(){
+    const rto=+$('#rtoR').value,rpo=+$('#rpoR').value;$('#rtoV').textContent=TL[rto];$('#rpoV').textContent=TL[rpo];
+    const byRto=rto===0?3:rto===1?2:rto===2?2:rto===3?1:0;
+    const byRpo=rpo===0?3:rpo<=2?1:0;
+    const pick=Math.max(byRto,byRpo);
+    $('#drCards').innerHTML=DR.map((d,i)=>`<div class="drc ${i===pick?'pick':i>pick?'over':'under'}"><h3>${d.n}</h3><span class="cost">${d.c}</span><p>${d.p}</p><span class="rt">${d.rt}</span></div>`).join('');
+    const why=byRto>=byRpo?`Un RTO de ${TL[rto]} fija el requisito.`:`Un RPO de ${TL[rpo]} exige replicación continua.`;
+    $('#drSay').innerHTML=`<b>${DR[pick].n}</b><br>${why} ${pick<3?'Cualquier opción a la derecha también funciona, pero cuesta más. El examen busca la más económica que cumpla ambos objetivos.':'Solo Multi-Site Active-Active se acerca a cero tiempo de inactividad y cero pérdida de datos.'}`;
+  }
+  ['#rtoR','#rpoR'].forEach(id=>$(id).addEventListener('input',dr));dr();
+
+  /* 4 queue sim */
+  let qm='Llamadas directas';
+  function qsim(){
+    seg($('#qMode'),['Llamadas directas','Cola SQS'],qm);
+    const cap=+$('#qCap').value;$('#qCapV').textContent=cap+' req/s';
+    const T=90,inc=[],out=[],side=[];let b=0,drop=0,maxB=0,drain=null;
+    for(let t=0;t<T;t++){const i=(t>=10&&t<30)?300:60;inc.push(i);
+      if(qm==='Llamadas directas'){const o=Math.min(i,cap);out.push(o);side.push(i-o);drop+=i-o}
+      else{const a=b+i,o=Math.min(a,cap);b=a-o;out.push(o);side.push(b);maxB=Math.max(maxB,b);if(t>=30&&b===0&&drain===null)drain=t}}
+    const W=640,L=44,Rr=10;
+    const x=t=>L+(W-L-Rr)*t/(T-1);
+    function axes(H,top,bot,max,ticks,unit){let g='';ticks.forEach(v=>{const y=top+(H-top-bot)*(1-v/max);g+=`<line class="ax" x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}"/><text class="lbl" x="${L-6}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`});[0,15,30,45,60,75,89].forEach(t=>{g+=`<text class="lbl" x="${x(t)}" y="${H-4}" text-anchor="middle">${t}s</text>`});return g}
+    const H1=200,top=10,bot=22,M1=320,y1=v=>top+(H1-top-bot)*(1-v/M1);
+    const path=a=>a.map((v,t)=>(t?'L':'M')+x(t).toFixed(1)+' '+y1(v).toFixed(1)).join(' ');
+    $('#qChart1').innerHTML=axes(H1,top,bot,M1,[0,100,200,300])+`<path class="ln-in" d="${path(inc)}"/><path class="ln-out" d="${path(out)}"/>`;
+    const qMax=Math.max(1000,Math.ceil(maxB/1000)*1000),H2=150,M2=qm==='Llamadas directas'?300:qMax,ticks=qm==='Llamadas directas'?[0,100,200,300]:Array.from({length:qMax/1000+1},(_,i)=>i*1000),y2=v=>top+(H2-top-bot)*(1-v/M2);
+    const area='M'+x(0)+' '+y2(0)+' '+side.map((v,t)=>'L'+x(t).toFixed(1)+' '+y2(v).toFixed(1)).join(' ')+' L'+x(T-1)+' '+y2(0)+' Z';
+    $('#qChart2').innerHTML=axes(H2,top,bot,M2,ticks)+`<path class="${qm==='Llamadas directas'?'ar-d':'ar-q'}" d="${area}"/>`;
+    $('#qLeg2').innerHTML=qm==='Llamadas directas'?'<i class="d"></i>Solicitudes fallidas/s (gráfica inferior)':'<i class="q"></i>Mensajes esperando en cola (gráfica inferior)';
+    if(qm==='Llamadas directas'){
+      $('#qStats').innerHTML=`<div class="stat"><div class="v">${fmt(drop)}</div><div class="k">Solicitudes fallidas</div></div><div class="stat"><div class="v">0</div><div class="k">Mensajes en espera</div></div>`;
+      $('#qSay').innerHTML=drop?`<b>Se perdieron ${fmt(drop)} solicitudes.</b> Durante el pico el back-end no da abasto y los usuarios reciben errores. Alto acoplamiento: una parte lenta rompe toda la cadena.`:'<b>Sin errores</b>, pero solo porque los workers están dimensionados para el pico y permanecen inactivos el resto del tiempo.';
+    } else {
+      $('#qStats').innerHTML=`<div class="stat"><div class="v">0</div><div class="k">Solicitudes fallidas</div></div><div class="stat"><div class="v">${fmt(maxB)}</div><div class="k">Profundidad máxima de cola</div></div><div class="stat"><div class="v">${drain===null?(maxB?'> 90 s':'—'):drain+' s'}</div><div class="k">Cola vacía nuevamente en</div></div>`;
+      $('#qSay').innerHTML=maxB?`<b>No se perdió nada.</b> La cola retiene hasta ${fmt(maxB)} mensajes y los workers se ponen al día${drain!==null?' a los '+drain+' s':' después'}. Escala los workers según la profundidad de la cola para drenarla más rápido.`:'<b>No se perdió nada</b> ni hubo acumulación: los workers mantienen el ritmo incluso en el pico.';
+    }
+  }
+  $('#qMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){qm=b.textContent;qsim()}});
+  $('#qCap').addEventListener('input',qsim);qsim();
+
+  /* 5 compute picker */
+  const CP=[
+    ['Ejecutar código durante 2 segundos cuando llega un archivo a Amazon S3','lambda','AWS Lambda: orientado a eventos, corto, pago por invocación.'],
+    ['Una tarea que corre 2 horas cada noche dentro de un contenedor','fargate','Tarea de Fargate iniciada por EventBridge Scheduler. AWS Lambda tiene límite de 15 minutos.'],
+    ['Contenedores, pero sin servidores que administrar','fargate','ECS (o EKS) sobre Fargate.'],
+    ['El equipo ya usa Kubernetes y busca portabilidad','eks','EKS. Agrega perfiles de Fargate para evitar administrar nodos.'],
+    ['Una aplicación heredada necesita un SO específico y un agente con licencia','ec2','EC2: control completo del sistema operativo.'],
+    ['Contenedores que necesitan GPUs, lo más económico a gran escala constante','ecs','ECS sobre instancias EC2 (con Reserved Instances o Savings Plans).'],
+    ['Desplegar una app web rápidamente; AWS debe crear el ALB y el ASG','eb','Elastic Beanstalk.'],
+    ['La forma más sencilla de ejecutar una API web en contenedor con HTTPS y autoescalado','apprunner','App Runner.']
+  ];
+  $('#cPicks').innerHTML=CP.map((p,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join('');
+  function cpick(i){$('#cPicks').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));document.querySelectorAll('#cT tbody tr').forEach(r=>r.classList.toggle('hi',r.dataset.o===CP[i][1]));$('#cSay').innerHTML='<b>Respuesta:</b> '+CP[i][2]}
+  $('#cPicks').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)cpick(+b.dataset.i)});cpick(0);
+
+  /* 7 game */
+  const SVC=['Backup & Restore','Pilot Light','Warm Standby','Multi-Site Active-Active','SQS','SQS FIFO','SNS + SQS fan-out','EventBridge','Kinesis Data Streams','Step Functions','AWS Lambda','Fargate','ElastiCache','DAX','Read Replicas','RDS Multi-AZ','RDS Proxy','Aurora Global Database'];
+  const G=[
+    ['RTO de 24 horas, RPO de 12 horas, al menor costo.','Backup & Restore','Tiempos de horas son aceptables, bastan respaldos.'],
+    ['RTO de 1 hora. Los datos deben replicarse en vivo, pero los servidores de app pueden quedar apagados para ahorrar dinero.','Pilot Light','Datos críticos en vivo, el resto apagado.'],
+    ['RTO de pocos minutos. Una copia a escala reducida de todo el stack puede ejecutarse todo el tiempo.','Warm Standby','Stack pequeño pero completo en ejecución.'],
+    ['Cero tiempo de inactividad incluso si cae una Region completa.','Multi-Site Active-Active','Ambas Regions atienden tráfico.'],
+    ['Los pedidos llegan más rápido de lo que la capa de procesamiento puede atender durante ofertas.','SQS','Almacena en búfer y deja que los workers se pongan al día.'],
+    ['Las transacciones bancarias deben procesarse exactamente una vez y en orden.','SQS FIFO','Orden estricto + procesamiento exactamente una vez.'],
+    ['Un evento de pedido debe llegar de forma independiente a facturación, envíos y analítica.','SNS + SQS fan-out','Un mensaje, varias colas.'],
+    ['Reaccionar a cambios de estado de EC2 y a eventos de un socio SaaS, enrutados por contenido.','EventBridge','Bus de eventos con reglas y orígenes SaaS.'],
+    ['Clickstream de millones de usuarios, analítica en tiempo real y reproducción (replay) de 7 días.','Kinesis Data Streams','Stream ordenado y reproducible.'],
+    ['Cinco pasos en AWS Lambda con reintentos, bifurcaciones y aprobación humana.','Step Functions','Orquestación de flujos de trabajo.'],
+    ['Redimensionar imágenes en segundos al subirlas, sin servidores.','AWS Lambda','Orientado a eventos y de corta duración.'],
+    ['Contenedores sin administrar hosts EC2.','Fargate','Contenedores serverless.'],
+    ['Consultas repetidas de productos sobrecargan RDS. Agregar caché de microsegundos a milisegundos.','ElastiCache','Caché a nivel de aplicación para RDS.'],
+    ['Las lecturas de DynamoDB necesitan latencia de microsegundos con cambios mínimos de código.','DAX','Caché en memoria para DynamoDB.'],
+    ['Las consultas de informes ralentizan la base de datos de producción.','Read Replicas','Descarga las lecturas.'],
+    ['La base de datos debe hacer failover automático si falla una AZ.','RDS Multi-AZ','Standby síncrono con failover automático.'],
+    ['Miles de invocaciones de AWS Lambda abren demasiadas conexiones a la base de datos.','RDS Proxy','Agrupación de conexiones (connection pooling).'],
+    ['Una BD relacional debe ofrecer lecturas rápidas en 3 Regions y recuperarse en cerca de un minuto si falla la Region primaria.','Aurora Global Database','Replicación menor a 1 s y promoción rápida.']
+  ];
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=15?'Muy bien. Ya mapeas los requisitos con sus patrones.':'Repasa las Lecciones 3–6 y vuelve a jugar.'}</p><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntaje ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* 8 quiz */
+  const Q=[
+    {q:'Una aplicación web se ejecuta en una sola instancia EC2. La empresa quiere que sea altamente disponible con la MENOR carga operativa.',o:['Tomar AMIs diarias','Ejecutar instancias en un Auto Scaling Group en varias AZs detrás de un ALB','Usar un tipo de instancia más grande','Agregar una segunda instancia en la misma AZ con una Elastic IP'],c:1,e:'ASG Multi-AZ + ALB elimina el punto único de fallo y reemplaza instancias fallidas automáticamente.'},
+    {q:'Los usuarios pierden su sesión cada vez que se termina una instancia en un Auto Scaling Group. ¿Qué soluciona esto?',o:['Habilitar únicamente sticky sessions','Almacenar los datos de sesión en ElastiCache o DynamoDB','Aumentar el tamaño mínimo del ASG','Usar instancias más grandes'],c:1,e:'Haz la capa stateless sacando las sesiones de la memoria de la instancia.'},
+    {q:'Instancias privadas en dos AZs usan un único NAT Gateway en AZ-a. ¿Qué mejora la disponibilidad?',o:['Una instancia NAT en AZ-a','Un NAT Gateway en cada AZ, con cada subred privada enrutando hacia el NAT de su propia AZ','Un segundo Internet Gateway','Una conexión de VPC Peering'],c:1,e:'Los NAT Gateways son zonales. Uno por AZ elimina la dependencia de AZ-a.'},
+    {q:'Una empresa necesita un RTO de 24 horas y un RPO de 24 horas en una Region de DR al MENOR costo.',o:['Multi-Site Active-Active','Warm Standby','Pilot Light','Backup & Restore'],c:3,e:'Objetivos amplios → la estrategia más económica.'},
+    {q:'Una empresa necesita un RTO inferior a 1 hora. Su base de datos debe replicarse continuamente, pero los servidores de aplicación no deben ejecutarse en la Region de DR hasta ser necesarios.',o:['Backup & Restore','Pilot Light','Warm Standby','Multi-Site Active-Active'],c:1,e:'Pilot Light: datos en vivo, cómputo apagado hasta el desastre.'},
+    {q:'Una aplicación crítica para el negocio necesita un RTO de pocos minutos. Se puede ejecutar una copia a escala reducida pero completamente funcional en otra Region.',o:['Pilot Light','Warm Standby','Backup & Restore','Una sola Region con Multi-AZ'],c:1,e:'Warm Standby = stack pequeño pero completo que escala durante el failover.'},
+    {q:'Un front-end envía pedidos directamente a una capa de procesamiento. Durante ventas promocionales, la capa de procesamiento se satura y se pierden pedidos.',o:['Usar instancias más grandes','Colocar una cola SQS entre ambas capas y escalar los workers según la profundidad de la cola','Usar SNS para enviar pedidos','Agregar una Read Replica'],c:1,e:'La cola absorbe el pico en búfer y no se pierde ningún pedido.'},
+    {q:'Los mensajes deben procesarse exactamente en el orden en que se enviaron y sin duplicados.',o:['SQS Standard','SQS FIFO','SNS Standard','Kinesis Data Firehose'],c:1,e:'FIFO = orden estricto + procesamiento exactamente una vez.'},
+    {q:'Un evento de «pedido realizado» debe ser procesado de forma independiente por los servicios de facturación, inventario y correo electrónico.',o:['Una cola SQS compartida por los tres','Un tópico SNS con una cola SQS para cada servicio','Tres funciones de AWS Lambda llamándose entre sí','Un stream de Kinesis Data Firehose'],c:1,e:'Fan-out: cada servicio recibe su propia copia y trabaja a su propio ritmo.'},
+    {q:'Los workers a veces procesan el mismo mensaje de SQS dos veces porque el procesamiento tarda más de lo esperado.',o:['Aumentar el visibility timeout','Habilitar long polling','Reducir el periodo de retención','Usar una delay queue'],c:0,e:'Si el procesamiento dura más que el visibility timeout, el mensaje vuelve a hacerse visible.'},
+    {q:'Los mensajes que fallan repetidamente impiden investigar otros mensajes. ¿Qué debe agregarse?',o:['Una Dead-Letter Queue (DLQ)','Un periodo de retención más largo','Long polling','Filtrado en SNS'],c:0,e:'Después de maxReceiveCount, los mensajes pasan a la DLQ para su análisis.'},
+    {q:'Un trabajo de procesamiento de video dura unas 2 horas en un contenedor y debe ejecutarse sin administrar servidores.',o:['AWS Lambda','ECS en Fargate','EC2 Spot Instances en un ASG','API Gateway'],c:1,e:'AWS Lambda tiene un máximo de 15 minutos; Fargate ejecuta contenedores sin servidores.'},
+    {q:'Un flujo de pedidos tiene varios pasos con reintentos, manejo de errores y un paso de aprobación manual.',o:['Funciones de AWS Lambda llamándose entre sí','AWS Step Functions','SQS FIFO','EventBridge Scheduler'],c:1,e:'Step Functions orquesta pasos, reintentos y esperas.'},
+    {q:'Datos de clickstream en tiempo real deben ser analizados por varias aplicaciones y poder reproducirse durante 7 días.',o:['SQS Standard','Kinesis Data Streams','SNS','Amazon MQ'],c:1,e:'Kinesis conserva registros ordenados para replay y múltiples consumidores.'},
+    {q:'Una base de datos RDS está sobrecargada por consultas de lectura idénticas y repetitivas. ¿Qué reduce la carga con el MENOR cambio en la base de datos?',o:['Habilitar Multi-AZ','Agregar ElastiCache delante de la base de datos','Cambiar a un tipo de instancia más grande','Usar SQS'],c:1,e:'Almacenar en caché lecturas repetidas descarga la BD. El standby de Multi-AZ no atiende lecturas.'},
+    {q:'Una aplicación basada en DynamoDB necesita latencia de lectura en microsegundos para elementos muy consultados.',o:['ElastiCache Memcached','DynamoDB Accelerator (DAX)','RDS Read Replicas','CloudFront'],c:1,e:'DAX es la caché en memoria creada específicamente para DynamoDB.'},
+    {q:'Las consultas de informes ralentizan una base de datos RDS for MySQL de producción. Los informes toleran datos ligeramente desactualizados.',o:['Habilitar Multi-AZ y consultar el standby','Crear una Read Replica y apuntar los informes a ella','Aumentar los IOPS del almacenamiento','Usar RDS Proxy'],c:1,e:'Las Read Replicas atienden lecturas (asíncronas). La instancia standby de Multi-AZ no es legible.'},
+    {q:'Las funciones de AWS Lambda agotan el límite de conexiones de la base de datos durante picos de tráfico.',o:['Aumentar la memoria de AWS Lambda','Usar RDS Proxy','Agregar una Read Replica','Usar provisioned concurrency'],c:1,e:'RDS Proxy agrupa y reutiliza conexiones.'},
+    {q:'Una aplicación global necesita una base de datos relacional con lecturas de baja latencia en varias Regions y failover regional rápido.',o:['RDS Multi-AZ','Aurora Global Database','DynamoDB con DAX','Snapshots de RDS entre Regions'],c:1,e:'Aurora Global Database: retardo típico menor a 1 s y promoción en cerca de un minuto.'},
+    {q:'Una empresa quiere replicar servidores on-premises hacia AWS continuamente y recuperarlos en minutos durante un desastre.',o:['AWS Backup','AWS Elastic Disaster Recovery','AWS DataSync','S3 Cross-Region Replication'],c:1,e:'Elastic Disaster Recovery: replicación a nivel de bloque y arranque en minutos.'}
+  ];
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en patrones de arquitectura.':pct>=65?'Cerca. Apunta a 75–80%. Repite las que fallaste.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir cuestionario</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s0=Q[qi],n=s0.o.length,rot=(qi*3)%n,s={q:s0.q,e:s0.e,o:s0.o.map((_,j)=>s0.o[(j+rot)%n]),c:(s0.c-rot+n)%n};
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntaje ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  const C=[
+    ['«Menor carga operativa»','Servicio administrado / serverless'],['Alta disponibilidad','Multi-AZ (ASG + ALB, RDS Multi-AZ)'],['Sobrevivir a caída de Region','Multi-Region + failover de Route 53'],['Pérdida de sesiones al caer instancia','Sesiones en ElastiCache / DynamoDB'],['NAT como punto único de fallo','Un NAT Gateway por AZ'],['Contenido estático','Amazon S3 + CloudFront'],
+    ['RTO/RPO en horas, más barato','Backup & Restore'],['Datos en vivo, cómputo apagado','Pilot Light'],['Copia completa pequeña activa, minutos','Warm Standby'],['RTO/RPO casi cero','Multi-Site Active-Active'],['Replicar servidores, recuperar en minutos','Elastic Disaster Recovery'],
+    ['Absorber picos, desacoplar capas','SQS'],['Orden estricto, exactamente una vez','SQS FIFO'],['Un evento → muchos consumidores','SNS + SQS fan-out'],['Enrutar eventos AWS/SaaS por contenido','EventBridge'],['Stream en tiempo real, replay','Kinesis Data Streams'],['Cargar streams a S3/Redshift','Kinesis Data Firehose'],['Flujo multipaso con reintentos','Step Functions'],['Procesamiento duplicado en SQS','Subir el visibility timeout'],['Mensajes problemáticos repetidos','Dead-Letter Queue (DLQ)'],['Menos recepciones vacías','Long polling'],['Escalar workers según la cola','Métrica de backlog por instancia'],
+    ['Código corto orientado a eventos','AWS Lambda (≤ 15 min)'],['Tarea larga en contenedor sin servidores','ECS en Fargate'],['Kubernetes','EKS'],['Despliegue rápido de app web','Elastic Beanstalk / App Runner'],['Cold starts de AWS Lambda','Provisioned concurrency'],
+    ['Lecturas repetidas a BD','ElastiCache'],['DynamoDB en microsegundos','DAX'],['Informes ralentizan la BD','Read Replicas'],['Failover automático de BD','RDS Multi-AZ'],['Demasiadas conexiones a BD','RDS Proxy'],['BD relacional global','Aurora Global Database'],['Escrituras Multi-Region, NoSQL','DynamoDB Global Tables']
+  ];
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,710 @@
+[
+  {
+    "id": "02-1",
+    "q": "Una aplicación que se ejecuta en instancias Amazon EC2 necesita acceder a objetos en un bucket de Amazon S3. ¿Cuál es la forma MÁS segura de otorgar este acceso?",
+    "options": {
+      "A": "Crear un IAM User con acceso programático y almacenar las access keys en la instancia EC2",
+      "B": "Crear un IAM Role con permisos de S3 y adjuntarlo a la instancia EC2",
+      "C": "Hacer público el bucket de S3 y permitir el acceso anónimo",
+      "D": "Utilizar las credenciales de la cuenta root en la instancia EC2"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los IAM Roles proporcionan credenciales de seguridad temporales que rotan automáticamente\n• No es necesario administrar ni incrustar credenciales a largo plazo\n• Es el enfoque más seguro y recomendado por AWS\n• Opción A: Las access keys son credenciales a largo plazo y representan un riesgo de seguridad si se exponen\n• Opción C: Infringe las mejores prácticas de seguridad\n• Opción D: Nunca utilices credenciales root para aplicaciones\n• Mejor práctica: Utiliza siempre IAM Roles para instancias EC2",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Los IAM Roles proporcionan credenciales de seguridad temporales que rotan automáticamente.",
+      "No es necesario administrar ni incrustar credenciales a largo plazo.",
+      "Es el enfoque más seguro y recomendado por AWS.",
+      "Mejor práctica: Utiliza siempre IAM Roles para instancias EC2."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Las access keys son credenciales a largo plazo y representan un riesgo de seguridad si se exponen."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Infringe las mejores prácticas de seguridad."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Nunca utilices credenciales root para aplicaciones."
+      }
+    ]
+  },
+  {
+    "id": "02-2",
+    "q": "Una empresa necesita otorgar acceso temporal a auditores externos para revisar registros de CloudTrail en S3. El acceso debe expirar después de 7 días. ¿Cuál es la MEJOR solución?",
+    "options": {
+      "A": "Crear IAM Users para los auditores y eliminarlos después de 7 días",
+      "B": "Crear IAM Roles y proporcionar a los auditores credenciales de seguridad temporales usando AWS STS",
+      "C": "Compartir las credenciales de la cuenta root durante 7 días",
+      "D": "Crear una S3 pre-signed URL válida durante 7 días"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS STS (Security Token Service) genera credenciales temporales\n• Los IAM Roles pueden ser asumidos por usuarios externos mediante federación\n• Las credenciales expiran automáticamente según la duración de la sesión\n• Opción A: Requiere eliminación manual, lo que genera sobrecarga operativa\n• Opción C: Nunca compartas credenciales root\n• Opción D: Las pre-signed URLs funcionan, pero los IAM Roles ofrecen una solución más completa\n• Mejor opción para acceso temporal: STS con IAM Roles",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "AWS STS (Security Token Service) genera credenciales temporales.",
+      "Los IAM Roles pueden ser asumidos por usuarios externos mediante federación.",
+      "Las credenciales expiran automáticamente según la duración de la sesión.",
+      "Mejor opción para acceso temporal: STS con IAM Roles."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Requiere eliminación manual, lo que genera sobrecarga operativa."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Nunca compartas credenciales root."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Las pre-signed URLs funcionan, pero los IAM Roles ofrecen una solución más completa."
+      }
+    ]
+  },
+  {
+    "id": "02-3",
+    "q": "Un arquitecto de soluciones está escribiendo una IAM Policy para denegar el acceso a todos los buckets de S3 excepto a un bucket específico llamado \"production-data\". ¿Qué elemento de política se debe utilizar?\n\n```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:*\",\n      \"Resource\": [\n        \"arn:aws:s3:::production-data\",\n        \"arn:aws:s3:::production-data/*\"\n      ]\n    },\n    {\n      \"Effect\": \"Deny\",\n      \"Action\": \"s3:*\",\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringNotEquals\": {\n          \"s3:ResourceAccount\": \"${aws:PrincipalAccount}\"\n        }\n      }\n    }\n  ]\n}\n```\n\n¿Cuál es el enfoque correcto?",
+    "options": {
+      "A": "Usar el efecto Allow únicamente para el bucket específico",
+      "B": "Usar el efecto Deny para todos los buckets excepto ese",
+      "C": "Usar Allow para el bucket específico junto con el Deny implícito para los demás",
+      "D": "Usar una política basada en recursos (resource-based policy) en el bucket de S3"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• IAM aplica un Deny predeterminado para todas las acciones que no estén explícitamente permitidas\n• Permite explícitamente el acceso al bucket \"production-data\"\n• Todos los demás buckets quedan denegados de forma implícita\n• No es necesaria una declaración explícita de Deny para los demás buckets\n• Lógica de evaluación de IAM: Explicit Deny > Allow > Implicit Deny\n• Política más simple: solo permitir (Allow) el bucket específico\nPolítica correcta:",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "IAM aplica un Deny predeterminado para todas las acciones que no estén explícitamente permitidas.",
+      "Permite explícitamente el acceso al bucket \"production-data\".",
+      "Todos los demás buckets quedan denegados de forma implícita.",
+      "No es necesaria una declaración explícita de Deny para los demás buckets.",
+      "Lógica de evaluación de IAM: Explicit Deny > Allow > Implicit Deny.",
+      "Política más simple: solo permitir (Allow) el bucket específico.",
+      "Política correcta:."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-4",
+    "q": "Una empresa tiene el requisito de que todos los IAM Users deben usar Multi-Factor Authentication (MFA) antes de poder eliminar cualquier objeto de S3. ¿Cómo se puede hacer cumplir esto?",
+    "options": {
+      "A": "Habilitar MFA Delete en el bucket de S3",
+      "B": "Crear una IAM Policy con una condición que requiera MFA",
+      "C": "Usar AWS Organizations Service Control Policies",
+      "D": "Configurar una S3 bucket policy para requerir MFA"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• La condición de IAM Policy `aws:MultiFactorAuthPresent` exige el uso de MFA\n• Se puede aplicar a acciones específicas como `s3:DeleteObject`",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "La condición de IAM Policy `aws:MultiFactorAuthPresent` exige el uso de MFA.",
+      "Se puede aplicar a acciones específicas como `s3:DeleteObject`."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-5",
+    "q": "Un equipo de desarrollo necesita acceso de solo lectura a todas las instancias EC2, pero el acceso de escritura solo debe otorgarse durante el horario laboral (9 AM - 5 PM). ¿Cómo se puede implementar esto?",
+    "options": {
+      "A": "Usar condiciones basadas en tiempo en una IAM Policy",
+      "B": "Adjuntar y desadjuntar políticas manualmente durante el horario laboral",
+      "C": "Usar AWS Lambda para modificar IAM Policies según la hora",
+      "D": "Crear dos IAM Groups separados y mover a los usuarios entre ellos"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• IAM admite condiciones basadas en tiempo mediante `aws:CurrentTime`\n• Permite especificar rangos de fecha y hora para la evaluación de la política",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "IAM admite condiciones basadas en tiempo mediante `aws:CurrentTime`.",
+      "Permite especificar rangos de fecha y hora para la evaluación de la política."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-6",
+    "q": "Una empresa desea permitir que los usuarios cambien sus propias contraseñas y nada más. ¿Qué AWS managed policy se debe adjuntar?",
+    "options": {
+      "A": "IAMFullAccess",
+      "B": "IAMUserChangePassword",
+      "C": "IAMReadOnlyAccess",
+      "D": "PowerUserAccess"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• `IAMUserChangePassword` es una AWS managed policy para el cambio de contraseña de autoservicio\n• Sigue el principio de mínimo privilegio\n• Permite a los usuarios administrar únicamente sus propias contraseñas\n• Opción A: Demasiado permisiva, otorga acceso completo a IAM\n• Opción C: Solo lectura, no permite cambiar contraseñas\n• Opción D: Otorga acceso casi completo excepto a IAM\nAlternativa: Crear una política personalizada:",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Sigue el principio de mínimo privilegio.",
+      "Permite a los usuarios administrar únicamente sus propias contraseñas.",
+      "Alternativa: Crear una política personalizada:."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Demasiado permisiva, otorga acceso completo a IAM."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Solo lectura, no permite cambiar contraseñas."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Otorga acceso casi completo excepto a IAM."
+      }
+    ]
+  },
+  {
+    "id": "02-7",
+    "q": "Una organización tiene múltiples cuentas de AWS y desea administrar los permisos de forma centralizada en todas las cuentas. ¿Cuál es la MEJOR solución?",
+    "options": {
+      "A": "Crear IAM Policies idénticas en cada cuenta",
+      "B": "Usar AWS Organizations con Service Control Policies (SCPs)",
+      "C": "Usar IAM Roles en cada cuenta",
+      "D": "Compartir IAM Users entre cuentas"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las Service Control Policies (SCPs) establecen límites máximos de permisos para cuentas completas de AWS\n• Se aplican a nivel de organización, OU o cuenta\n• Se administran de forma centralizada desde la cuenta maestra/de administración (management account)\n• Definen los permisos máximos disponibles; aún se necesitan IAM Policies individuales\n• Opción A: No es centralizada y resulta difícil de mantener\n• Opción C: Los roles facilitan el acceso entre cuentas, pero no administran permisos de forma centralizada\n• Opción D: Los IAM Users no se pueden compartir entre cuentas\nEjemplo de SCP (Denegar todas las Regions excepto `us-east-1`):",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Las Service Control Policies (SCPs) establecen límites máximos de permisos para cuentas completas de AWS.",
+      "Se aplican a nivel de organización, OU o cuenta.",
+      "Se administran de forma centralizada desde la cuenta maestra/de administración (management account).",
+      "Definen los permisos máximos disponibles; aún se necesitan IAM Policies individuales.",
+      "Ejemplo de SCP (Denegar todas las Regions excepto `us-east-1`):."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "No es centralizada y resulta difícil de mantener."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Los roles facilitan el acceso entre cuentas, pero no administran permisos de forma centralizada."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Los IAM Users no se pueden compartir entre cuentas."
+      }
+    ]
+  },
+  {
+    "id": "02-8",
+    "q": "Una empresa utiliza SAML 2.0 para permitir que los empleados accedan a AWS utilizando sus credenciales corporativas de Active Directory. ¿Qué tipo de acceso es este?",
+    "options": {
+      "A": "Acceso de IAM User",
+      "B": "Acceso de cuenta root",
+      "C": "Acceso federado (Federated access)",
+      "D": "Acceso programático"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• La federación permite a los usuarios acceder a AWS utilizando credenciales corporativas existentes\n• SAML 2.0 es un estándar para la federación de identidades\n• Los usuarios se autentican con el proveedor de identidad (IdP) corporativo (como Active Directory)\n• El IdP proporciona credenciales temporales de AWS mediante la asunción de un IAM Role\n• No es necesario crear IAM Users para cada empleado\n• Tipos de federación: SAML 2.0, OpenID Connect y Custom Identity Broker\nFlujo de federación:\n1. El usuario se autentica con el IdP corporativo\n2. El IdP genera una aserción SAML\n3. El usuario presenta la aserción a AWS STS\n4. STS devuelve credenciales temporales\n5. El usuario accede a AWS con las credenciales temporales",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "La federación permite a los usuarios acceder a AWS utilizando credenciales corporativas existentes.",
+      "SAML 2.0 es un estándar para la federación de identidades.",
+      "Los usuarios se autentican con el proveedor de identidad (IdP) corporativo (como Active Directory).",
+      "El IdP proporciona credenciales temporales de AWS mediante la asunción de un IAM Role.",
+      "No es necesario crear IAM Users para cada empleado.",
+      "Tipos de federación: SAML 2.0, OpenID Connect y Custom Identity Broker.",
+      "Flujo de federación:.",
+      "1.",
+      "El usuario se autentica con el IdP corporativo.",
+      "2.",
+      "El IdP genera una aserción SAML.",
+      "3.",
+      "El usuario presenta la aserción a AWS STS.",
+      "4.",
+      "STS devuelve credenciales temporales.",
+      "5.",
+      "El usuario accede a AWS con las credenciales temporales."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-9",
+    "q": "¿Qué afirmación sobre las IAM Policies es correcta?",
+    "options": {
+      "A": "Las políticas basadas en identidad (identity-based policies) se adjuntan a recursos",
+      "B": "Las políticas basadas en recursos (resource-based policies) se adjuntan a identidades de IAM",
+      "C": "Las políticas basadas en identidad (identity-based policies) definen permisos para usuarios, grupos y roles",
+      "D": "Las políticas basadas en recursos (resource-based policies) no pueden especificar principals de otras cuentas"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Políticas basadas en identidad (identity-based policies): se adjuntan a usuarios, grupos y roles (quién puede hacer qué)\n• Políticas basadas en recursos (resource-based policies): se adjuntan a recursos como S3 o SQS (quién puede acceder a este recurso)\n• Opción A: Incorrecta, las identity-based policies se adjuntan a identidades\n• Opción B: Incorrecta, las resource-based policies se adjuntan a recursos\n• Opción D: Incorrecta, las resource-based policies SÍ pueden especificar principals de otras cuentas (cross-account)",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Políticas basadas en recursos (resource-based policies): se adjuntan a recursos como S3 o SQS (quién puede acceder a este recurso)."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Incorrecta, las identity-based policies se adjuntan a identidades."
+      },
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Incorrecta, las resource-based policies se adjuntan a recursos."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Incorrecta, las resource-based policies SÍ pueden especificar principals de otras cuentas (cross-account)."
+      }
+    ]
+  },
+  {
+    "id": "02-10",
+    "q": "Una función de AWS Lambda necesita acceder a tablas de DynamoDB. ¿Cuál es la forma correcta de otorgar los permisos?",
+    "options": {
+      "A": "Crear un IAM User para la función de Lambda",
+      "B": "Crear un IAM execution role para la función de Lambda",
+      "C": "Agregar permisos directamente a la función de Lambda",
+      "D": "Usar una política basada en recursos en DynamoDB"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El Lambda execution role define a qué recursos puede acceder la función\n• El rol es asumido por el servicio AWS Lambda cuando la función se ejecuta\n• Se adjuntan políticas al rol (por ejemplo, `AmazonDynamoDBFullAccess` o una política personalizada)\n• Opción A: Las funciones de Lambda no pueden usar IAM Users\n• Opción C: No existe tal mecanismo, se deben usar IAM Roles\n• Opción D: DynamoDB no utiliza políticas basadas en recursos de la misma manera que S3 para este patrón estándar de ejecución\nEjemplo de política de Lambda Execution Role:",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "El Lambda execution role define a qué recursos puede acceder la función.",
+      "El rol es asumido por el servicio AWS Lambda cuando la función se ejecuta.",
+      "Se adjuntan políticas al rol (por ejemplo, `AmazonDynamoDBFullAccess` o una política personalizada).",
+      "Ejemplo de política de Lambda Execution Role:."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Las funciones de Lambda no pueden usar IAM Users."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "No existe tal mecanismo, se deben usar IAM Roles."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "DynamoDB no utiliza políticas basadas en recursos de la misma manera que S3 para este patrón estándar de ejecución."
+      }
+    ]
+  },
+  {
+    "id": "02-11",
+    "q": "¿Qué hace la siguiente condición de IAM Policy?\n\n```json\n\"Condition\": {\n  \"IpAddress\": {\n    \"aws:SourceIp\": \"203.0.113.0/24\"\n  }\n}\n```",
+    "options": {
+      "A": "Permite el acceso únicamente desde el rango de IP especificado",
+      "B": "Deniega el acceso desde el rango de IP especificado",
+      "C": "Registra el acceso desde el rango de IP especificado",
+      "D": "Enruta el tráfico a través del rango de IP especificado"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• La condición restringe la aplicación de la política a las solicitudes provenientes del rango de IP especificado\n• Cuando se usa con `\"Effect\": \"Allow\"`, otorga acceso únicamente desde esas direcciones IP\n• Cuando se usa con `\"Effect\": \"Deny\"`, deniega el acceso desde esas direcciones IP\n• No registra ni enruta el tráfico\n• Caso de uso: restringir el acceso a las direcciones IP de la red corporativa\nEjemplo de política completa:",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "La condición restringe la aplicación de la política a las solicitudes provenientes del rango de IP especificado.",
+      "Cuando se usa con `\"Effect\": \"Allow\"`, otorga acceso únicamente desde esas direcciones IP.",
+      "Cuando se usa con `\"Effect\": \"Deny\"`, deniega el acceso desde esas direcciones IP.",
+      "No registra ni enruta el tráfico.",
+      "Caso de uso: restringir el acceso a las direcciones IP de la red corporativa.",
+      "Ejemplo de política completa:."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-12",
+    "q": "Una empresa desea garantizar que los IAM Users no puedan crear instancias EC2 más grandes que `t3.medium`. ¿Cómo se puede hacer cumplir esto?",
+    "options": {
+      "A": "Usar una IAM Policy con una condición que verifique el tipo de instancia",
+      "B": "Usar reglas de AWS Config",
+      "C": "Usar AWS Budgets",
+      "D": "Usar límites de instancias EC2"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Las condiciones en IAM Policies pueden restringir los tipos de instancias EC2\n• Clave de condición: `ec2:InstanceType`\nEjemplo de política:\n• Opción B: Las reglas de AWS Config detectan cumplimiento, pero no previenen acciones\n• Opción C: AWS Budgets monitorea costos, no restringe acciones\n• Opción D: Los límites de servicio son cuotas a nivel de cuenta, no restricciones basadas en políticas",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Las condiciones en IAM Policies pueden restringir los tipos de instancias EC2.",
+      "Clave de condición: `ec2:InstanceType`.",
+      "Ejemplo de política:."
+    ],
+    "others": [
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Las reglas de AWS Config detectan cumplimiento, pero no previenen acciones."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "AWS Budgets monitorea costos, no restringe acciones."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Los límites de servicio son cuotas a nivel de cuenta, no restricciones basadas en políticas."
+      }
+    ]
+  },
+  {
+    "id": "02-13",
+    "q": "¿Cuál es el número máximo de IAM Groups a los que puede pertenecer un usuario?",
+    "options": {
+      "A": "5",
+      "B": "10",
+      "C": "20",
+      "D": "Ilimitado"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Un IAM User puede ser miembro de hasta 10 grupos\n• Este es un límite/cuota de servicio de AWS\n• Los grupos simplifican la gestión de permisos\n• Si se necesitan permisos más complejos, utiliza múltiples políticas o roles\nLímites de IAM (clave para el examen):\n• Usuarios por cuenta: 5,000 (predeterminado)\n• Grupos por cuenta: 300\n• Grupos por usuario: 10\n• Managed policies por usuario/grupo/rol: 10\n• Tamaño de inline policy: 2,048 caracteres para usuarios y 10,240 para roles",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Este es un límite/cuota de servicio de AWS.",
+      "Los grupos simplifican la gestión de permisos.",
+      "Si se necesitan permisos más complejos, utiliza múltiples políticas o roles.",
+      "Límites de IAM (clave para el examen):.",
+      "Usuarios por cuenta: 5,000 (predeterminado).",
+      "Grupos por cuenta: 300.",
+      "Grupos por usuario: 10.",
+      "Managed policies por usuario/grupo/rol: 10.",
+      "Tamaño de inline policy: 2,048 caracteres para usuarios y 10,240 para roles."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-14",
+    "q": "Un desarrollador subió accidentalmente AWS access keys a un repositorio público de GitHub. ¿Qué se debe hacer INMEDIATAMENTE?",
+    "options": {
+      "A": "Cambiar la contraseña del IAM User",
+      "B": "Eliminar el repositorio de GitHub",
+      "C": "Desactivar y eliminar las access keys expuestas",
+      "D": "Habilitar MFA en la cuenta"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las credenciales expuestas deben desactivarse y eliminarse de inmediato\n• Previene el acceso no autorizado mediante las claves comprometidas\n• Pasos: Desactivar claves → Crear nuevas claves → Eliminar claves antiguas → Revisar CloudTrail\n• Opción A: Las contraseñas son independientes de las access keys\n• Opción B: Eliminar el repositorio no sirve si ya fue clonado o indexado\n• Opción D: MFA no protege access keys que ya han sido expuestas\nPasos de respuesta ante incidentes:\n1. Desactivar las claves comprometidas de inmediato\n2. Revisar CloudTrail para detectar actividad no autorizada\n3. Crear nuevas access keys\n4. Eliminar las claves comprometidas\n5. Escanear los repositorios de código\n6. Implementar gestión de secretos (AWS Secrets Manager, Systems Manager Parameter Store)",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Las credenciales expuestas deben desactivarse y eliminarse de inmediato.",
+      "Previene el acceso no autorizado mediante las claves comprometidas.",
+      "Pasos: Desactivar claves → Crear nuevas claves → Eliminar claves antiguas → Revisar CloudTrail.",
+      "Pasos de respuesta ante incidentes:.",
+      "1.",
+      "Desactivar las claves comprometidas de inmediato.",
+      "2.",
+      "Revisar CloudTrail para detectar actividad no autorizada.",
+      "3.",
+      "Crear nuevas access keys.",
+      "4.",
+      "Eliminar las claves comprometidas.",
+      "5.",
+      "Escanear los repositorios de código.",
+      "6.",
+      "Implementar gestión de secretos (AWS Secrets Manager, Systems Manager Parameter Store)."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Las contraseñas son independientes de las access keys."
+      },
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Eliminar el repositorio no sirve si ya fue clonado o indexado."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "MFA no protege access keys que ya han sido expuestas."
+      }
+    ]
+  },
+  {
+    "id": "02-15",
+    "q": "¿Qué entidad de IAM puede tener tanto una trust policy como una permissions policy?",
+    "options": {
+      "A": "IAM User",
+      "B": "IAM Group",
+      "C": "IAM Role",
+      "D": "IAM Policy"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Los IAM Roles tienen dos tipos de políticas:\n• Trust Policy: define quién puede asumir el rol (principal)\n• Permissions Policy: define qué puede hacer el rol (actions)\n• Los IAM Users y IAM Groups no tienen trust policies\n• Las políticas son documentos, no entidades que contengan otras políticas\nEjemplo de Trust Policy:\nEjemplo de Permissions Policy:",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Trust Policy: define quién puede asumir el rol (principal).",
+      "Permissions Policy: define qué puede hacer el rol (actions).",
+      "Los IAM Users y IAM Groups no tienen trust policies.",
+      "Las políticas son documentos, no entidades que contengan otras políticas.",
+      "Ejemplo de Trust Policy:.",
+      "Ejemplo de Permissions Policy:."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-16",
+    "q": "Una empresa necesita proporcionar a proveedores externos acceso a buckets específicos de S3 sin crear IAM Users. ¿Cuál es el MEJOR enfoque?",
+    "options": {
+      "A": "Compartir las credenciales de la cuenta root",
+      "B": "Crear IAM Roles entre cuentas (cross-account) con External ID",
+      "C": "Hacer públicos los buckets de S3",
+      "D": "Usar S3 pre-signed URLs"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Los roles entre cuentas (cross-account IAM Roles) permiten que cuentas externas accedan a recursos\n• El External ID añade una capa de seguridad que previene el problema del diputado confundido (confused deputy problem)\n• El proveedor asume el rol desde su propia cuenta de AWS\n• No es necesario administrar IAM Users\nConfiguración:\n1. Crear un IAM Role en tu cuenta\n2. La trust policy permite el acceso a la cuenta de AWS del proveedor\n3. Incluir un External ID para mayor seguridad\n4. El proveedor asume el rol utilizando STS `AssumeRole`\nTrust Policy con External ID:",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Los roles entre cuentas (cross-account IAM Roles) permiten que cuentas externas accedan a recursos.",
+      "El External ID añade una capa de seguridad que previene el problema del diputado confundido (confused deputy problem).",
+      "El proveedor asume el rol desde su propia cuenta de AWS.",
+      "No es necesario administrar IAM Users.",
+      "Configuración:.",
+      "1.",
+      "Crear un IAM Role en tu cuenta.",
+      "2.",
+      "La trust policy permite el acceso a la cuenta de AWS del proveedor.",
+      "3.",
+      "Incluir un External ID para mayor seguridad.",
+      "4.",
+      "El proveedor asume el rol utilizando STS `AssumeRole`.",
+      "Trust Policy con External ID:."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-17",
+    "q": "¿Cuál es el efecto predeterminado cuando ninguna IAM Policy permite o deniega explícitamente una acción?",
+    "options": {
+      "A": "Allow",
+      "B": "Deny",
+      "C": "Solicitar aprobación",
+      "D": "Registrar la acción"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• IAM utiliza denegación implícita (implicit deny) de forma predeterminada\n• Todas las acciones se deniegan a menos que estén explícitamente permitidas\n• Lógica de evaluación: Explicit Deny → Allow → Implicit Deny\n• Un Allow no puede anular un Explicit Deny\n• Debe existir un Explicit Allow para ejecutar una acción\nFlujo de evaluación de políticas:\n1. Evaluación de Deny: si alguna política tiene un Explicit Deny → DENY\n2. SCPs de AWS Organizations: se aplican como límite de permisos\n3. Resource-based policies: se evalúan\n4. Identity-based policies: si alguna tiene Allow → ALLOW\n5. IAM Permission Boundaries: se aplican como filtro\n6. Session policies: se aplican a roles asumidos\n7. Predeterminado: DENY (si no existe Explicit Allow)",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Todas las acciones se deniegan a menos que estén explícitamente permitidas.",
+      "Lógica de evaluación: Explicit Deny → Allow → Implicit Deny.",
+      "Un Allow no puede anular un Explicit Deny.",
+      "Debe existir un Explicit Allow para ejecutar una acción.",
+      "Flujo de evaluación de políticas:.",
+      "1.",
+      "Evaluación de Deny: si alguna política tiene un Explicit Deny → DENY.",
+      "2.",
+      "SCPs de AWS Organizations: se aplican como límite de permisos.",
+      "3.",
+      "Resource-based policies: se evalúan.",
+      "4.",
+      "Identity-based policies: si alguna tiene Allow → ALLOW.",
+      "5.",
+      "IAM Permission Boundaries: se aplican como filtro.",
+      "6.",
+      "Session policies: se aplican a roles asumidos.",
+      "7.",
+      "Predeterminado: DENY (si no existe Explicit Allow)."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-18",
+    "q": "Una empresa desea otorgar acceso temporal a objetos de S3 para usuarios no autenticados durante 1 hora. ¿Qué se debe utilizar?",
+    "options": {
+      "A": "Credenciales de IAM User",
+      "B": "S3 pre-signed URLs",
+      "C": "S3 bucket policy",
+      "D": "IAM Role"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Las S3 pre-signed URLs otorgan acceso con límite de tiempo a objetos de S3\n• El usuario final no necesita credenciales de AWS\n• La URL contiene la información de autenticación\n• Expira después de la duración especificada\nGenerar una Pre-signed URL (AWS CLI):\nCasos de uso:\n• Enlaces de descarga temporales\n• Formularios de carga (upload) para usuarios no autenticados\n• Compartir contenido privado sin hacerlo público\n• Acceso temporal a recursos\n• Opción A: Requiere crear usuarios, no es adecuada para acceso temporal/anónimo\n• Opción C: Las bucket policies no tienen límite de tiempo incorporado\n• Opción D: Los roles requieren autenticación",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Las S3 pre-signed URLs otorgan acceso con límite de tiempo a objetos de S3.",
+      "El usuario final no necesita credenciales de AWS.",
+      "La URL contiene la información de autenticación.",
+      "Expira después de la duración especificada.",
+      "Generar una Pre-signed URL (AWS CLI):.",
+      "Casos de uso:.",
+      "Enlaces de descarga temporales.",
+      "Formularios de carga (upload) para usuarios no autenticados.",
+      "Compartir contenido privado sin hacerlo público.",
+      "Acceso temporal a recursos."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Requiere crear usuarios, no es adecuada para acceso temporal/anónimo."
+      },
+      {
+        "l": [
+          "C"
+        ],
+        "t": "Las bucket policies no tienen límite de tiempo incorporado."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Los roles requieren autenticación."
+      }
+    ]
+  },
+  {
+    "id": "02-19",
+    "q": "¿Cuál es el propósito de los IAM Permission Boundaries?",
+    "options": {
+      "A": "Establecer los permisos máximos que puede tener una entidad de IAM",
+      "B": "Otorgar permisos adicionales más allá de las políticas",
+      "C": "Reemplazar a las IAM Policies",
+      "D": "Cifrar las credenciales de IAM"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Los Permission Boundaries establecen el límite máximo de permisos\n• No pueden otorgar más permisos de los que permite el boundary\n• Incluso si una identity-based policy otorga un permiso, el boundary puede restringirlo\n• Caso de uso: delegar la gestión de permisos de forma segura",
+    "module": "IAM",
+    "multi": false,
+    "why": [
+      "Los Permission Boundaries establecen el límite máximo de permisos.",
+      "No pueden otorgar más permisos de los que permite el boundary.",
+      "Incluso si una identity-based policy otorga un permiso, el boundary puede restringirlo.",
+      "Caso de uso: delegar la gestión de permisos de forma segura."
+    ],
+    "others": []
+  },
+  {
+    "id": "02-20",
+    "q": "¿Cuáles de las siguientes acciones requieren MFA para la cuenta root según las mejores prácticas de AWS? (Seleccione DOS)",
+    "options": {
+      "A": "Iniciar sesión en la consola de AWS",
+      "B": "Cambiar la configuración de la cuenta",
+      "C": "Lanzar instancias EC2",
+      "D": "Eliminar buckets de S3",
+      "E": "Ver información de facturación"
+    },
+    "answer": [
+      "A",
+      "B"
+    ],
+    "explanation": "• Mejores prácticas de AWS: habilitar MFA en la cuenta root de inmediato\n• La cuenta root debe estar protegida con MFA\n• Se requiere MFA para operaciones sensibles\n• Algunas acciones, como cambiar la configuración de la cuenta, requieren acceso root + MFA\nMejores prácticas para la cuenta root:\n1. ✅ Habilitar MFA en la cuenta root\n2. ✅ No utilizar la cuenta root para tareas cotidianas\n3. ✅ Eliminar las access keys de root (utilizar IAM Users/Roles en su lugar)\n4. ✅ Crear usuarios/roles administrativos en IAM para tareas de administración\n5. ✅ Usar root únicamente para tareas que lo requieran estrictamente\n6. ✅ Proteger las credenciales root (gestor de contraseñas)\nTareas que requieren la cuenta root:\n• Cambiar la configuración de la cuenta\n• Cerrar la cuenta de AWS\n• Cambiar el plan de AWS Support\n• Restaurar permisos de un IAM User\n• Registrarse como vendedor en el Reserved Instance Marketplace\n• Configurar un bucket de S3 para MFA Delete\n• Registrarse en GovCloud",
+    "module": "IAM",
+    "multi": true,
+    "why": [
+      "Mejores prácticas de AWS: habilitar MFA en la cuenta root de inmediato.",
+      "La cuenta root debe estar protegida con MFA.",
+      "Se requiere MFA para operaciones sensibles.",
+      "Algunas acciones, como cambiar la configuración de la cuenta, requieren acceso root + MFA.",
+      "Mejores prácticas para la cuenta root:.",
+      "1. ✅ Habilitar MFA en la cuenta root.",
+      "2. ✅ No utilizar la cuenta root para tareas cotidianas.",
+      "3. ✅ Eliminar las access keys de root (utilizar IAM Users/Roles en su lugar).",
+      "4. ✅ Crear usuarios/roles administrativos en IAM para tareas de administración.",
+      "5. ✅ Usar root únicamente para tareas que lo requieran estrictamente.",
+      "6. ✅ Proteger las credenciales root (gestor de contraseñas).",
+      "Tareas que requieren la cuenta root:.",
+      "Cambiar la configuración de la cuenta.",
+      "Cerrar la cuenta de AWS.",
+      "Cambiar el plan de AWS Support.",
+      "Restaurar permisos de un IAM User.",
+      "Registrarse como vendedor en el Reserved Instance Marketplace.",
+      "Configurar un bucket de S3 para MFA Delete.",
+      "Registrarse en GovCloud."
+    ],
+    "others": []
+  }
+]

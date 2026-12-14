@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Fundamentos SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the other SAA playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+section.lesson>*{min-width:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
+.box>*{min-width:0}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600} td.m{color:var(--amber);font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.say b{font-family:var(--f-display);font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.86rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sliders label{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.85rem;font-weight:500}
+.sliders label span{display:flex;justify-content:space-between;gap:8px}
+.sliders label b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.sliders input{accent-color:var(--accent);width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.stat .v{font-family:var(--f-display);font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.8rem;color:var(--muted)}
+.work{font-family:var(--f-mono);font-size:.84rem;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;gap:2px;overflow-x:auto}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.86rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* infrastructure tiers */
+.tiers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tiers div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 8px;display:grid;gap:4px;align-content:start;transition:border-color .15s,box-shadow .15s}
+.tiers div.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tiers b{font-family:var(--f-display);font-size:.98rem}
+.tiers span{font-size:.76rem;color:var(--muted);line-height:1.35}
+.tiers .eff{font-family:var(--f-mono);font-size:.68rem;color:var(--accent)}
+@media (max-width:760px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* scope sorter */
+.scopes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scope{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;display:grid;gap:6px;align-content:start}
+.scope b{font-family:var(--f-display)}
+.scope .sub{font-size:.78rem;color:var(--muted)}
+.scope ul{margin:0;padding-left:18px;font-size:.86rem;display:grid;gap:3px;min-height:20px}
+.scope li.new{color:var(--accent);font-weight:600}
+@media (max-width:640px){.scopes{grid-template-columns:1fr}}
+/* responsibility matrix */
+.who{font-family:var(--f-mono);font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.who.aws{background:var(--accent-soft);color:var(--accent)}
+.who.you{background:var(--amber-soft);color:var(--amber)}
+.who.na{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+/* arn */
+.arnin{width:100%;font-family:var(--f-mono);font-size:.88rem;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.arnparts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.arnparts div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;display:grid;gap:2px;min-width:0}
+.arnparts .k{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.arnparts .v{font-family:var(--f-mono);font-size:.84rem;overflow-wrap:anywhere}
+.arnparts .v.empty{color:var(--muted);font-style:italic}
+@media (max-width:640px){.arnparts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* org tree */
+.tree{font-family:var(--f-mono);font-size:.84rem;padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);white-space:pre;overflow-x:auto;line-height:1.6}
+.tree em{font-style:normal;color:var(--accent);font-weight:500}
+.tree i{font-style:normal;color:var(--muted)}
+
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Fundamentos de AWS <span>Playbook</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · Módulo 01 · Infraestructura global, alcance de servicios, Shared Responsibility Model, herramientas, cuentas, Well-Architected</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- 1 GLOBAL INFRASTRUCTURE -->
+<section class="lesson" data-id="infra" data-name="Infraestructura global">
+  <div class="eyebrow">Lección 1 · 12 min</div>
+  <h2>Dónde corre AWS: Regions, AZs y el borde</h2>
+  <p class="lede">Cada pregunta sobre resiliencia vuelve a este mapa. Conoce qué es cada capa, qué tan separados están los componentes y qué falla en conjunto.</p>
+
+  <div class="tiers" id="tierStrip"></div>
+
+  <div class="cards">
+    <div class="c"><header><h3>Region</h3><span class="tag">aislada</span></header><ul><li>Un área geográfica con <b>al menos tres AZs</b></li><li>Totalmente independiente de otras Regions: los datos permanecen en la Region salvo que los copies</li><li>La mayoría de los servicios son Regionales: eliges la Region por cada recurso</li></ul></div>
+    <div class="c"><header><h3>Availability Zone</h3><span class="tag ok">límite de fallo</span></header><ul><li>Uno o más centros de datos con su propia energía, refrigeración y red</li><li>Separados físicamente (a kilómetros de distancia, dentro de ~100 km) y conectados por fibra privada de baja latencia</li><li>Distribuye en ≥ 2 AZs para sobrevivir al fallo de un centro de datos</li></ul></div>
+    <div class="c"><header><h3>Nombres de AZ vs AZ IDs</h3><span class="tag amb">trampa</span></header><p><code>us-east-1a</code> corresponde a una AZ física <b>diferente</b> en cada cuenta. El <b>AZ ID</b> (<code>use1-az1</code>) es el mismo en todas partes. Usa AZ IDs para alinear recursos entre cuentas.</p></div>
+    <div class="c"><header><h3>Edge Locations</h3><span class="tag">600+ PoPs</span></header><p>Puntos de presencia en muchas más ciudades que Regions. Ejecutan <b>CloudFront</b>, <b>Route 53</b>, puntos de entrada de <b>Global Accelerator</b>, AWS WAF y AWS Shield en el borde. No despliegas servidores allí.</p></div>
+  </div>
+
+  <h3>Elegir una Region: cuatro factores</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Factor</th><th>Pregunta clave</th><th>Redacción en el examen</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td>Cumplimiento / residencia de datos</td><td>¿Exige la ley que los datos permanezcan en un país?</td><td>"los datos no deben salir de la UE" → prima sobre todo lo demás</td></tr>
+      <tr><td>Latencia</td><td>¿Dónde está la mayoría de los usuarios?</td><td>"usuarios en Japón" → ap-northeast-1</td></tr>
+      <tr><td>Disponibilidad de servicios</td><td>¿Está lanzado ese servicio o característica allí?</td><td>Los nuevos servicios llegan Region por Region</td></tr>
+      <tr><td>Precio</td><td>El mismo recurso tiene distinto precio según la Region</td><td>Factor de desempate cuando se cumplen los demás</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>¿Dónde debería ejecutarse?</h3>
+  <div class="chips" id="tierQ"></div>
+  <p class="say" id="tierSay">Elige un requisito.</p>
+</section>
+
+<!-- 2 SCOPE -->
+<section class="lesson" data-id="scope" data-name="Alcance de servicios">
+  <div class="eyebrow">Lección 2 · 12 min · muy evaluado</div>
+  <h2>¿Global, Regional o zonal? Conoce qué falla con qué</h2>
+  <p class="lede">Un recurso de alcance AZ muere con su AZ. Un servicio Regional ya se distribuye entre AZs. Un servicio global tiene un único plano de control para todas las Regions. Haz clic en cada servicio para clasificarlo.</p>
+
+  <div class="chips" id="scQ"></div>
+  <div class="scopes">
+    <div class="scope"><b>Global</b><span class="sub">Un espacio de nombres / plano de control para todas las Regions</span><ul id="scG"></ul></div>
+    <div class="scope"><b>Regional</b><span class="sub">Abarca las AZs de una Region</span><ul id="scR"></ul></div>
+    <div class="scope"><b>Zonal (una AZ)</b><span class="sub">Vive en una única AZ</span><ul id="scZ"></ul></div>
+  </div>
+  <p class="say" id="scSay">Elige un servicio.</p>
+
+  <div class="remember"><b>Consecuencias que evalúa el examen:</b> un volumen EBS solo puede adjuntarse a instancias en su propia AZ (muévelo con una snapshot). Las AMIs y snapshots son Regionales: cópialas a otra Region para DR. Los certificados ACM para CloudFront deben estar en <b>us-east-1</b>. Los nombres de buckets de Amazon S3 son globales, pero cada bucket vive en una Region.</div>
+</section>
+
+<!-- 3 SHARED RESPONSIBILITY -->
+<section class="lesson" data-id="shared" data-name="Shared Responsibility">
+  <div class="eyebrow">Lección 3 · 10 min</div>
+  <h2>¿Quién parchea qué? El Shared Responsibility Model</h2>
+  <p class="lede">AWS asegura <b>la nube</b> (instalaciones, hardware, hipervisor, red global). Tú aseguras lo que pones <b>en la nube</b>. La línea sube a medida que el servicio es más administrado.</p>
+
+  <div class="box">
+    <div class="tg"><span class="t">Servicio</span><div class="seg" id="srSvc"></div></div>
+    <div class="tablewrap"><table><thead><tr><th>Capa</th><th>Quién</th><th>Nota</th></tr></thead><tbody id="srRows"></tbody></table></div>
+    <p class="say" id="srSay"></p>
+  </div>
+
+  <div class="cards">
+    <div class="c"><header><h3>Siempre tuyo</h3><span class="tag amb">cada servicio</span></header><ul><li>Tus datos y cómo se clasifican</li><li>IAM: quién puede acceder a qué</li><li>Decidir cifrar y gestionar las claves que posees</li><li>La configuración que defines (bucket policies, Security Groups)</li></ul></div>
+    <div class="c"><header><h3>Siempre de AWS</h3><span class="tag">cada servicio</span></header><ul><li>Seguridad física de los centros de datos</li><li>Hardware, dispositivos de almacenamiento e infraestructura de red</li><li>Capa de virtualización</li></ul></div>
+    <div class="c"><header><h3>Controles compartidos</h3><span class="tag">ambos</span></header><p><b>Gestión de parches</b> (AWS parchea la infraestructura, tú parcheas el SO invitado y las apps), <b>gestión de configuración</b> y <b>concienciación y formación</b> corresponden a ambos, cada uno en su propia capa.</p></div>
+  </div>
+</section>
+
+<!-- 4 TOOLS -->
+<section class="lesson" data-id="tools" data-name="Herramientas y ARNs">
+  <div class="eyebrow">Lección 4 · 12 min</div>
+  <h2>Cómo interactúas con AWS: herramientas, credenciales y ARNs</h2>
+
+  <div class="cards">
+    <div class="c"><header><h3>Console</h3><span class="tag">navegador</span></header><p>Interfaz web. Útil para aprender y tareas puntuales. No es repetible.</p></div>
+    <div class="c"><header><h3>CLI y SDKs</h3><span class="tag">API</span></header><p>Cada acción es una llamada API. CLI para scripts, SDKs (Python boto3, Java, JS…) dentro de apps. Ambos firman las solicitudes con tus credenciales.</p></div>
+    <div class="c"><header><h3>CloudShell</h3><span class="tag ok">sin configuración</span></header><p>Terminal en el navegador ya autenticado con tu identidad de consola, CLI preinstalada y un pequeño directorio home persistente por Region.</p></div>
+    <div class="c"><header><h3>CloudFormation</h3><span class="tag ok">IaC</span></header><p>Plantillas (YAML/JSON) → <b>stacks</b>. Repetible, versionado y con rollback ante fallos. <b>StackSets</b> despliega en muchas cuentas y Regions. CDK genera CloudFormation desde código.</p></div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Quién / dónde</th><th>Credencial recomendada</th><th>Evitar</th></tr></thead>
+    <tbody>
+      <tr><td>App en EC2</td><td><b>IAM Role</b> mediante instance profile (claves temporales)</td><td>Claves de acceso en el código o en disco</td></tr>
+      <tr><td>Lambda / tarea de ECS</td><td>Execution role / task role</td><td>Claves incrustadas en código</td></tr>
+      <tr><td>Persona en portátil</td><td>IAM Identity Center (SSO), <code>aws configure sso</code></td><td>Claves de larga duración de IAM Users</td></tr>
+      <tr><td>Usuario Root</td><td>MFA, solo para tareas exclusivas de root</td><td>Claves de acceso de root, uso diario</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Decodificador de ARN</h3>
+  <div class="box">
+    <div class="chips" id="arnPre"></div>
+    <input class="arnin" id="arnIn" aria-label="ARN a decodificar" spellcheck="false" autocomplete="off">
+    <div class="arnparts" id="arnParts"></div>
+    <p class="say" id="arnSay"></p>
+    <p class="hint">Formato: <code>arn:partition:service:region:account-id:resource</code>. La partición es <code>aws</code>, <code>aws-cn</code> o <code>aws-us-gov</code>. Los servicios globales (IAM) y los buckets de S3 dejan algunos campos vacíos.</p>
+  </div>
+</section>
+
+<!-- 5 ACCOUNTS -->
+<section class="lesson" data-id="accounts" data-name="Cuentas y soporte">
+  <div class="eyebrow">Lección 5 · 12 min</div>
+  <h2>Cuentas, Organizations, cuotas y soporte</h2>
+
+  <div class="grid2">
+    <div class="box prose"><h3>La cuenta es el límite</h3><p>Una cuenta de AWS es un límite estricto de seguridad, facturación y cuotas. Separar cuentas para prod, dev y seguridad limita el radio de impacto de un error.</p>
+      <h3>Usuario Root</h3><ul><li>Activa MFA, elimina las claves de acceso de root y guárdalo bajo llave</li><li>Solo para tareas exclusivas de root: cambiar el correo o contraseña de root, cerrar la cuenta, habilitar S3 MFA Delete, restaurar el acceso de IAM si todos quedan bloqueados</li><li>Administración diaria → una identidad en IAM Identity Center o IAM con permisos de administrador</li></ul></div>
+    <div class="box prose"><h3>AWS Organizations</h3>
+      <div class="tree">Root
+├─ <em>Management account</em>  <i>facturación, no se aplican SCPs</i>
+├─ OU: Security   ── Log archive · Audit
+├─ OU: Prod       ── App-A prod · App-B prod
+└─ OU: Dev        ── Sandboxes</div>
+      <ul><li><b>Consolidated billing</b>: una sola factura, descuentos por volumen agrupados, RIs y Savings Plans compartidos</li><li><b>SCPs</b>: permisos máximos para las cuentas en una OU (no conceden nada)</li><li><b>Control Tower</b>: configura una landing zone multicuenta con guardrails</li><li><b>RAM</b>: comparte Subnets, Transit Gateways y más entre cuentas</li></ul></div>
+  </div>
+
+  <div class="cards">
+    <div class="c"><header><h3>Service Quotas</h3><span class="tag amb">límites</span></header><p>Por cuenta y por Region (p. ej., vCPUs para instancias On-Demand, Elastic IPs). Solicita aumentos en la consola de Service Quotas; configura alarmas de uso con CloudWatch. "No se pueden lanzar más instancias" sin otro error → una cuota.</p></div>
+    <div class="c"><header><h3>Fundamentos de precios</h3><span class="tag">facturación</span></header><p>Pago por uso, paga menos al comprometerte (Savings Plans, RIs), paga menos por unidad con volumen. Los datos <b>entrantes</b> a AWS son gratuitos; los datos <b>salientes</b> a internet tienen coste. Estima con AWS Pricing Calculator.</p></div>
+    <div class="c"><header><h3>Planes de soporte</h3><span class="tag">en cambio</span></header><p>Basic es gratuito. Los planes de pago añaden ingenieros 24/7, respuesta más rápida y todas las comprobaciones de Trusted Advisor. AWS retirará Developer, Business y Enterprise On-Ramp el <b>1 de enero de 2027</b> en favor de <b>Business Support+</b> y <b>Enterprise Support</b> (TAM designado, respuesta crítica en 15 minutos). SAA-C03 rara vez pregunta sobre planes.</p></div>
+  </div>
+</section>
+
+<!-- 6 WELL-ARCHITECTED -->
+<section class="lesson" data-id="wa" data-name="Well-Architected">
+  <div class="eyebrow">Lección 6 · 10 min</div>
+  <h2>Los seis pilares del Well-Architected Framework</h2>
+  <p class="lede">Los cuatro dominios del examen se corresponden con estos pilares. Las respuestas que siguen estos principios de diseño suelen ser las correctas.</p>
+
+  <div class="cards">
+    <div class="c"><header><h3>Excelencia operativa</h3><span class="tag">operarlo</span></header><p>Infraestructura como código, cambios pequeños y reversibles, runbooks, aprender de los fallos.</p></div>
+    <div class="c"><header><h3>Seguridad</h3><span class="tag warn">dominio 1 · 30%</span></header><p>Identidad sólida, mínimo privilegio, trazabilidad, seguridad en cada capa, cifrar datos en tránsito y en reposo.</p></div>
+    <div class="c"><header><h3>Fiabilidad</h3><span class="tag ok">dominio 2 · 26%</span></header><p>Recuperarse automáticamente, escalar horizontalmente, dejar de adivinar capacidad, probar la recuperación.</p></div>
+    <div class="c"><header><h3>Eficiencia de rendimiento</h3><span class="tag">dominio 3 · 24%</span></header><p>Usar servicios administrados y serverless, desplegar globalmente en minutos, experimentar, elegir el tipo de recurso adecuado.</p></div>
+    <div class="c"><header><h3>Optimización de costes</h3><span class="tag amb">dominio 4 · 20%</span></header><p>Pagar solo por lo que usas, medir la eficiencia, dejar de gastar en trabajo pesado no diferenciado.</p></div>
+    <div class="c"><header><h3>Sostenibilidad</h3><span class="tag ok">más reciente</span></header><p>Maximizar la utilización, usar servicios administrados y hardware eficiente (Graviton), reducir los datos que almacenas y transfieres.</p></div>
+  </div>
+
+  <h3>¿Qué pilar es?</h3>
+  <div class="chips" id="waQ"></div>
+  <p class="say" id="waSay">Elige una práctica.</p>
+  <div class="remember"><b>AWS Well-Architected Tool</b> (gratuita, en la consola) revisa una carga de trabajo frente a los pilares y hace seguimiento de los riesgos detectados.</div>
+</section>
+
+<!-- 7 GAME -->
+<section class="lesson" data-id="practice" data-name="Elige la respuesta">
+  <div class="eyebrow">Lección 7 · juego</div>
+  <h2>Elige el concepto correcto</h2>
+  <p class="lede">16 escenarios sobre infraestructura, alcance, responsabilidad y cuentas.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 8 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Quiz de examen">
+  <div class="eyebrow">Lección 8 · estilo examen</div>
+  <h2>Preguntas de fundamentos estilo SAA</h2>
+  <p class="lede">20 preguntas al estilo del examen real.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Hoja de referencia: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación de lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('fndpb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('fndpb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const seg=(el,opts,cur)=>{el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${o===cur}">${o}</button>`).join('')};
+  const onSeg=(el,fn)=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b.textContent)});
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab',lessons[0].dataset.id));
+
+  /* ---------- playbook widgets + data ---------- */
+  /* 1 tiers */
+  const TIERS=[
+    ['Region','Área geográfica independiente','30+ en todo el mundo'],
+    ['Availability Zone','Centros de datos aislados en una Region','≥ 3 por Region'],
+    ['Local Zone','Extensión de una Region a un área metropolitana','ms de un solo dígito'],
+    ['Wavelength Zone','Dentro de la red 5G de un operador','borde móvil'],
+    ['Outposts','Racks de AWS en tu centro de datos','on-premises, mismas APIs'],
+    ['Edge Location','PoP de CloudFront / Route 53','caché, DNS, entrada']
+  ];
+  const TQ=[
+    ['Sobrevivir a la pérdida de un centro de datos.',1,'Despliega en al menos dos Availability Zones dentro de la Region.'],
+    ['Sobrevivir a la pérdida de toda una Region.',0,'Copia los datos y ejecuta (o prepara para iniciar) la carga de trabajo en una segunda Region.'],
+    ['Latencia de milisegundos de un solo dígito en una ciudad sin Region cercana.',2,'Local Zones extienden una Region principal con EC2, EBS y Subnets de VPC cerca de esa ciudad.'],
+    ['Latencia ultrabaja para apps en dispositivos móviles 5G.',3,'Wavelength coloca cómputo dentro de la red del operador; el tráfico llega a través de un carrier gateway.'],
+    ['Los datos deben quedarse en nuestro edificio pero queremos APIs y servicios de AWS.',4,'Outposts ejecuta infraestructura de AWS on-premises, administrada desde una Region principal.'],
+    ['Cachear contenido estático cerca de usuarios en todo el mundo.',5,'CloudFront sirve desde Edge Locations; no administras servidores allí.'],
+    ['Por ley, los datos de clientes deben permanecer en Alemania.',0,'La residencia de datos decide la Region (eu-central-1). Las Regions no replican datos por sí solas.']
+  ];
+  let tI=-1;
+  function tiers(){$('#tierStrip').innerHTML=TIERS.map((t,i)=>`<div class="${tI>=0&&TQ[tI][1]===i?'on':''}"><b>${t[0]}</b><span>${t[1]}</span><span class="eff">${t[2]}</span></div>`).join('')}
+  $('#tierQ').innerHTML=TQ.map((t,i)=>`<button type="button" class="chip" data-i="${i}">${t[0]}</button>`).join('');
+  $('#tierQ').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;tI=+b.dataset.i;
+    $('#tierQ').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===tI));
+    $('#tierSay').innerHTML='<b>'+TIERS[TQ[tI][1]][0]+'.</b> '+TQ[tI][2];tiers()});
+  tiers();
+
+  /* 2 scope sorter */
+  const SC=[
+    ['IAM Users, Roles y Policies','G','IAM es global: un rol funciona en todas las Regions. Su plano de control está en us-east-1.'],
+    ['Route 53 hosted zones','G','DNS es un servicio global servido desde Edge Locations.'],
+    ['Distribuciones de CloudFront','G','Global; sus certificados deben estar en us-east-1.'],
+    ['AWS Organizations / SCPs','G','Una organización abarca todas las Regions.'],
+    ['Bucket de Amazon S3','R','Los nombres de bucket son únicos globalmente, pero cada bucket y sus datos viven en una Region (en ≥ 3 AZs).'],
+    ['VPC','R','Una VPC abarca todas las AZs de su Region.'],
+    ['Application Load Balancer','R','Regional, con nodos en cada AZ que habilites.'],
+    ['Tabla de DynamoDB','R','Regional y replicada entre AZs. Global Tables añaden otras Regions.'],
+    ['Función AWS Lambda','R','Se ejecuta automáticamente en cualquier AZ de su Region.'],
+    ['AMI','R','Regional. Cópiala a otra Region para lanzar instancias allí.'],
+    ['Snapshot de EBS','R','Regional (almacenada en S3 internamente). Restáurala en cualquier AZ de la Region.'],
+    ['Clave de KMS','R','Regional. Existen claves Multi-Region para cifrado entre Regions.'],
+    ['Subnet','Z','Una Subnet vive en exactamente una AZ.'],
+    ['Instancia EC2','Z','Se ejecuta en una AZ. Usa un Auto Scaling Group entre AZs para alta disponibilidad.'],
+    ['Volumen EBS','Z','Solo se adjunta a instancias en la misma AZ.'],
+    ['Instancia DB de RDS (Single-AZ)','Z','Una AZ. Multi-AZ añade una instancia standby en otra AZ.']
+  ];
+  const placed={G:[],R:[],Z:[]};let last=-1;
+  $('#scQ').innerHTML=SC.map((s,i)=>`<button type="button" class="chip" data-i="${i}">${s[0]}</button>`).join('');
+  function scopes(){['G','R','Z'].forEach(k=>{$('#sc'+k).innerHTML=placed[k].map(i=>`<li class="${i===last?'new':''}">${SC[i][0]}</li>`).join('')})}
+  $('#scQ').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i,k=SC[i][1];
+    if(!placed[k].includes(i))placed[k].push(i);last=i;b.setAttribute('aria-pressed','true');
+    $('#scSay').innerHTML='<b>'+{G:'Global',R:'Regional',Z:'Zonal'}[k]+'.</b> '+SC[i][2];scopes()});
+  scopes();
+
+  /* 3 shared responsibility */
+  const LAY=['Centro de datos físico y hardware','Virtualización / SO anfitrión','Parches del sistema operativo invitado','Parches de runtime / motor de base de datos','Configuración de red (Security Groups)','Código de la aplicación','Elección de cifrado y claves','Acceso IAM al recurso','Copias de seguridad'];
+  const SR={
+    'EC2':['aws','aws','you','you','you','you','you','you','you'],
+    'RDS':['aws','aws','aws','aws','you','na','you','you','aws'],
+    'Lambda':['aws','aws','aws','aws','you','you','you','you','na'],
+    'S3':['aws','aws','aws','aws','na','na','you','you','aws']
+  };
+  const SRN={
+    'EC2':['','','Tú parcheas el SO (Systems Manager Patch Manager ayuda).','Tú instalas y parcheas tu software.','Security Groups y NACLs son tuyos.','','El cifrado de EBS es tu elección.','IAM Roles y pares de claves.','Snapshots o AWS Backup: tú los configuras.'],
+    'RDS':['','','AWS parchea el SO.','AWS parchea el motor en la ventana de mantenimiento que elijas.','Abres el puerto solo a la capa de aplicación.','No hay servidores donde poner código.','Eliges el cifrado al crear (KMS).','Los usuarios de BD y la autenticación IAM son tuyos.','Backups automatizados por AWS; tú defines la retención.'],
+    'Lambda':['','','Sin SO que administrar.','AWS parchea los runtimes administrados.','Solo si conectas la función a una VPC.','Tu código de función y sus dependencias.','Cifrado de variables de entorno y datos que escribes.','El execution role y la política de recursos.','Nada que respaldar salvo tu código y almacenes de datos.'],
+    'S3':['','','','','Sin Security Groups; usa bucket policies y VPC Endpoints.','','SSE-S3 está activado por defecto; SSE-KMS o cifrado del lado del cliente es tu elección.','Bucket policies, Block Public Access, ACLs.','AWS almacena los datos de forma durable; versionado y replicación son tu elección.']
+  };
+  let svc='EC2';
+  function sr(){
+    seg($('#srSvc'),Object.keys(SR),svc);
+    $('#srRows').innerHTML=LAY.map((l,i)=>{const w=SR[svc][i];return `<tr><td>${l}</td><td><span class="who ${w}">${w==='aws'?'AWS':w==='you'?'Tú':'n/a'}</span></td><td class="hint">${SRN[svc][i]}</td></tr>`}).join('');
+    const n=SR[svc].filter(x=>x==='you').length;
+    $('#srSay').innerHTML=`<b>${svc}:</b> gestionas ${n} de ${LAY.length} capas. `+({EC2:'IaaS: máximo control y máximo trabajo.',RDS:'Administrado: AWS gestiona el SO y el motor; tú sigues gestionando acceso, red y datos.',Lambda:'Serverless: gestionas el código, los permisos y los datos.',S3:'Almacenamiento totalmente administrado: tu tarea es el control de acceso y las opciones de cifrado.'})[svc];
+  }
+  onSeg($('#srSvc'),t=>{svc=t;sr()});sr();
+
+  /* 4 ARN decoder */
+  const ARNS=[
+    ['arn:aws:iam::123456789012:role/AppRole','IAM es global, así que el campo Region está vacío.'],
+    ['arn:aws:s3:::my-report-bucket/2026/q4.csv','Los ARNs de buckets y objetos de S3 no llevan Region ni cuenta: los nombres de bucket son únicos globalmente.'],
+    ['arn:aws:ec2:eu-west-1:123456789012:instance/i-0abc123def4567890','Recurso Regional: todos los campos completos.'],
+    ['arn:aws:lambda:us-east-1:123456789012:function:resize:prod','La parte tras el nombre de la función es una versión o alias (prod).'],
+    ['arn:aws:dynamodb:ap-south-1:123456789012:table/Orders','ARN de tabla; streams e índices añaden /stream/… o /index/….'],
+    ['arn:aws-cn:s3:::china-bucket','Partición aws-cn: las Regions de China están separadas de la partición estándar.']
+  ];
+  $('#arnPre').innerHTML=ARNS.map((a,i)=>`<button type="button" class="chip" data-i="${i}">${a[0].split(':')[2]}${a[0].includes('aws-cn')?' (China)':''}</button>`).join('');
+  function arn(note){
+    const v=$('#arnIn').value.trim(),p=v.split(':');
+    const K=['arn','partición','servicio','region','cuenta','recurso'];
+    if(p.length<6||p[0]!=='arn'){$('#arnParts').innerHTML='';$('#arnSay').innerHTML='<b>No es un ARN.</b> Necesita al menos 6 partes separadas por dos puntos, empezando por <code>arn</code>.';return}
+    const parts=p.slice(0,5).concat([p.slice(5).join(':')]);
+    $('#arnParts').innerHTML=parts.map((x,i)=>`<div><span class="k">${K[i]}</span><span class="v ${x?'':'empty'}">${x?esc(x):'(vacío)'}</span></div>`).join('');
+    const bad=!['aws','aws-cn','aws-us-gov'].includes(parts[1]);
+    $('#arnSay').innerHTML=(bad?'<b>Partición desconocida.</b> ':'')+(note||(parts[3]?'Recurso Regional en '+esc(parts[3])+'.':'Sin Region: servicio global o recurso de S3.'));
+  }
+  $('#arnPre').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const a=ARNS[+b.dataset.i];$('#arnIn').value=a[0];
+    $('#arnPre').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));arn(a[1])});
+  $('#arnIn').addEventListener('input',()=>{$('#arnPre').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));arn()});
+  $('#arnIn').value=ARNS[0][0];arn(ARNS[0][1]);
+
+  /* 6 pillars */
+  const WA=[
+    ['Definir la infraestructura en CloudFormation y desplegar cambios pequeños y reversibles.','Excelencia operativa'],
+    ['Conceder mínimo privilegio y habilitar CloudTrail en cada cuenta.','Seguridad'],
+    ['Distribuir instancias en tres AZs con reemplazo automático.','Fiabilidad'],
+    ['Usar DynamoDB con DAX en lugar de ajustar una base de datos autogestionada.','Eficiencia de rendimiento'],
+    ['Apagar entornos de desarrollo por la noche y comprar Savings Plans para la base.','Optimización de costes'],
+    ['Migrar a Graviton y eliminar datos que nadie necesita.','Sostenibilidad'],
+    ['Probar el failover regularmente con game days.','Fiabilidad'],
+    ['Realizar revisiones post-incidente y actualizar los runbooks.','Excelencia operativa']
+  ];
+  $('#waQ').innerHTML=WA.map((w,i)=>`<button type="button" class="chip" data-i="${i}">${w[0]}</button>`).join('');
+  $('#waQ').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const w=WA[+b.dataset.i];
+    $('#waQ').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#waSay').innerHTML='<b>'+w[1]+'.</b>'});
+
+  /* game data */
+  const SVC=['Múltiples AZs','Múltiples Regions','Local Zone','Wavelength Zone','AWS Outposts','Edge Location / CloudFront','AZ ID','Servicio global','Servicio Regional','Copiar la AMI','Responsabilidad del cliente','Responsabilidad de AWS','IAM Role','Service Quotas','AWS Organizations SCP','CloudFormation StackSets'];
+  const G=[
+    ['Una aplicación debe seguir funcionando si un centro de datos pierde energía.','Múltiples AZs','Las AZs son el límite de fallo a nivel de centro de datos.'],
+    ['El negocio necesita que la app sobreviva a una caída completa de la Region.','Múltiples Regions','Solo una segunda Region protege contra un fallo de Region.'],
+    ['Servidores de juegos necesitan latencia de un solo dígito (ms) en una ciudad lejos de cualquier Region.','Local Zone','Extensión de una Region a un área metropolitana.'],
+    ['Una app de RA para teléfonos 5G necesita la menor latencia posible.','Wavelength Zone','Cómputo dentro de la red del operador.'],
+    ['Una fábrica debe procesar datos en sitio con APIs de AWS por normas de residencia.','AWS Outposts','Infraestructura de AWS on-premises.'],
+    ['Cachear imágenes para usuarios en todo el mundo.','Edge Location / CloudFront','Los PoPs en el borde sirven contenido cacheado.'],
+    ['Dos cuentas deben ubicar Subnets en la misma AZ física.','AZ ID','Los nombres de AZ varían por cuenta; los AZ IDs no.'],
+    ['Un IAM Role creado una vez debe poder usarse en todas las Regions.','Servicio global','IAM es global.'],
+    ['Una tabla de DynamoDB se replica automáticamente entre AZs.','Servicio Regional','Los servicios Regionales se distribuyen entre AZs por ti.'],
+    ['Lanzar la misma imagen de servidor en otra Region para DR.','Copiar la AMI','Las AMIs son Regionales.'],
+    ['Parchear el SO invitado en instancias EC2.','Responsabilidad del cliente','IaaS: el sistema operativo es tuyo.'],
+    ['Parchear el motor de base de datos en RDS.','Responsabilidad de AWS','Servicio administrado: AWS parchea el motor.'],
+    ['Una app en EC2 necesita llamar a S3 sin almacenar claves.','IAM Role','El instance profile proporciona credenciales temporales.'],
+    ['Lanzar más instancias falla con un error de límite.','Service Quotas','Solicita un aumento de cuota.'],
+    ['Ninguna cuenta en la OU de Dev debe operar fuera de eu-west-1, ni siquiera los administradores.','AWS Organizations SCP','Las SCPs limitan permisos para OUs completas.'],
+    ['Desplegar el mismo stack base en 40 cuentas y 3 Regions.','CloudFormation StackSets','IaC multicuenta y multi-Region.']
+  ];
+
+  /* quiz */
+  const Q=[
+    {q:'Una empresa necesita que su aplicación web siga disponible si falla un único centro de datos, al menor coste posible. ¿Qué debe recomendar un arquitecto de soluciones?',o:['Desplegar instancias en un Auto Scaling Group en múltiples Availability Zones','Desplegar en dos Regions','Usar instancias más grandes en una sola AZ','Usar AWS Outposts'],c:0,e:'Multi-AZ cubre el fallo de un centro de datos; multi-Region es para fallos de Region y cuesta más.'},
+    {q:'Las regulaciones exigen que los datos de clientes permanezcan dentro de un país. ¿Cuál es el factor principal al elegir la Region?',o:['Cumplimiento y residencia de datos','Precio más bajo','Número de AZs','Mayor catálogo de servicios'],c:0,e:'Los requisitos legales priman sobre la latencia y el precio.'},
+    {q:'Una empresa quiere ubicar recursos en la misma Availability Zone física en dos cuentas de AWS.',o:['Usar AZ IDs como use1-az2','Usar el nombre de AZ us-east-1a en ambas cuentas','Usar el mismo CIDR de Subnet','Usar un Placement Group'],c:0,e:'Los nombres de AZ se asignan de forma diferente por cuenta; los AZ IDs son consistentes.'},
+    {q:'Una aplicación que atiende a usuarios en una gran área metropolitana necesita latencia de milisegundos de un solo dígito, pero la Region más cercana está lejos.',o:['AWS Local Zones','AWS Wavelength','Solo CloudFront','Una segunda VPC'],c:0,e:'Local Zones extienden una Region cerca de grandes centros de población.'},
+    {q:'Una empresa de medios debe ejecutar cómputo dentro de redes 5G para vehículos conectados.',o:['AWS Wavelength Zones','AWS Local Zones','AWS Outposts','Edge Locations'],c:0,e:'Wavelength integra cómputo dentro de redes 5G de operadores.'},
+    {q:'Un hospital necesita servicios de AWS on-premises para datos que no pueden salir de su centro de datos, usando las mismas APIs y herramientas que en la nube.',o:['AWS Outposts','AWS Snowball Edge para cada solicitud','Una VPN a la Region más cercana','Local Zones'],c:0,e:'Outposts lleva infraestructura de AWS a instalaciones on-premises.'},
+    {q:'Un volumen EBS en us-east-1a debe adjuntarse a una instancia en us-east-1b.',o:['Crear una snapshot y restaurar el volumen en us-east-1b','Desadjuntarlo y adjuntarlo directamente','Habilitar Multi-Attach','Copiar la AMI'],c:0,e:'Los volúmenes EBS son zonales; las snapshots son Regionales.'},
+    {q:'Una empresa debe poder lanzar sus instancias EC2 en una segunda Region durante un desastre.',o:['Copiar las AMIs y snapshots a la segunda Region','Compartir la AMI con otra cuenta','Usar el mismo AMI ID en la otra Region','Habilitar Multi-AZ'],c:0,e:'Las AMIs son Regionales; debes copiarlas.'},
+    {q:'Bajo el Shared Responsibility Model, ¿qué tarea corresponde al cliente para Amazon EC2?',o:['Parchear el sistema operativo invitado','Reemplazar discos defectuosos','Asegurar el hipervisor','Control de acceso físico'],c:0,e:'En IaaS, el SO y todo lo que está por encima es tuyo.'},
+    {q:'Bajo el Shared Responsibility Model, ¿quién parchea el motor de base de datos de una instancia Amazon RDS?',o:['AWS, durante la ventana de mantenimiento','El cliente, iniciando sesión en el host','Nadie, los motores nunca se parchean','El DBA del cliente mediante SSH'],c:0,e:'RDS es administrado; AWS parchea el SO y el motor.'},
+    {q:'¿Cuál es siempre responsabilidad del cliente, independientemente del servicio?',o:['Gestionar permisos de IAM y clasificar sus datos','Mantenimiento del hardware','Seguridad del centro de datos','Parcheo del hipervisor'],c:0,e:'El acceso y los datos son siempre tuyos.'},
+    {q:'Una aplicación en EC2 necesita leer de DynamoDB. ¿Cuál es la forma MÁS segura de darle credenciales?',o:['Adjuntar un IAM Role mediante un instance profile','Almacenar claves de acceso en la AMI','Poner claves de acceso en variables de entorno en user data','Usar las claves del usuario root'],c:0,e:'Los roles entregan credenciales temporales rotadas automáticamente.'},
+    {q:'¿Qué debe hacerse con el usuario root de una cuenta nueva de AWS?',o:['Habilitar MFA, eliminar cualquier clave de acceso y usarlo solo para tareas exclusivas de root','Usarlo para la administración diaria','Compartir su contraseña con el equipo de administradores','Crear claves de acceso para automatización'],c:0,e:'Guárdalo bajo llave; usa IAM Identity Center o identidades IAM para el trabajo diario.'},
+    {q:'¿Qué ARN pertenece a un servicio global y por lo tanto no tiene Region?',o:['arn:aws:iam::123456789012:role/Admin','arn:aws:ec2:us-east-1:123456789012:instance/i-1','arn:aws:lambda:eu-west-1:123456789012:function:f','arn:aws:sqs:us-west-2:123456789012:q'],c:0,e:'IAM es global, por lo que el campo Region queda vacío.'},
+    {q:'Una empresa quiere desplegar la misma línea base de seguridad en cada cuenta y Region de su organización con una sola plantilla.',o:['CloudFormation StackSets','Un stack de CloudFormation manual en cada cuenta','Solo AWS Config','Scripts en CloudShell'],c:0,e:'StackSets despliega en múltiples cuentas y Regions.'},
+    {q:'Los desarrolladores reciben errores indicando que alcanzaron el número máximo de instancias en ejecución.',o:['Solicitar un aumento en Service Quotas','Cambiar de Region permanentemente','Usar instancias más grandes','Habilitar monitoreo detallado'],c:0,e:'Las cuotas son por cuenta y Region y pueden aumentarse.'},
+    {q:'Una empresa quiere una sola factura para 25 cuentas y descuentos por volumen compartidos.',o:['AWS Organizations con consolidated billing','Métodos de pago separados','Solo Cost Explorer','Trusted Advisor'],c:0,e:'Consolidated billing agrupa el uso.'},
+    {q:'Un equipo de seguridad debe impedir que cualquier cuenta en la OU Sandbox use Regions fuera de la UE, incluso para administradores.',o:['Una Service Control Policy (SCP) en la OU Sandbox','IAM Policies en cada cuenta','Reglas de AWS Config','Un Permission Boundary en el usuario root'],c:0,e:'Las SCPs fijan los permisos máximos para todos los principales en cuentas miembro.'},
+    {q:'¿En qué Region debe solicitarse un certificado ACM para una distribución de CloudFront?',o:['us-east-1 (N. Virginia)','La Region del origen','Cualquier Region','eu-west-1'],c:0,e:'CloudFront utiliza certificados de us-east-1.'},
+    {q:'¿Qué pilar de Well-Architected se centra en recuperarse de fallos y escalar para satisfacer la demanda?',o:['Fiabilidad','Eficiencia de rendimiento','Excelencia operativa','Sostenibilidad'],c:0,e:'Fiabilidad: recuperarse automáticamente, escalar horizontalmente y probar la recuperación.'}
+  ];
+
+  const C=[
+    ['Sobrevivir a un fallo de centro de datos','Múltiples AZs'],['Sobrevivir a un fallo de Region','Múltiples Regions'],['Los datos deben quedarse en un país','Elegir esa Region (residencia primero)'],['Misma AZ física entre cuentas','AZ ID'],['Baja latencia metropolitana','Local Zones'],['Borde móvil 5G','Wavelength'],['AWS on-premises','Outposts'],['Caché global','Edge Locations de CloudFront'],
+    ['IAM, Route 53, CloudFront, Organizations','Global'],['S3, VPC, ELB, DynamoDB, Lambda, AMI, snapshot, KMS','Regional'],['Subnet, instancia EC2, volumen EBS','Zonal'],['Mover EBS a otra AZ','Snapshot → restaurar'],['Lanzar en otra Region','Copiar la AMI'],['Certificado de CloudFront','ACM en us-east-1'],
+    ['Parcheo del SO invitado en EC2','Cliente'],['Parcheo del motor de RDS','AWS'],['Datos, IAM, elección de cifrado','Siempre el cliente'],['Seguridad física, hardware, hipervisor','Siempre AWS'],
+    ['Credenciales de app en EC2','IAM Role (instance profile)'],['Acceso CLI para personas','IAM Identity Center (SSO)'],['Usuario root','MFA, sin claves, solo tareas de root'],['Infraestructura repetible','CloudFormation'],['Muchas cuentas y Regions','StackSets'],['Terminal sin instalar nada','CloudShell'],
+    ['Alcanzar un límite','Service Quotas'],['Una factura, descuentos compartidos','Consolidated billing'],['Limitar permisos de una OU','SCP'],['Landing zone multicuenta','Control Tower'],['Revisar frente a buenas prácticas','Well-Architected Tool']
+  ];
+
+
+  /* game */
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=Math.ceil(G.length*0.8)?'Excelente. Puedes asignar cada escenario a su concepto.':'Repasa las lecciones de los que fallaste y vuelve a jugar.'}</p><div class="dots">${gr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntuación ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* quiz */
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Completado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en este módulo.':pct>=65?'Cerca. Objetivo 75–80%. Repasa los fallos.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir quiz</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s0=Q[qi],n=s0.o.length,rot=(qi*3)%n,s={q:s0.q,e:s0.e,o:s0.o.map((_,j)=>s0.o[(j+rot)%n]),c:(s0.c-rot+n)%n};
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntuación ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+</body></html>

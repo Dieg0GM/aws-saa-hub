@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Seguridad SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive "consoles" inside lessons. Same system as the IAM Playbook. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --code-bg:#121A2E; --code-fg:#E4E9F3; --code-key:#F2B652; --code-str:#8FD3A8; --code-hi:#24325A;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714;
+  --code-bg:#080C17; --code-hi:#1E2A4D; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714;
+  --code-bg:#080C17; --code-hi:#1E2A4D; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600}
+
+pre.code{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:var(--r);padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.65;white-space:pre}
+.ck{color:var(--code-key)} .cs{color:var(--code-str)}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:r}
+.steps li{counter-increment:r;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:8px;border-radius:8px;transition:background .2s,opacity .2s}
+.steps li::before{content:counter(r);font-family:var(--f-display);font-weight:800;font-size:1.05rem;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:#fff}
+.steps li div{padding-top:4px}
+.steps.play li{opacity:.4}
+.steps.play li.on{opacity:1;background:var(--accent-soft)}
+.steps.play li.done{opacity:1}
+
+/* sorter */
+.sorter{display:grid;gap:8px}
+.si{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.si .w{font-size:.92rem}
+.si .why{grid-column:1/-1;font-size:.85rem;color:var(--muted)}
+.si.good{border-color:var(--allow);background:var(--allow-soft)}
+.si.bad{border-color:var(--deny);background:var(--deny-soft)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{cursor:default}
+
+/* picker */
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.pick{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.86rem}
+.pick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+
+/* network sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+@media (max-width:760px){.sim{grid-template-columns:1fr}}
+.toggles{display:grid;gap:8px}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.path{display:grid;gap:6px}
+.hop{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.88rem}
+.hop::before{content:"→";width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--muted);font-size:.8rem}
+.hop.back::before{content:"←"}
+.hop b{display:block}
+.hop small{color:var(--muted)}
+.hop.pass::before{background:var(--allow-soft);color:var(--allow);content:"✓"}
+.hop.stop{border-color:var(--deny);background:var(--deny-soft)}
+.hop.stop::before{background:var(--deny);color:#fff;content:"✕"}
+.hop.skip{opacity:.4}
+.lbl{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.verdict{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r)}
+.verdict .big{font-family:var(--f-display);font-size:1.35rem;font-weight:800;white-space:nowrap}
+.verdict.allow{background:var(--allow-soft);color:var(--allow)}
+.verdict.deny{background:var(--deny-soft);color:var(--deny)}
+.verdict .why{color:var(--ink);font-size:.9rem}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.88rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Playbook de <span>Seguridad</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · Dominio 1 Arquitecturas Seguras (30%)</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 SHARED RESPONSIBILITY -->
+<section class="lesson" data-id="shared" data-name="Quién asegura qué">
+  <div class="eyebrow">Lección 1 · 5 min</div>
+  <h2>AWS asegura la nube. Tú aseguras lo que pones en ella.</h2>
+  <p class="lede">El Shared Responsibility Model. El examen lo evalúa con preguntas de tipo «quién es responsable de…».</p>
+
+  <div class="grid2">
+    <div class="box prose"><h3>AWS: seguridad <i>de</i> la nube</h3><p>Centros de datos, hardware, destrucción de discos, red global, hipervisor y software de los servicios gestionados (parches del motor de RDS, sistema operativo del runtime de Lambda).</p></div>
+    <div class="box prose"><h3>Tú: seguridad <i>en</i> la nube</h3><p>Tus datos, IAM, decisiones de cifrado, Security Groups y Network ACLs, el SO invitado de EC2 y sus parches, y el código de tu aplicación.</p></div>
+  </div>
+  <div class="remember"><b>Cuanto más gestionado es el servicio, menos haces tú.</b> EC2: tú parcheas el SO. RDS: AWS parchea el motor, tú eliges configuración y accesos. AWS Lambda / S3 / DynamoDB: tú solo gestionas datos, permisos y código.</div>
+
+  <h3>Clasifícalo: ¿AWS o Tú?</h3>
+  <div class="sorter" id="sorter"></div>
+  <p class="hint" id="sortScore"></p>
+</section>
+
+<!-- 2 KMS -->
+<section class="lesson" data-id="kms" data-name="KMS y claves">
+  <div class="eyebrow">Lección 2 · 12 min</div>
+  <h2>KMS: la caja fuerte de claves de AWS</h2>
+  <p class="lede">KMS (Key Management Service) crea y resguarda claves de cifrado. La clave nunca sale de KMS. Envías datos o claves pequeñas y obtienes datos cifrados.</p>
+
+  <h3>Tres tipos de claves KMS</h3>
+  <div class="cards">
+    <div class="c"><header><h3>AWS owned</h3><span class="tag">invisible</span></header><p>Usadas internamente por servicios de AWS en tu nombre. No puedes verlas, gestionarlas ni auditarlas. Gratuitas.</p><p class="kw">p. ej., cifrado por defecto de DynamoDB, SSE-S3</p></div>
+    <div class="c"><header><h3>AWS managed</h3><span class="tag">aws/service</span></header><p>En tu cuenta, con nombres como <code>aws/s3</code>, <code>aws/ebs</code>, <code>aws/rds</code>. Puedes ver y auditar su uso. No puedes editar su key policy.</p><ul><li>Rotación automática cada año</li><li>No pueden compartirse con otras cuentas</li></ul></div>
+    <div class="c"><header><h3>Customer managed</h3><span class="tag ok">control total</span></header><p>Tú la creas y escribes la key policy.</p><ul><li>Rotación automática opcional (anual por defecto)</li><li>Se puede compartir entre cuentas</li><li>Se puede deshabilitar o eliminar tras una espera de 7–30 días</li></ul><p class="kw">Examen: «control sobre la clave», «entre cuentas», «auditar»</p></div>
+  </div>
+
+  <h3>Cifrado de sobre (envelope encryption), paso a paso</h3>
+  <p class="prose">KMS solo puede cifrar directamente hasta 4 KB. Para datos mayores, KMS te entrega una <b>data key</b> y tú cifras localmente.</p>
+  <ol class="steps play" id="env">
+    <li><div><b>Pide una data key a KMS.</b> <code>GenerateDataKey</code> devuelve dos copias: una data key en texto plano y la misma clave cifrada con tu clave KMS.</div></li>
+    <li><div><b>Cifra tus datos</b> de tu lado con la data key en texto plano (rápido, cualquier tamaño).</div></li>
+    <li><div><b>Descarta la clave en texto plano.</b> Guarda la data key cifrada junto a los datos cifrados.</div></li>
+    <li><div><b>Para leerlos de vuelta,</b> envía la data key cifrada a KMS <code>Decrypt</code>. Recibes la clave en texto plano y descifras los datos localmente.</div></li>
+  </ol>
+  <div class="choices"><button class="btn primary" id="envBtn">Mostrar paso 1</button></div>
+  <p class="hint">S3, EBS y RDS hacen esto por ti en segundo plano. Tú solo eliges la clave KMS.</p>
+
+  <h3>Datos de KMS que encantan en el examen</h3>
+  <div class="cards">
+    <div class="c"><h3>Key policy</h3><p>Cada clave KMS tiene una y es la puerta principal. Las IAM Policies solo funcionan sobre una clave si su key policy permite el acceso a la cuenta.</p></div>
+    <div class="c"><h3>Regional</h3><p>Las claves viven en una Region. Copiar un snapshot cifrado a otra Region implica volver a cifrarlo con una clave de esa Region.</p></div>
+    <div class="c"><h3>Multi-Region keys</h3><p>El mismo material e ID de clave en varias Regions. Cifra en una y descifra en otra. Para apps globales y cifrado del lado del cliente.</p></div>
+    <div class="c"><h3>Auditado</h3><p>Cada uso de una clave KMS queda registrado en CloudTrail. Por eso «auditar quién usó la clave» apunta a SSE-KMS.</p></div>
+    <div class="c"><h3>Throttling</h3><p>KMS tiene cuotas de solicitudes. Tráfico intensivo en S3 con SSE-KMS puede sufrir throttling. Solución: S3 Bucket Keys (hasta 99% menos llamadas a KMS).</p></div>
+    <div class="c"><h3>Material de clave importado</h3><p>Trae tu propia clave (BYOK). Sin rotación automática; tú rotas manualmente. Puedes eliminar el material de inmediato.</p></div>
+  </div>
+
+  <h3>KMS vs. CloudHSM</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>KMS</th><th>CloudHSM</th></tr></thead>
+    <tbody>
+      <tr><td>Inquilinato (tenancy)</td><td>Multi-tenant, totalmente gestionado</td><td>HSM single-tenant en tu VPC</td></tr>
+      <tr><td>Quién controla las claves</td><td>AWS gestiona el hardware; tú gestionas las claves vía API</td><td>Solo tú. AWS no puede recuperar tus claves</td></tr>
+      <tr><td>Integración</td><td>Nativa con la mayoría de servicios AWS</td><td>Vía custom key store de KMS, o apps (PKCS#11, JCE)</td></tr>
+      <tr><td>Palabras clave del examen</td><td>«gestionado», «integrado», «auditar»</td><td>«HSM dedicado / single-tenant», «control total», «SSL offload», «Oracle TDE»</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Preguntas más antiguas dicen «FIPS 140-2 Nivel 3 → CloudHSM». KMS ahora también está validado en Nivel 3, así que busca «single-tenant» o «solo tú controlas el hardware».</p>
+</section>
+
+<!-- 3 ENCRYPT DATA -->
+<section class="lesson" data-id="encrypt" data-name="Cifrar datos">
+  <div class="eyebrow">Lección 3 · 12 min</div>
+  <h2>Cifrar S3, EBS, RDS y otros servicios</h2>
+  <p class="lede">En reposo (at rest) = almacenado en disco. En tránsito (in transit) = viajando por la red (TLS/HTTPS).</p>
+
+  <h3>Opciones de cifrado en S3</h3>
+  <p class="prose">Elige un requisito. La opción correcta se iluminará.</p>
+  <div class="picks" id="s3picks"></div>
+  <div class="tablewrap"><table id="s3t">
+    <thead><tr><th>Opción</th><th>Quién guarda la clave</th><th>Auditoría de uso de clave</th><th>Recuerda</th></tr></thead>
+    <tbody>
+      <tr data-o="sses3"><td>SSE-S3</td><td>S3 (AWS owned)</td><td class="n">No</td><td>Por defecto para todos los objetos nuevos desde 2023. AES-256. Gratis.</td></tr>
+      <tr data-o="ssekms"><td>SSE-KMS</td><td>Clave KMS (AWS managed o tuya)</td><td class="y">Sí, CloudTrail</td><td>Permiso separado en la clave. Cuida cuotas KMS → S3 Bucket Keys.</td></tr>
+      <tr data-o="dsse"><td>DSSE-KMS</td><td>Clave KMS</td><td class="y">Sí</td><td>Dos capas de cifrado, para reglas estrictas de cumplimiento.</td></tr>
+      <tr data-o="ssec"><td>SSE-C</td><td>Tú, enviada en cada solicitud</td><td class="n">No</td><td>AWS nunca almacena tu clave. Requiere HTTPS.</td></tr>
+      <tr data-o="cse"><td>Client-side</td><td>Tú, antes de subir</td><td>A tu elección</td><td>Los datos ya llegan cifrados a AWS.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="say" id="s3say"></p>
+
+  <h3>Cifrar algo que ya existe</h3>
+  <div class="grid2">
+    <div class="box" style="display:grid;gap:10px"><h3>Volumen EBS</h3>
+      <ol class="steps"><li><div>Toma un snapshot del volumen sin cifrar</div></li><li><div>Copia el snapshot con el cifrado activado</div></li><li><div>Crea un nuevo volumen desde la copia y reemplázalo</div></li></ol>
+      <p class="hint">Activa «EBS encryption by default» por Region para evitar esto. Los snapshots de volúmenes cifrados salen cifrados.</p>
+    </div>
+    <div class="box" style="display:grid;gap:10px"><h3>Base de datos RDS / Aurora</h3>
+      <ol class="steps"><li><div>Toma un snapshot de la BD sin cifrar</div></li><li><div>Copia el snapshot con cifrado activado</div></li><li><div>Restaura una nueva BD desde esa copia y apunta la app</div></li></ol>
+      <p class="hint">No puedes activar el cifrado en una BD en ejecución. Las Read Replicas tienen el mismo cifrado que la primaria.</p>
+    </div>
+  </div>
+  <div class="remember"><b>¿Compartir un snapshot cifrado con otra cuenta?</b> Debe usar una clave <b>customer managed</b>, y también debes compartir esa clave. Los snapshots cifrados con una clave AWS managed no pueden compartirse.</div>
+
+  <h3>Otros servicios, en una línea cada uno</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Servicio</th><th>En reposo</th><th>En tránsito</th></tr></thead>
+    <tbody>
+      <tr><td>DynamoDB</td><td>Siempre cifrado (elige AWS owned, AWS managed o tu clave)</td><td>HTTPS</td></tr>
+      <tr><td>EFS</td><td>Se elige al crearlo</td><td>TLS mediante el EFS mount helper</td></tr>
+      <tr><td>RDS</td><td>KMS, definido al crearla</td><td>SSL/TLS; puede forzarse con un parameter group</td></tr>
+      <tr><td>Inicio de sesión RDS</td><td colspan="2">IAM database authentication (MySQL, MariaDB, PostgreSQL): un token en lugar de una contraseña</td></tr>
+      <tr><td>Redshift / ElastiCache</td><td>KMS</td><td>TLS. ElastiCache Redis/Valkey: token AUTH para el acceso</td></tr>
+      <tr><td>Site-to-Site VPN</td><td>—</td><td>Cifrado con IPsec</td></tr>
+      <tr><td>Direct Connect</td><td>—</td><td><b>No está cifrado por defecto.</b> Usa VPN sobre DX o MACsec</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 4 SECRETS & CERTS -->
+<section class="lesson" data-id="secrets" data-name="Secretos y certificados">
+  <div class="eyebrow">Lección 4 · 8 min</div>
+  <h2>Contraseñas, parámetros, certificados y directorios</h2>
+
+  <h3>Secrets Manager vs. Systems Manager Parameter Store</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Secrets Manager</th><th>SSM Parameter Store</th></tr></thead>
+    <tbody>
+      <tr><td>Diseñado para</td><td>Secretos: contraseñas de BD, claves API</td><td>Valores de configuración y secretos</td></tr>
+      <tr><td>Rotación automática</td><td class="y">Sí, con AWS Lambda. Integrada para RDS, Aurora, Redshift y DocumentDB</td><td class="n">Sin rotación nativa</td></tr>
+      <tr><td>Cifrado</td><td>Siempre KMS</td><td>SecureString con KMS (opcional)</td></tr>
+      <tr><td>Replicación entre Regions</td><td class="y">Sí</td><td class="n">No</td></tr>
+      <tr><td>Costo</td><td>Por secreto al mes</td><td>Nivel Standard gratuito</td></tr>
+      <tr><td>Palabra clave del examen</td><td>«rotar automáticamente»</td><td>«más económico», «configuración», «jerarquía»</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>AWS Certificate Manager (ACM)</h3>
+  <div class="cards">
+    <div class="c"><h3>Qué hace</h3><p>Certificados TLS públicos gratuitos que se renuevan automáticamente. Los certificados importados no se renuevan automáticamente.</p></div>
+    <div class="c"><h3>Dónde se usan</h3><p>ALB, NLB, CloudFront, API Gateway. En el examen, no se instalan directamente en EC2.</p></div>
+    <div class="c"><h3>La trampa de la Region</h3><p><b>CloudFront necesita el certificado en us-east-1.</b> Un ALB lo necesita en la propia Region del ALB.</p></div>
+    <div class="c"><h3>AWS Private CA</h3><p>Emite certificados internos para aplicaciones privadas y mTLS.</p></div>
+  </div>
+
+  <h3>Quién inicia sesión: directorios y usuarios</h3>
+  <div class="cards">
+    <div class="c"><h3>AWS Managed Microsoft AD</h3><p>AD real gestionado por AWS. Puede establecer confianza con tu AD on-prem. Úsalo cuando las apps necesitan funciones de AD en AWS.</p></div>
+    <div class="c"><h3>AD Connector</h3><p>Un proxy hacia tu AD on-prem. No almacena nada en AWS. Requiere VPN o DX.</p></div>
+    <div class="c"><h3>Simple AD</h3><p>Directorio independiente pequeño y económico compatible con AD. No puede establecer confianza con AD on-prem.</p></div>
+    <div class="c"><h3>Cognito</h3><p>Los usuarios de tu aplicación. User Pools = registro/inicio de sesión. Identity Pools = credenciales temporales de AWS.</p></div>
+    <div class="c"><h3>IAM Identity Center</h3><p>Tus empleados, inicio de sesión único (SSO) hacia muchas cuentas de AWS.</p></div>
+  </div>
+</section>
+
+<!-- 5 NETWORK -->
+<section class="lesson" data-id="network" data-name="Seguridad de red">
+  <div class="eyebrow">Lección 5 · 12 min</div>
+  <h2>Security Groups y Network ACLs</h2>
+  <p class="lede">Dos firewalls en cada VPC. Su diferencia es una pregunta garantizada en el examen.</p>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Security Group</th><th>Network ACL (NACL)</th></tr></thead>
+    <tbody>
+      <tr><td>Protege</td><td>Una instancia (su interfaz de red)</td><td>Una Subnet completa</td></tr>
+      <tr><td>Estado</td><td><b>Con estado (stateful)</b>: las respuestas se permiten automáticamente</td><td><b>Sin estado (stateless)</b>: las respuestas necesitan su propia regla</td></tr>
+      <tr><td>Reglas</td><td>Solo permitir (Allow)</td><td>Permitir <b>y Denegar (Allow y Deny)</b></td></tr>
+      <tr><td>Orden</td><td>Todas las reglas se evalúan juntas</td><td>Primero el número de regla más bajo; gana la primera coincidencia</td></tr>
+      <tr><td>Por defecto</td><td>Deniega todo entrante, permite todo saliente</td><td>La NACL por defecto permite todo. Una NACL personalizada nueva deniega todo</td></tr>
+      <tr><td>Especial</td><td>Puede referenciar otro Security Group</td><td>Necesita puertos efímeros 1024–65535 para las respuestas</td></tr>
+    </tbody>
+  </table></div>
+  <div class="remember"><b>«Bloquear una dirección IP maliciosa»</b> → regla Deny en Network ACL. Los Security Groups no pueden denegar.</div>
+
+  <h3>Simulador de paquetes</h3>
+  <p class="prose">Un visitante abre tu sitio web por HTTPS (puerto 443) en una instancia EC2 dentro de una Subnet pública. Cambia las reglas y sigue el recorrido del paquete.</p>
+  <div class="sim">
+    <div class="toggles" id="netToggles"></div>
+    <div style="display:grid;gap:10px;min-width:0">
+      <div class="verdict" id="netVerdict"></div>
+      <div class="path" id="netPath"></div>
+    </div>
+  </div>
+
+  <h3>Otras herramientas de red</h3>
+  <div class="cards">
+    <div class="c"><header><h3>VPC Endpoints</h3></header><p><b>Gateway Endpoint</b>: solo S3 y DynamoDB, gratis, agregado a las Route Tables. <b>Interface Endpoint</b> (AWS PrivateLink): mayoría de servicios, ENI con IP privada, cobra por hora.</p><p class="kw">Subnet privada, sin internet, acceder a S3 → Gateway Endpoint</p></div>
+    <div class="c"><h3>Endpoint policies</h3><p>Una política basada en recursos en el endpoint. Limita qué buckets o acciones pasan por ahí. Combínala con <code>aws:SourceVpce</code> en la política del bucket.</p></div>
+    <div class="c"><h3>Session Manager</h3><p>Acceso shell a EC2 sin claves SSH, sin puerto 22 y sin bastion host. Sesiones registradas en S3 / CloudWatch.</p></div>
+    <div class="c"><h3>AWS Network Firewall</h3><p>Firewall con estado gestionado para toda una VPC. Filtra dominios y reglas IDS/IPS. Capas 3–7.</p></div>
+    <div class="c"><h3>Route 53 Resolver DNS Firewall</h3><p>Bloquea consultas DNS hacia dominios maliciosos desde tu VPC.</p></div>
+    <div class="c"><h3>VPC Flow Logs</h3><p>Registra quién habló con quién (IPs, puertos, aceptar/rechazar). No el contenido del paquete. Hacia CloudWatch Logs, S3 o Firehose.</p></div>
+  </div>
+</section>
+
+<!-- 6 EDGE -->
+<section class="lesson" data-id="edge" data-name="WAF, Shield, borde">
+  <div class="eyebrow">Lección 6 · 8 min</div>
+  <h2>Detener ataques antes de que te alcancen</h2>
+
+  <div class="cards">
+    <div class="c"><header><h3>AWS WAF</h3><span class="tag">capa 7</span></header><p>Firewall de aplicaciones web. Reglas sobre solicitudes HTTP.</p><ul><li>Inyección SQL, XSS (grupos de reglas gestionados)</li><li>Reglas basadas en tasa (bloquear inundaciones desde una IP)</li><li>Listas de IP, coincidencia geográfica, encabezados/cadenas</li></ul><p class="kw">Se adjunta a: CloudFront, ALB, API Gateway, AppSync, Cognito User Pools. <b>No a NLB ni directamente a EC2.</b></p></div>
+    <div class="c"><header><h3>AWS Shield Standard</h3><span class="tag ok">gratis</span></header><p>Automático para todos los clientes. Protege contra ataques DDoS comunes de capas 3/4 (SYN floods, reflexión UDP).</p></div>
+    <div class="c"><header><h3>AWS Shield Advanced</h3><span class="tag amb">de pago</span></header><ul><li>Shield Response Team (SRT) 24/7</li><li>Protección de costos DDoS (reembolso de costos de escalado)</li><li>Detección avanzada y AWS WAF incluido para recursos protegidos</li></ul><p class="kw">Protege CloudFront, Route 53, Global Accelerator, ELB y Elastic IPs</p></div>
+    <div class="c"><header><h3>AWS Firewall Manager</h3><span class="tag">muchas cuentas</span></header><p>Configura reglas de AWS WAF, Shield Advanced, Security Groups, Network Firewall y DNS Firewall una sola vez en todas las cuentas de AWS Organizations. Las cuentas nuevas las reciben automáticamente.</p></div>
+  </div>
+
+  <h3>Un diseño resiliente contra DDoS</h3>
+  <ol class="steps">
+    <li><div><b>Route 53</b> para DNS (absorbe inundaciones DNS en el borde).</div></li>
+    <li><div><b>CloudFront</b> al frente, con reglas de tasa de <b>AWS WAF</b> y <b>AWS Shield</b>.</div></li>
+    <li><div><b>ALB</b> como origen en Subnets públicas; instancias en Subnets privadas.</div></li>
+    <li><div><b>Auto Scaling</b> para absorber lo que logre pasar.</div></li>
+  </ol>
+
+  <h3>Proteger el origen</h3>
+  <div class="cards">
+    <div class="c"><h3>CloudFront + S3: OAC</h3><p>Origin Access Control permite que solo tu distribución de CloudFront lea el bucket. El bucket sigue privado. (OAI es la versión anterior.)</p></div>
+    <div class="c"><h3>CloudFront + ALB</h3><p>Agrega un encabezado personalizado secreto en CloudFront y haz que el ALB (o WAF) rechace solicitudes sin él. O permite solo la managed prefix list de CloudFront en el Security Group del ALB.</p></div>
+    <div class="c"><h3>Restricción geográfica</h3><p>CloudFront puede permitir o bloquear países completos.</p></div>
+    <div class="c"><h3>Signed URLs / Cookies</h3><p>Signed URL de CloudFront = un archivo. Signed Cookies = muchos archivos (una zona de miembros).</p></div>
+  </div>
+</section>
+
+<!-- 7 S3 LOCKDOWN -->
+<section class="lesson" data-id="s3" data-name="Blindar S3">
+  <div class="eyebrow">Lección 7 · 8 min</div>
+  <h2>Protección de datos en Amazon S3</h2>
+  <p class="lede">S3 aparece en muchas preguntas de seguridad. Estos son los controles que debes conocer.</p>
+
+  <div class="cards">
+    <div class="c"><h3>Block Public Access</h3><p>Interruptor a nivel de cuenta y de bucket que anula cualquier política o ACL pública. Activado por defecto en buckets nuevos.</p></div>
+    <div class="c"><h3>Object Ownership</h3><p>«Bucket owner enforced» desactiva las ACLs. Por defecto en buckets nuevos. Controla el acceso solo con políticas.</p></div>
+    <div class="c"><h3>Pre-signed URLs</h3><p>Enlace temporal para hacer GET o PUT de un objeto con los permisos del creador. Hasta 12 h desde la consola y hasta 7 días con CLI/SDK.</p></div>
+    <div class="c"><h3>Versionado + MFA Delete</h3><p>Guarda cada versión. MFA Delete exige MFA para eliminar versiones o suspender el versionado. Solo el usuario raíz puede habilitarlo, vía CLI.</p></div>
+    <div class="c"><h3>S3 Object Lock (WORM)</h3><p>Write once, read many. Requiere versionado.</p><ul><li><b>Governance</b>: usuarios con permiso especial pueden anularlo</li><li><b>Compliance</b>: nadie, ni siquiera root, puede eliminar hasta que venza la retención</li><li><b>Legal hold</b>: sin fecha de fin, hasta que se retire</li></ul></div>
+    <div class="c"><h3>Glacier Vault Lock</h3><p>Una política WORM en un vault de Glacier. Una vez bloqueada, nunca puede modificarse.</p></div>
+    <div class="c"><h3>S3 Access Points</h3><p>Múltiples puntos de entrada con nombre hacia un bucket, cada uno con su propia política. Simplifica conjuntos de datos compartidos.</p></div>
+    <div class="c"><h3>Access logs / CloudTrail data events</h3><p>Server access logs o eventos de datos de CloudTrail muestran quién leyó o escribió cada objeto.</p></div>
+  </div>
+
+  <h3>Condiciones de política de bucket para reconocer</h3>
+  <pre class="code" id="s3pol"></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Clave de condición</th><th>Úsala para</th></tr></thead>
+    <tbody>
+      <tr><td><code>aws:SecureTransport</code></td><td>Denegar si es false → forzar HTTPS</td></tr>
+      <tr><td><code>aws:SourceVpce</code></td><td>Permitir solo a través de un VPC Endpoint específico</td></tr>
+      <tr><td><code>aws:PrincipalOrgID</code></td><td>Permitir solo a principales dentro de tu AWS Organizations</td></tr>
+      <tr><td><code>aws:SourceIp</code></td><td>Permitir solo desde un rango de IP (IPs públicas, no por VPC Endpoints)</td></tr>
+      <tr><td><code>s3:x-amz-server-side-encryption</code></td><td>Denegar cargas sin el cifrado requerido</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 8 DETECT -->
+<section class="lesson" data-id="detect" data-name="Detectar y auditar">
+  <div class="eyebrow">Lección 8 · 12 min</div>
+  <h2>Los servicios de detección</h2>
+  <p class="lede">Muchos suenan parecido. Aprende una frase por cada uno y juega al juego de emparejamiento abajo.</p>
+
+  <div class="cards">
+    <div class="c"><header><h3>CloudTrail</h3><span class="tag">quién hizo qué</span></header><p>Registra llamadas a la API: quién, qué, cuándo y desde dónde. Eventos de gestión activos por defecto (historial de 90 días). Eventos de datos (objetos S3, invocaciones Lambda) son adicionales.</p><p class="kw">Trail hacia S3 para retención larga · organization trail · validación de integridad de archivos de log</p></div>
+    <div class="c"><header><h3>AWS Config</h3><span class="tag">qué cambió</span></header><p>Registra las configuraciones de recursos a lo largo del tiempo y las evalúa contra reglas. Puede autorremediar con SSM Automation.</p><p class="kw">«cumplimiento», «historial de configuración», «Security Group no conforme». Detecta, no previene.</p></div>
+    <div class="c"><header><h3>GuardDuty</h3><span class="tag warn">amenazas</span></header><p>Detección de amenazas con ML a partir de CloudTrail, VPC Flow Logs y logs DNS (sin tener que configurarlos antes). Además de S3, EKS, inicios de sesión RDS y escaneo de malware.</p><p class="kw">«minería de criptomonedas», «instancia comprometida», «llamadas API inusuales»</p></div>
+    <div class="c"><header><h3>Inspector</h3><span class="tag warn">vulnerabilidades</span></header><p>Escanea EC2, imágenes de contenedores en ECR y AWS Lambda en busca de CVEs conocidos y exposición de red no deseada.</p><p class="kw">«vulnerabilidades», «CVE», «nivel de parches»</p></div>
+    <div class="c"><header><h3>Macie</h3><span class="tag warn">datos sensibles</span></header><p>ML escanea Amazon S3 en busca de PII y datos sensibles (nombres, números de tarjeta, credenciales).</p><p class="kw">«PII en S3», «descubrimiento de datos GDPR»</p></div>
+    <div class="c"><header><h3>Security Hub</h3><span class="tag">un panel</span></header><p>Recopila hallazgos de GuardDuty, Inspector, Macie y otros entre cuentas. Ejecuta comprobaciones de buenas prácticas (CIS, AWS Foundational).</p><p class="kw">«vista única», «agregar hallazgos», «multicuenta»</p></div>
+    <div class="c"><header><h3>Amazon Detective</h3><span class="tag">causa raíz</span></header><p>Construye un grafo a partir de logs para investigar un hallazgo: qué IPs, usuarios y recursos participaron a lo largo del tiempo.</p><p class="kw">«investigar», «causa raíz», «visualizar»</p></div>
+    <div class="c"><header><h3>IAM Access Analyzer</h3><span class="tag">acceso externo</span></header><p>Detecta recursos compartidos fuera de tu cuenta u organización, y permisos sin usar.</p></div>
+    <div class="c"><header><h3>Trusted Advisor</h3><span class="tag">consejos</span></header><p>Verificaciones de buenas prácticas: costos, seguridad (puertos abiertos, MFA en root), rendimiento y límites. Las verificaciones completas requieren soporte Business o superior.</p></div>
+    <div class="c"><header><h3>AWS Artifact</h3><span class="tag">docs cumplimiento</span></header><p>Descarga reportes de cumplimiento de AWS (SOC, PCI, ISO) y acepta acuerdos (p. ej., HIPAA BAA).</p><p class="kw">Audit Manager = recopilar evidencia para <i>tus</i> auditorías</p></div>
+  </div>
+
+  <div class="remember"><b>Patrón de respuesta automática:</b> hallazgo de GuardDuty / AWS Config / Security Hub → regla de EventBridge → AWS Lambda o SSM Automation lo corrige, SNS notifica al equipo.</div>
+
+  <h3>Asocia el servicio</h3>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 9 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Cuestionario tipo examen">
+  <div class="eyebrow">Lección 9 · estilo examen</div>
+  <h2>Preguntas de seguridad estilo SAA</h2>
+  <p class="lede">17 preguntas. Identifica la palabra clave y elige.</p>
+  <div class="card" id="quizBox"></div>
+
+  <h3>Hoja de referencia: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación de lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('secpb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('secpb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab','shared'));
+
+  /* 1 sorter */
+  const SR=[
+    ['Seguridad física de los centros de datos','AWS','AWS es dueño y resguarda los edificios.'],
+    ['Parchear el sistema operativo en una instancia EC2','Tú','EC2 es infraestructura. El sistema operativo invitado es tuyo.'],
+    ['Parchear el motor de base de datos de RDS','AWS','RDS es gestionado. AWS lo parchea en la ventana de mantenimiento que elijas.'],
+    ['Reglas de Security Groups y Network ACLs','Tú','La configuración de red siempre es tuya.'],
+    ['El hipervisor que ejecuta EC2','AWS','La capa de virtualización = AWS.'],
+    ['Decidir cifrar datos en S3 y quién puede leerlos','Tú','Tus datos y su acceso siempre son tuyos.'],
+    ['IAM Users, IAM Roles y permisos','Tú','La configuración de identidad y acceso es tuya.'],
+    ['Parchear el SO que ejecuta funciones de AWS Lambda','AWS','Serverless: AWS opera y parchea el host del runtime.'],
+    ['Destruir discos duros antiguos','AWS','El ciclo de vida del hardware es de AWS.'],
+    ['Seguridad del código de tu aplicación','Tú','Tu código, tus vulnerabilidades.'],
+    ['Habilitar MFA en el usuario raíz (root user)','Tú','La configuración de la cuenta es tuya.'],
+    ['La red global entre Regions de AWS','AWS','Infraestructura de la nube.']
+  ];
+  let sAns=store.get('sort',{});
+  function drawSort(){
+    $('#sorter').innerHTML=SR.map((r,i)=>{const a=sAns[i];const st=a?(a===r[1]?' good':' bad'):'';
+      return `<div class="si${st}"><span class="w">${r[0]}</span><div class="seg" data-i="${i}">${['AWS','Tú'].map(o=>`<button type="button" aria-pressed="${a===o}" ${a?'disabled':''}>${o}</button>`).join('')}</div>${a?`<span class="why">${a===r[1]?'Correcto.':'Respuesta: '+r[1]+'.'} ${r[2]}</span>`:''}</div>`}).join('');
+    const n=Object.keys(sAns).length,ok=Object.entries(sAns).filter(([i,a])=>SR[i][1]===a).length;
+    $('#sortScore').innerHTML=n?`${ok} / ${n} correctas${n===SR.length?' · <button class="btn" id="sReset" style="padding:4px 10px">Reiniciar</button>':''}`:'';
+    const r=$('#sReset');if(r)r.onclick=()=>{sAns={};store.set('sort',sAns);drawSort()};
+  }
+  $('#sorter').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b||b.disabled)return;sAns[b.parentNode.dataset.i]=b.textContent;store.set('sort',sAns);drawSort()});
+  drawSort();
+
+  /* 2 envelope */
+  let envStep=-1;const envLis=[...document.querySelectorAll('#env li')];
+  $('#envBtn').onclick=()=>{
+    envStep=(envStep+1)%(envLis.length+1);
+    if(envStep===envLis.length){envLis.forEach(l=>l.className='done');$('#envBtn').textContent='Empezar de nuevo';envStep=-1;$('#env').classList.remove('play');return}
+    $('#env').classList.add('play');
+    envLis.forEach((l,i)=>l.className=i<envStep?'done':i===envStep?'on':'');
+    $('#envBtn').textContent=envStep<envLis.length-1?`Mostrar paso ${envStep+2}`:'Mostrar todo';
+  };
+
+  /* 3 S3 picker */
+  const PK=[
+    ['Lo más simple, sin gestión de claves','sses3','SSE-S3. Nada que gestionar, ya es el valor por defecto.'],
+    ['Debe auditarse cada uso de la clave','ssekms','SSE-KMS. Cada uso de la clave queda registrado en CloudTrail.'],
+    ['Debemos controlar y rotar nuestra propia clave en AWS','ssekms','SSE-KMS con una clave customer managed.'],
+    ['Cumplimiento exige dos capas de cifrado','dsse','DSSE-KMS. Cifrado del lado del servidor de doble capa.'],
+    ['Gestionamos claves on-prem; AWS nunca debe almacenarlas','ssec','SSE-C. Envías la clave en cada solicitud; S3 la descarta tras usarla.'],
+    ['Los datos deben cifrarse antes de salir de nuestra app','cse','Cifrado del lado del cliente (por ejemplo, con AWS Encryption SDK y KMS).'],
+    ['Las subidas con SSE-KMS sufren throttling','ssekms','Mantén SSE-KMS y activa S3 Bucket Keys para reducir las solicitudes a KMS.']
+  ];
+  $('#s3picks').innerHTML=PK.map((p,i)=>`<button type="button" class="pick" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join('');
+  function pick(i){
+    document.querySelectorAll('#s3picks .pick').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
+    document.querySelectorAll('#s3t tbody tr').forEach(r=>r.classList.toggle('hi',r.dataset.o===PK[i][1]));
+    $('#s3say').innerHTML='<b>Respuesta:</b> '+PK[i][2];
+  }
+  $('#s3picks').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)pick(+b.dataset.i)});
+  pick(1);
+
+  /* 5 network sim */
+  const NT=[
+    {k:'who',t:'¿Quién envía la solicitud?',o:['Visitante normal','Atacante 198.51.100.7'],v:'Visitante normal'},
+    {k:'block',t:'Regla NACL para bloquear la IP del atacante',o:['Ninguna','#90 DENY','#200 DENY'],v:'#90 DENY'},
+    {k:'nin',t:'Regla entrante NACL #100: permitir TCP 443',o:['Sí','No'],v:'Sí'},
+    {k:'sgin',t:'Security Group entrante: permitir 443 desde 0.0.0.0/0',o:['Sí','No'],v:'Sí'},
+    {k:'sgout',t:'Reglas salientes del Security Group',o:['Permitir todo','Ninguna'],v:'Ninguna'},
+    {k:'nout',t:'NACL saliente: permitir TCP 1024–65535 (efímeros)',o:['Sí','No'],v:'Sí'}
+  ];
+  const ns=Object.fromEntries(NT.map(x=>[x.k,x.v]));
+  function drawNet(){
+    $('#netToggles').innerHTML=NT.map(x=>`<div class="tg"><span class="t">${x.t}</span><div class="seg" data-k="${x.k}">${x.o.map(o=>`<button type="button" aria-pressed="${ns[x.k]===o}">${o}</button>`).join('')}</div></div>`).join('');
+    const hops=[
+      ['NACL entrante','Las reglas se evalúan por número, de menor a mayor.'],
+      ['Security Group entrante','Necesita una regla de permiso para el puerto 443.'],
+      ['Servidor web EC2','Construye la respuesta.'],
+      ['Security Group saliente','Con estado (stateful): la respuesta se permite automáticamente.'],
+      ['NACL saliente','Sin estado (stateless): la respuesta requiere su propia regla.'],
+      ['De vuelta al visitante','La página carga.']
+    ];
+    const c=Array(6).fill('skip');let res='allow',why='La solicitud entra y la respuesta sale. La página carga.';
+    const attacker=ns.who!=='Visitante normal';
+    let stop=-1;
+    if(attacker&&ns.block==='#90 DENY'){stop=0;why='La regla #90 DENY coincide primero (número menor que el #100 allow). Bloqueado en el borde de la Subnet.'}
+    else if(ns.nin==='No'){stop=0;why=attacker&&ns.block==='#200 DENY'?'No hay permiso para 443 y nada más coincide antes de la regla final * deny.':'Ninguna regla entrante de la NACL permite 443, así que la regla * por defecto lo deniega.'}
+    else if(ns.sgin==='No'){stop=1;why=attacker&&ns.block==='#200 DENY'?'La regla #100 allow coincidió antes que #200, así que el atacante cruzó la NACL, pero luego el Security Group lo descartó.':'El Security Group no tiene regla entrante para 443. Tráfico descartado.'}
+    else if(ns.nout==='No'){stop=4;why='La solicitud entró, pero la NACL es sin estado (stateless) y no tiene regla saliente para puertos efímeros. La respuesta queda bloqueada.'}
+    else if(attacker&&ns.block==='#200 DENY'){why='Trampa: la regla #100 ALLOW coincidió antes que la #200 DENY, así que el atacante logra entrar. Pon las reglas Deny en un número menor.'}
+    else if(attacker&&ns.block==='Ninguna'){why='Nada bloquea al atacante. Un Security Group no puede denegar una IP; usa un Deny en NACL o AWS WAF.'}
+    if(stop>=0){res='deny';for(let i=0;i<6;i++)c[i]=i<stop?'pass':i===stop?'stop':'skip'}else c.fill('pass');
+    if(stop<0&&ns.sgout==='Ninguna')hops[3][1]='Sin reglas salientes, pero es stateful: las respuestas siempre salen.';
+    if(attacker&&stop<0)res='deny';
+    $('#netPath').innerHTML='<span class="lbl">Solicitud</span>'+hops.map((hp,i)=>(i===3?'<span class="lbl">Respuesta</span>':'')+`<div class="hop ${c[i]}${i>=3?' back':''}"><div><b>${hp[0]}</b><small>${hp[1]}</small></div></div>`).join('');
+    const v=$('#netVerdict');
+    const label=stop>=0?(attacker?'BLOQUEADO':'ROTO'):(attacker?'ATACANTE DENTRO':'FUNCIONA');
+    v.className='verdict '+(stop>=0?(attacker?'allow':'deny'):(attacker?'deny':'allow'));
+    v.innerHTML=`<span class="big">${label}</span><span class="why">${why}</span>`;
+  }
+  $('#netToggles').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;ns[b.parentNode.dataset.k]=b.textContent;drawNet()});
+  drawNet();
+
+  /* 7 S3 policy */
+  const pol=['{','  "Version": "2012-10-17",','  "Statement": [{','    "Sid": "DenyHttp",','    "Effect": "Deny",','    "Principal": "*",','    "Action": "s3:*",','    "Resource": [','      "arn:aws:s3:::payroll",','      "arn:aws:s3:::payroll/*"','    ],','    "Condition": {','      "Bool": { "aws:SecureTransport": "false" }','    }','  }]','}'];
+  $('#s3pol').innerHTML=pol.map(l=>esc(l).replace(/(&quot;[^&]*?&quot;)(\s*:)/g,'<span class="ck">$1</span>$2').replace(/(:\s*|^\s*)(&quot;[^&]*?&quot;)(?!\s*:)/g,'$1<span class="cs">$2</span>')).join('\n');
+
+  /* 8 game */
+  const SVC=['CloudTrail','AWS Config','GuardDuty','Inspector','Macie','Security Hub','Detective','IAM Access Analyzer','Trusted Advisor','AWS Artifact'];
+  const G=[
+    ['¿Qué IAM User eliminó ayer la tabla de producción de DynamoDB?','CloudTrail','Historial de llamadas API = CloudTrail.'],
+    ['Alertar cuando una instancia EC2 se comunica con un dominio conocido de minería de criptomonedas.','GuardDuty','Detección de amenazas a partir de logs DNS y VPC Flow Logs.'],
+    ['Encontrar números de tarjetas de crédito y pasaportes almacenados en S3.','Macie','Descubrimiento de datos sensibles en S3.'],
+    ['Escanear imágenes de contenedores en ECR en busca de CVEs conocidos.','Inspector','Escaneo de vulnerabilidades: EC2, ECR, Lambda.'],
+    ['Marcar como no conforme cualquier Security Group que permita SSH desde 0.0.0.0/0.','AWS Config','Las reglas de AWS Config verifican el cumplimiento de la configuración.'],
+    ['Un solo lugar para ver hallazgos de GuardDuty, Inspector y Macie de 30 cuentas, más comprobaciones CIS.','Security Hub','Agregación + verificaciones de buenas prácticas.'],
+    ['Investigar la causa raíz de un hallazgo visualizando las IPs y usuarios involucrados en el tiempo.','Detective','Investigación y grafos.'],
+    ['Tu auditor solicita los reportes SOC 2 y PCI DSS de AWS.','AWS Artifact','Documentos de cumplimiento de AWS bajo demanda.'],
+    ['Encontrar buckets S3 e IAM Roles accesibles desde fuera de tu organización.','IAM Access Analyzer','Hallazgos de acceso externo.'],
+    ['Obtener recomendaciones sobre costos, puertos abiertos y límites de servicio.','Trusted Advisor','Recomendaciones de buenas prácticas en cinco pilares.'],
+    ['Detectar una clave de acceso IAM usada desde un país inusual haciendo llamadas API extrañas.','GuardDuty','Actividad API anómala = hallazgo de GuardDuty.'],
+    ['Si un bucket se vuelve público, hacerlo privado nuevamente de forma automática.','AWS Config','Regla de Config + remediación con SSM Automation.'],
+    ['Ver el historial completo de cambios en la configuración de una instancia EC2.','AWS Config','Línea de tiempo de configuración por recurso.'],
+    ['Registrar cada llamada s3:GetObject sobre un bucket sensible.','CloudTrail','Eventos de datos de CloudTrail para S3.']
+  ];
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=12?'Excelente. Sabes distinguirlos con claridad.':'Vuelve a leer las tarjetas de servicios arriba y juega de nuevo.'}</p><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntaje ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* 9 quiz */
+  const Q=[
+    {q:'Una empresa tiene una base de datos RDS for MySQL sin cifrar en producción. Debe estar cifrada en reposo. ¿Qué debe hacer el arquitecto?',o:['Activar el cifrado en la configuración de la instancia de BD','Tomar un snapshot, copiarlo con cifrado habilitado y restaurar una nueva BD desde la copia','Crear una Read Replica cifrada y seguir usando la primaria','Habilitar SSL en el parameter group de la BD'],c:1,e:'El cifrado solo puede definirse al crear la BD. Snapshot → copia cifrada → restaurar.'},
+    {q:'Una app sube millones de objetos por hora a S3 con SSE-KMS y recibe errores de throttling desde KMS. ¿Cuál es la solución MÁS rentable?',o:['Cambiar a SSE-C','Habilitar S3 Bucket Keys','Usar CloudHSM','Subir a través de CloudFront'],c:1,e:'S3 Bucket Keys reduce las solicitudes a KMS hasta en un 99% y también reduce costos.'},
+    {q:'El equipo de seguridad debe auditar cada vez que se usó una clave de cifrado para descifrar objetos en S3. ¿Qué opción lo cumple?',o:['SSE-S3','SSE-C','SSE-KMS','Cifrado por defecto de S3 con AES-256'],c:2,e:'Solo las opciones basadas en KMS registran el uso de la clave en CloudTrail.'},
+    {q:'Las credenciales de la base de datos deben rotarse automáticamente cada 30 días con mínimo esfuerzo operativo. ¿Qué debe usarse?',o:['Parameter Store SecureString','AWS Secrets Manager con rotación habilitada','Un trabajo programado en Lambda que escribe en un archivo de S3','Claves de acceso IAM'],c:1,e:'«Rotar automáticamente» = Secrets Manager. Rotación nativa para RDS.'},
+    {q:'Una aplicación web detrás de un ALB recibe ataques de inyección SQL. ¿Qué debe usarse para bloquearlos?',o:['Security Groups','Network ACLs','AWS WAF con reglas gestionadas en el ALB','AWS Shield Standard'],c:2,e:'Ataque de capa 7 (SQLi, XSS) = AWS WAF. Los Security Groups y NACLs solo ven IPs y puertos.'},
+    {q:'Una empresa quiere detectar instancias EC2 potencialmente comprometidas que minan criptomonedas. ¿Menor esfuerzo?',o:['Amazon Inspector','Amazon GuardDuty','AWS Config','Amazon Macie'],c:1,e:'Detección de amenazas a partir de actividad DNS y de red = GuardDuty.'},
+    {q:'Una empresa debe descubrir qué buckets de S3 contienen información personal identificable (PII). ¿Qué servicio?',o:['Amazon Macie','Amazon GuardDuty','AWS Security Hub','Amazon Inspector'],c:0,e:'PII en S3 = Macie.'},
+    {q:'Una sola dirección IP maliciosa está atacando instancias en una Subnet. ¿Cómo la bloqueas rápidamente?',o:['Agregar una regla Deny en el Security Group','Agregar una regla Deny con un número de regla bajo en la Network ACL de la Subnet','Quitar el Internet Gateway','Habilitar GuardDuty'],c:1,e:'Los Security Groups no pueden denegar. Usa una regla Deny en la NACL numerada antes de las reglas Allow.'},
+    {q:'Una distribución de CloudFront necesita HTTPS en un dominio personalizado con un certificado ACM. ¿Dónde debe solicitarse el certificado?',o:['En la Region del origen','En us-east-1 (N. Virginia)','En cualquier Region','En cada Region donde haya usuarios'],c:1,e:'CloudFront solo utiliza certificados ACM emitidos en us-east-1.'},
+    {q:'El contenido de S3 debe ser accesible solo a través de CloudFront y no directamente mediante URLs de S3. ¿Qué debe configurarse?',o:['Una Pre-signed URL para cada objeto','Origin Access Control (OAC) y una política de bucket que permita solo a la distribución','Hacer público el bucket y habilitar AWS WAF','S3 Transfer Acceleration'],c:1,e:'OAC + política de bucket restringida a la distribución de CloudFront. El bucket permanece privado.'},
+    {q:'Los reguladores exigen conservar registros financieros 7 años y que NINGÚN usuario, incluido root, pueda eliminarlos o modificarlos. ¿Qué debe usarse?',o:['S3 Object Lock en modo Governance','S3 Object Lock en modo Compliance','Versionado con MFA Delete','Una política de bucket que deniegue DeleteObject'],c:1,e:'Modo Compliance: nadie puede eliminar ni acortar la retención, ni siquiera root. Governance sí puede anularse.'},
+    {q:'Una empresa necesita un módulo de seguridad de hardware dedicado, single-tenant, donde solo ella controle las claves. ¿Qué servicio?',o:['AWS KMS con claves customer managed','AWS CloudHSM','AWS Secrets Manager','Claves Multi-Region de KMS'],c:1,e:'«Single-tenant», «HSM dedicado», «solo nosotros controlamos» = CloudHSM.'},
+    {q:'Los administradores necesitan acceso shell a instancias EC2 en Subnets privadas sin abrir el puerto 22 ni mantener un bastion host. ¿Qué deben usar?',o:['EC2 Instance Connect mediante una IP pública','AWS Systems Manager Session Manager','Un NAT Gateway','Site-to-Site VPN'],c:1,e:'Session Manager: sin puertos entrantes, sin claves SSH y con sesiones registradas.'},
+    {q:'Un arquitecto debe verificar continuamente que todos los volúmenes EBS estén cifrados y registrar los cambios de configuración. ¿Qué servicio?',o:['AWS CloudTrail','AWS Config','Amazon Inspector','AWS Trusted Advisor'],c:1,e:'Reglas de AWS Config (p. ej., encrypted-volumes) + historial de configuración.'},
+    {q:'Una app pública necesita protección DDoS con un equipo de respuesta 24/7 y protección contra costos de escalado durante un ataque. ¿Qué debe usarse?',o:['AWS Shield Standard','AWS Shield Advanced','Solo AWS WAF','Amazon GuardDuty'],c:1,e:'Acceso al SRT y protección de costos son características de AWS Shield Advanced.'},
+    {q:'Instancias EC2 en una Subnet privada sin acceso a internet deben leer desde S3. ¿Cuál es la opción MÁS rentable?',o:['NAT Gateway','Gateway VPC Endpoint para S3','Interface VPC Endpoint para S3','Internet Gateway con IPs públicas'],c:1,e:'Los Gateway Endpoints (S3, DynamoDB) son gratuitos y mantienen el tráfico privado.'},
+    {q:'Debes compartir un snapshot EBS cifrado con otra cuenta de AWS. El snapshot usa la clave por defecto aws/ebs. ¿Qué debes hacer?',o:['Compartir el snapshot directamente','Volver a cifrar una copia del snapshot con una clave customer managed, compartir la clave y luego compartir el snapshot','Hacer público el snapshot','Compartir la clave aws/ebs con la otra cuenta'],c:1,e:'Las claves AWS managed no pueden compartirse. Usa una clave customer managed y otorga acceso a la otra cuenta.'}
+  ];
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Completado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en seguridad.':pct>=65?'Cerca. Apunta a 75–80%. Repasa los errores.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir cuestionario</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s=Q[qi];
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntaje ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  const C=[
+    ['Auditar uso de clave / controlar la clave','SSE-KMS (clave customer managed)'],
+    ['HSM dedicado, single-tenant','CloudHSM'],
+    ['Cifrar EBS o RDS existente','Snapshot → copia cifrada → restaurar'],
+    ['Rotar contraseñas de BD automáticamente','Secrets Manager'],
+    ['Valores de configuración / parámetros baratos','SSM Parameter Store'],
+    ['Certificado HTTPS para CloudFront','ACM en us-east-1'],
+    ['Inyección SQL, XSS, limitación de tasa','AWS WAF'],
+    ['DDoS + equipo de respuesta + protección de costos','AWS Shield Advanced'],
+    ['Mismas reglas de firewall en todas las cuentas','AWS Firewall Manager'],
+    ['Bloquear una dirección IP','Regla Deny en Network ACL'],
+    ['Permitir tráfico desde otra capa','Security Group referenciando a otro Security Group'],
+    ['Acceso privado a S3 / DynamoDB, sin internet','Gateway VPC Endpoint'],
+    ['Acceso privado a otros servicios AWS','Interface Endpoint (AWS PrivateLink)'],
+    ['Sin SSH, sin bastion','Session Manager'],
+    ['S3 solo a través de CloudFront','Origin Access Control (OAC)'],
+    ['Enlace temporal a un objeto S3','Pre-signed URL'],
+    ['WORM, nadie puede eliminar','S3 Object Lock modo Compliance'],
+    ['Forzar HTTPS hacia S3','Deny cuando aws:SecureTransport = false'],
+    ['Quién realizó esta llamada a la API','CloudTrail'],
+    ['Cumplimiento e historial de configuración','AWS Config'],
+    ['Amenazas, instancias comprometidas','GuardDuty'],
+    ['CVEs en EC2 / ECR / Lambda','Inspector'],
+    ['PII en S3','Macie'],
+    ['Todos los hallazgos en un solo lugar','Security Hub'],
+    ['Investigación de causa raíz','Amazon Detective'],
+    ['Reportes de cumplimiento de AWS','AWS Artifact'],
+    ['Direct Connect debe ir cifrado','VPN sobre DX o MACsec']
+  ];
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,799 @@
+[
+  {
+    "id": "05-1",
+    "q": "Una empresa necesita una base de datos relacional con escalado automático, alta disponibilidad en múltiples AZs y conmutación por error (failover) automática. Desean una administración mínima de la base de datos. ¿Qué servicio debe utilizarse?",
+    "options": {
+      "A": "Amazon RDS MySQL",
+      "B": "Amazon Aurora",
+      "C": "Amazon DynamoDB",
+      "D": "Amazon Redshift"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Amazon Aurora ofrece:\n• Compatibilidad con MySQL y PostgreSQL\n• 5x el rendimiento de MySQL, 3x el de PostgreSQL\n• Escalado automático (almacenamiento de hasta 128 TB)\n• Multi-AZ por diseño (6 copias distribuidas en 3 AZs)\n• Conmutación por error (failover) automática (< 30 segundos)\n• Opción Serverless disponible\nAurora vs RDS:\n• Aurora: Mejor rendimiento, almacenamiento con autoescalado, replicación más rápida\n• RDS: MySQL/PostgreSQL estándar, más sencillo\nCaracterísticas de Aurora:\n• Hasta 15 Read Replicas\n• Copia de seguridad continua en S3\n• Recuperación a un punto en el tiempo (Point-in-time recovery)\n• Backtrack (retroceder la base de datos)",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Compatibilidad con MySQL y PostgreSQL.",
+      "5x el rendimiento de MySQL, 3x el de PostgreSQL.",
+      "Escalado automático (almacenamiento de hasta 128 TB)",
+      "Multi-AZ por diseño (6 copias distribuidas en 3 AZs)",
+      "Conmutación por error (failover) automática (< 30 segundos)",
+      "Opción Serverless disponible.",
+      "Aurora vs RDS:.",
+      "Aurora: Mejor rendimiento, almacenamiento con autoescalado, replicación más rápida.",
+      "RDS: MySQL/PostgreSQL estándar, más sencillo.",
+      "Características de Aurora:.",
+      "Hasta 15 Read Replicas.",
+      "Copia de seguridad continua en S3.",
+      "Recuperación a un punto en el tiempo (Point-in-time recovery).",
+      "Backtrack (retroceder la base de datos)"
+    ],
+    "others": []
+  },
+  {
+    "id": "05-2",
+    "q": "Una aplicación requiere latencia inferior al milisegundo para operaciones de lectura/escritura con escalado automático para manejar millones de solicitudes por segundo. ¿Qué base de datos debe utilizarse?",
+    "options": {
+      "A": "Amazon RDS",
+      "B": "Amazon DynamoDB",
+      "C": "Amazon Aurora",
+      "D": "Amazon DocumentDB"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Amazon DynamoDB es una base de datos NoSQL totalmente gestionada\n• Latencia de milisegundos de un solo dígito\n• Escala a más de 10 billones (10+ trillion) de solicitudes por día\n• Escalado automático\n• Replicación Multi-AZ integrada\n• Opción serverless (precios On-Demand)\nCaracterísticas de DynamoDB:\n• Base de datos clave-valor y de documentos\n• DynamoDB Streams (captura de datos de cambio / CDC)\n• Global Tables (replicación multirregión)\n• DynamoDB Accelerator (DAX) para latencia de microsegundos\n• Recuperación a un punto en el tiempo (Point-in-time recovery)\n• Modos de capacidad On-Demand y Provisioned\nCuándo usar DynamoDB:\n• Necesidad de escala extrema\n• Cargas de trabajo variables\n• Necesidad de latencia inferior a 10 ms\n• Modelo de datos clave-valor o de documentos",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Latencia de milisegundos de un solo dígito.",
+      "Escala a más de 10 billones (10+ trillion) de solicitudes por día.",
+      "Escalado automático.",
+      "Replicación Multi-AZ integrada.",
+      "Opción serverless (precios On-Demand)",
+      "Características de DynamoDB:.",
+      "Base de datos clave-valor y de documentos.",
+      "DynamoDB Streams (captura de datos de cambio / CDC)",
+      "Global Tables (replicación multirregión)",
+      "DynamoDB Accelerator (DAX) para latencia de microsegundos.",
+      "Recuperación a un punto en el tiempo (Point-in-time recovery).",
+      "Modos de capacidad On-Demand y Provisioned.",
+      "Cuándo usar DynamoDB:.",
+      "Necesidad de escala extrema.",
+      "Cargas de trabajo variables.",
+      "Necesidad de latencia inferior a 10 ms.",
+      "Modelo de datos clave-valor o de documentos."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-3",
+    "q": "Una empresa desea almacenar en caché los resultados de consultas de base de datos para reducir la carga de lectura en su base de datos RDS y mejorar los tiempos de respuesta. ¿Qué servicio debe utilizarse?",
+    "options": {
+      "A": "Amazon CloudFront",
+      "B": "Amazon ElastiCache",
+      "C": "DynamoDB Accelerator (DAX)",
+      "D": "Amazon S3"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Amazon ElastiCache proporciona almacenamiento en caché en memoria\n• Motores Redis o Memcached\n• Latencia de microsegundos\n• Reduce la carga de la base de datos\n• Almacenamiento de sesiones\n• Tablas de clasificación (leaderboards), analítica en tiempo real\nMotores de ElastiCache:\n| Característica | Redis | Memcached |\n|----------------|-------|-----------|\n| Tipos de datos | Avanzados (strings, sets, sorted sets) | Simples (strings) |\n| Persistencia | Sí (snapshots) | No |\n| Replicación | Sí (Multi-AZ) | No |\n| Pub/Sub | Sí | No |\n| Sorted Sets | Sí (leaderboards) | No |\n| Multihilo | No | Sí |\nPatrón común: Aplicación → ElastiCache → RDS (cache-aside)",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Motores Redis o Memcached.",
+      "Latencia de microsegundos.",
+      "Reduce la carga de la base de datos.",
+      "Almacenamiento de sesiones.",
+      "Tablas de clasificación (leaderboards), analítica en tiempo real.",
+      "Motores de ElastiCache:.",
+      "| Característica | Redis | Memcached |.",
+      "|----------------|-------|-----------|.",
+      "| Tipos de datos | Avanzados (strings, sets, sorted sets) | Simples (strings) |.",
+      "| Persistencia | Sí (snapshots) | No |.",
+      "| Replicación | Sí (Multi-AZ) | No |.",
+      "| Pub/Sub | Sí | No |.",
+      "| Sorted Sets | Sí (leaderboards) | No |.",
+      "| Multihilo | No | Sí |.",
+      "Patrón común: Aplicación → ElastiCache → RDS (cache-aside)"
+    ],
+    "others": []
+  },
+  {
+    "id": "05-4",
+    "q": "Un almacén de datos (data warehouse) requiere consultas analíticas complejas sobre petabytes de datos. ¿Qué servicio de base de datos de AWS es MÁS apropiado?",
+    "options": {
+      "A": "Amazon RDS",
+      "B": "Amazon DynamoDB",
+      "C": "Amazon Redshift",
+      "D": "Amazon Aurora"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Amazon Redshift es un servicio de data warehouse\n• Almacenamiento columnar\n• Procesamiento masivo en paralelo (MPP)\n• Escala de petabytes\n• Consultas SQL (compatible con PostgreSQL)\n• Integración con S3, EMR, AWS Glue\nCaracterísticas de Redshift:\n• Almacenamiento columnar (mejor compresión, consultas más rápidas)\n• Redshift Spectrum (consultar datos en S3 directamente)\n• Copias de seguridad y snapshots automáticos\n• Cifrado en reposo y en tránsito\n• Concurrency Scaling (manejar ráfagas de consultas)\n• Caché de resultados\nRedshift vs RDS:\n• Redshift: Analítica, OLAP, data warehouse\n• RDS: Transaccional, OLTP, base de datos operacional\nCasos de uso:\n• Inteligencia de negocios (Business Intelligence)\n• Análisis de datos históricos\n• Analítica a gran escala\n• Generación de informes (reporting)",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Almacenamiento columnar.",
+      "Procesamiento masivo en paralelo (MPP)",
+      "Escala de petabytes.",
+      "Consultas SQL (compatible con PostgreSQL)",
+      "Integración con S3, EMR, AWS Glue.",
+      "Características de Redshift:.",
+      "Almacenamiento columnar (mejor compresión, consultas más rápidas)",
+      "Redshift Spectrum (consultar datos en S3 directamente)",
+      "Copias de seguridad y snapshots automáticos.",
+      "Cifrado en reposo y en tránsito.",
+      "Concurrency Scaling (manejar ráfagas de consultas)",
+      "Caché de resultados.",
+      "Redshift vs RDS:.",
+      "Redshift: Analítica, OLAP, data warehouse.",
+      "RDS: Transaccional, OLTP, base de datos operacional.",
+      "Casos de uso:.",
+      "Inteligencia de negocios (Business Intelligence).",
+      "Análisis de datos históricos.",
+      "Analítica a gran escala.",
+      "Generación de informes (reporting)."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-5",
+    "q": "Una aplicación MongoDB debe migrarse a AWS con cambios mínimos. ¿Qué servicio debe utilizarse?",
+    "options": {
+      "A": "Amazon RDS",
+      "B": "Amazon DynamoDB",
+      "C": "Amazon DocumentDB",
+      "D": "Amazon Neptune"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Amazon DocumentDB es una base de datos de documentos compatible con MongoDB\n• Totalmente gestionada\n• Compatibilidad con MongoDB 3.6 y 4.0\n• Escala a millones de solicitudes por segundo\n• Replicación Multi-AZ\n• Copias de seguridad automáticas\nCaracterísticas de DocumentDB:\n• Modelo de datos de documentos (JSON)\n• Compatible con drivers y herramientas de MongoDB\n• El almacenamiento escala automáticamente hasta 64 TB\n• Hasta 15 Read Replicas\n• Copia de seguridad continua en S3\nMigración: Usar AWS Database Migration Service (DMS)\nCuándo usarla:\n• Cargas de trabajo existentes de MongoDB\n• Datos orientados a documentos\n• Necesidad de un servicio gestionado",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Totalmente gestionada.",
+      "Compatibilidad con MongoDB 3.6 y 4.0.",
+      "Escala a millones de solicitudes por segundo.",
+      "Replicación Multi-AZ.",
+      "Copias de seguridad automáticas.",
+      "Características de DocumentDB:.",
+      "Modelo de datos de documentos (JSON)",
+      "Compatible con drivers y herramientas de MongoDB.",
+      "El almacenamiento escala automáticamente hasta 64 TB.",
+      "Hasta 15 Read Replicas.",
+      "Copia de seguridad continua en S3.",
+      "Migración: Usar AWS Database Migration Service (DMS)",
+      "Cuándo usarla:.",
+      "Cargas de trabajo existentes de MongoDB.",
+      "Datos orientados a documentos.",
+      "Necesidad de un servicio gestionado."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-6",
+    "q": "Una aplicación necesita almacenar relaciones entre entidades de datos (conexiones de redes sociales, detección de fraude). ¿Qué base de datos es MÁS adecuada?",
+    "options": {
+      "A": "Amazon RDS",
+      "B": "Amazon DynamoDB",
+      "C": "Amazon Neptune",
+      "D": "Amazon DocumentDB"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Amazon Neptune es una base de datos de grafos\n• Almacena y consulta datos altamente conectados\n• Soporta Gremlin y SPARQL\n• Consultas rápidas de relaciones\n• Replicación Multi-AZ\nCasos de uso de Neptune:\n• Redes sociales\n• Detección de fraude\n• Motores de recomendación\n• Grafos de conocimiento (knowledge graphs)\n• Topología de red\n• Cadena de suministro\nGrafos vs Relacional:\n• Grafos: Relaciones complejas, recorridos (traversals)\n• Relacional: Los JOIN se vuelven costosos para relaciones profundas\n• Las bases de datos de grafos están optimizadas para consultas de relaciones",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Almacena y consulta datos altamente conectados.",
+      "Soporta Gremlin y SPARQL.",
+      "Consultas rápidas de relaciones.",
+      "Replicación Multi-AZ.",
+      "Casos de uso de Neptune:.",
+      "Redes sociales.",
+      "Detección de fraude.",
+      "Motores de recomendación.",
+      "Grafos de conocimiento (knowledge graphs).",
+      "Topología de red.",
+      "Cadena de suministro.",
+      "Grafos vs Relacional:.",
+      "Grafos: Relaciones complejas, recorridos (traversals).",
+      "Relacional: Los JOIN se vuelven costosos para relaciones profundas.",
+      "Las bases de datos de grafos están optimizadas para consultas de relaciones."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-7",
+    "q": "Una empresa necesita ejecutar una base de datos RDS con conmutación por error (failover) automática a una instancia en espera (standby) en otra AZ. ¿Qué debe configurarse?",
+    "options": {
+      "A": "RDS Read Replicas",
+      "B": "Despliegue RDS Multi-AZ",
+      "C": "RDS Snapshots",
+      "D": "RDS Cross-Region Replication"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• RDS Multi-AZ proporciona alta disponibilidad\n• Replicación síncrona hacia la instancia standby\n• Conmutación por error (failover) automática (1-2 minutos)\n• Misma Region, diferente AZ\n• Sin intervención manual\nMulti-AZ vs Read Replicas:\n| Característica | Multi-AZ | Read Replicas |\n|----------------|----------|---------------|\n| Propósito | Alta disponibilidad | Escalado de lecturas |\n| Replicación | Síncrona | Asíncrona |\n| Failover | Automático | Promoción manual |\n| Acceso | Standby no accesible | Se puede leer desde las réplicas |\n| Region | Misma | Misma o entre regiones (cross-region) |\nDesencadenantes de failover en Multi-AZ:\n• Fallo de AZ\n• Fallo de instancia\n• Fallo de almacenamiento\n• Aplicación de parches de software (planificado)",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "RDS Multi-AZ proporciona alta disponibilidad.",
+      "Replicación síncrona hacia la instancia standby.",
+      "Conmutación por error (failover) automática (1-2 minutos)",
+      "Misma Region, diferente AZ.",
+      "Sin intervención manual.",
+      "Multi-AZ vs Read Replicas:.",
+      "| Característica | Multi-AZ | Read Replicas |.",
+      "|----------------|----------|---------------|.",
+      "| Propósito | Alta disponibilidad | Escalado de lecturas |.",
+      "| Replicación | Síncrona | Asíncrona |.",
+      "| Failover | Automático | Promoción manual |.",
+      "| Acceso | Standby no accesible | Se puede leer desde las réplicas |.",
+      "| Region | Misma | Misma o entre regiones (cross-region) |.",
+      "Desencadenantes de failover en Multi-AZ:.",
+      "Fallo de AZ.",
+      "Fallo de instancia.",
+      "Fallo de almacenamiento.",
+      "Aplicación de parches de software (planificado)"
+    ],
+    "others": []
+  },
+  {
+    "id": "05-8",
+    "q": "Una aplicación requiere DynamoDB pero necesita soportar consultas complejas con múltiples atributos. ¿Qué característica debe utilizarse?",
+    "options": {
+      "A": "DynamoDB Streams",
+      "B": "DynamoDB Global Secondary Index (GSI)",
+      "C": "DynamoDB Auto Scaling",
+      "D": "DynamoDB Accelerator (DAX)"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Global Secondary Index (GSI):\n• Permite consultar por atributos que no forman parte de la clave primaria\n• Claves de partición (partition key) y ordenamiento (sort key) diferentes a las de la tabla base\n• Lecturas con consistencia eventual\n• Puede agregarse después de la creación de la tabla\nTipos de índices de DynamoDB:\n| Tipo | Claves | Proyección | Creación |\n|------|--------|------------|----------|\n| LSI | Misma partition key | Configurable | Solo al crear la tabla |\n| GSI | Claves diferentes | Configurable | En cualquier momento |\nCasos de uso de GSI:\n• Consultar por diferentes atributos\n• Soportar múltiples patrones de acceso\n• Consultas flexibles",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Global Secondary Index (GSI):.",
+      "Permite consultar por atributos que no forman parte de la clave primaria.",
+      "Claves de partición (partition key) y ordenamiento (sort key) diferentes a las de la tabla base.",
+      "Lecturas con consistencia eventual.",
+      "Puede agregarse después de la creación de la tabla.",
+      "Tipos de índices de DynamoDB:.",
+      "| Tipo | Claves | Proyección | Creación |.",
+      "|------|--------|------------|----------|.",
+      "| LSI | Misma partition key | Configurable | Solo al crear la tabla |.",
+      "| GSI | Claves diferentes | Configurable | En cualquier momento |.",
+      "Casos de uso de GSI:.",
+      "Consultar por diferentes atributos.",
+      "Soportar múltiples patrones de acceso.",
+      "Consultas flexibles."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-9",
+    "q": "Una empresa desea lograr latencia de microsegundos para operaciones de lectura en DynamoDB. ¿Qué característica debe habilitarse?",
+    "options": {
+      "A": "DynamoDB Streams",
+      "B": "DynamoDB Global Tables",
+      "C": "DynamoDB Accelerator (DAX)",
+      "D": "DynamoDB Auto Scaling"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• DynamoDB Accelerator (DAX):\n• Caché en memoria para DynamoDB\n• Latencia de microsegundos (frente a milisegundos)\n• Totalmente gestionado y altamente disponible\n• Sin cambios en el código de la aplicación (reemplazo directo / drop-in replacement)\nBeneficios de DAX:\n• Mejora de rendimiento de 10x para cargas intensivas en lectura\n• Reduce la carga de lectura en DynamoDB\n• Lecturas con consistencia eventual\n• Caché write-through\nDAX vs ElastiCache:\n• DAX: Específico para DynamoDB, integración más sencilla\n• ElastiCache: Propósito general, mayor control\nCuándo usar DAX:\n• Cargas de trabajo intensivas en lectura\n• Necesidad de latencia de microsegundos\n• Lecturas repetidas de los mismos elementos\n• Pujas en tiempo real (real-time bidding), videojuegos",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Caché en memoria para DynamoDB.",
+      "Latencia de microsegundos (frente a milisegundos)",
+      "Totalmente gestionado y altamente disponible.",
+      "Sin cambios en el código de la aplicación (reemplazo directo / drop-in replacement)",
+      "Beneficios de DAX:.",
+      "Mejora de rendimiento de 10x para cargas intensivas en lectura.",
+      "Reduce la carga de lectura en DynamoDB.",
+      "Lecturas con consistencia eventual.",
+      "Caché write-through.",
+      "DAX vs ElastiCache:.",
+      "DAX: Específico para DynamoDB, integración más sencilla.",
+      "ElastiCache: Propósito general, mayor control.",
+      "Cuándo usar DAX:.",
+      "Cargas de trabajo intensivas en lectura.",
+      "Necesidad de latencia de microsegundos.",
+      "Lecturas repetidas de los mismos elementos.",
+      "Pujas en tiempo real (real-time bidding), videojuegos."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-10",
+    "q": "Una base de datos RDS necesita manejar un mayor tráfico de lectura. El tráfico de escritura es bajo. ¿Cuál es la solución MÁS rentable?",
+    "options": {
+      "A": "Actualizar a una instancia más grande",
+      "B": "Habilitar RDS Multi-AZ",
+      "C": "Crear RDS Read Replicas",
+      "D": "Usar ElastiCache"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• RDS Read Replicas:\n• Replicación asíncrona\n• Descargan el tráfico de lectura de la instancia primaria\n• Hasta 15 réplicas (en Aurora)\n• En la misma Region o entre regiones (cross-region)\n• Pueden promoverse a instancias independientes\nCasos de uso de Read Replicas:\n• Cargas de trabajo intensivas en lectura\n• Informes y analítica (separados de producción)\n• Recuperación ante desastres entre regiones (mediante promoción)\n• Escalado de lecturas\nBeneficios:\n• Escalado rentable para lecturas\n• Sin impacto en la instancia primaria\n• Pueden utilizar diferentes tipos de instancia\nRetraso de replicación (Replication Lag): Monitorear con la métrica de CloudWatch",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "RDS Read Replicas:.",
+      "Replicación asíncrona.",
+      "Descargan el tráfico de lectura de la instancia primaria.",
+      "Hasta 15 réplicas (en Aurora)",
+      "En la misma Region o entre regiones (cross-region).",
+      "Pueden promoverse a instancias independientes.",
+      "Casos de uso de Read Replicas:.",
+      "Cargas de trabajo intensivas en lectura.",
+      "Informes y analítica (separados de producción)",
+      "Recuperación ante desastres entre regiones (mediante promoción)",
+      "Escalado de lecturas.",
+      "Beneficios:.",
+      "Escalado rentable para lecturas.",
+      "Sin impacto en la instancia primaria.",
+      "Pueden utilizar diferentes tipos de instancia.",
+      "Retraso de replicación (Replication Lag): Monitorear con la métrica de CloudWatch."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-11",
+    "q": "Una aplicación global requiere que las tablas de DynamoDB se repliquen en múltiples AWS Regions con lecturas y escrituras locales de baja latencia. ¿Qué característica debe utilizarse?",
+    "options": {
+      "A": "DynamoDB Streams",
+      "B": "DynamoDB Global Tables",
+      "C": "DynamoDB Cross-Region Replication",
+      "D": "AWS Database Migration Service"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DynamoDB Global Tables:\n• Replicación multirregión, multiactiva\n• Replicación bidireccional\n• Lectura y escritura local en cada Region\n• Latencia inferior a un segundo\n• Resolución de conflictos (gana la última escritura / last writer wins)\nRequisitos de Global Tables:\n• DynamoDB Streams habilitado\n• Mismo nombre de tabla en todas las Regions\n• Misma estructura de clave primaria\nCasos de uso:\n• Aplicaciones globales\n• Recuperación ante desastres\n• Alta disponibilidad multirregión\n• Reducir la latencia para usuarios globales",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Replicación multirregión, multiactiva.",
+      "Replicación bidireccional.",
+      "Lectura y escritura local en cada Region.",
+      "Latencia inferior a un segundo.",
+      "Resolución de conflictos (gana la última escritura / last writer wins)",
+      "Requisitos de Global Tables:.",
+      "DynamoDB Streams habilitado.",
+      "Mismo nombre de tabla en todas las Regions.",
+      "Misma estructura de clave primaria.",
+      "Casos de uso:.",
+      "Aplicaciones globales.",
+      "Recuperación ante desastres.",
+      "Alta disponibilidad multirregión.",
+      "Reducir la latencia para usuarios globales."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-12",
+    "q": "Una empresa necesita asegurarse de que las copias de seguridad de su base de datos RDS se conserven durante 90 días por cumplimiento normativo. ¿Qué debe configurarse?",
+    "options": {
+      "A": "Copias de seguridad automáticas (Automated Backups) con retención de 90 días",
+      "B": "Snapshots manuales",
+      "C": "Tanto copias de seguridad automáticas (35 días) como snapshots manuales",
+      "D": "RDS Cross-Region Replication"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Copias de seguridad automáticas de RDS (Automated Backups): Retención máxima de 35 días\n• Snapshots manuales: Se conservan hasta que se eliminan explícitamente\n• Para > 35 días: Usar snapshots manuales\nTipos de copias de seguridad de RDS:\n| Tipo | Retención | Se elimina con la BD | Caso de uso |\n|------|-----------|----------------------|-------------|\n| Automática | 1-35 días | Sí | Recuperación a un punto en el tiempo |\n| Manual | Hasta eliminarlo | No | Retención a largo plazo |\nBuena práctica para retención prolongada:\n1. Habilitar copias de seguridad automáticas (35 días)\n2. Crear snapshots manuales para largo plazo\n3. Usar lifecycle policies para copiar a S3/Glacier\nCaracterísticas de las copias de seguridad automáticas:\n• Snapshot completo diario\n• Logs de transacciones cada 5 minutos\n• Recuperación a un punto en el tiempo dentro del período de retención",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Copias de seguridad automáticas de RDS (Automated Backups): Retención máxima de 35 días.",
+      "Snapshots manuales: Se conservan hasta que se eliminan explícitamente.",
+      "Para > 35 días: Usar snapshots manuales.",
+      "Tipos de copias de seguridad de RDS:.",
+      "| Tipo | Retención | Se elimina con la BD | Caso de uso |.",
+      "|------|-----------|----------------------|-------------|.",
+      "| Automática | 1-35 días | Sí | Recuperación a un punto en el tiempo |.",
+      "| Manual | Hasta eliminarlo | No | Retención a largo plazo |.",
+      "Buena práctica para retención prolongada:.",
+      "1.",
+      "Habilitar copias de seguridad automáticas (35 días)",
+      "2.",
+      "Crear snapshots manuales para largo plazo.",
+      "3.",
+      "Usar lifecycle policies para copiar a S3/Glacier.",
+      "Características de las copias de seguridad automáticas:.",
+      "Snapshot completo diario.",
+      "Logs de transacciones cada 5 minutos.",
+      "Recuperación a un punto en el tiempo dentro del período de retención."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-13",
+    "q": "Una aplicación necesita almacenamiento de datos de series temporales para datos de sensores IoT con políticas automáticas de retención de datos. ¿Qué base de datos es MÁS apropiada?",
+    "options": {
+      "A": "Amazon DynamoDB",
+      "B": "Amazon RDS",
+      "C": "Amazon Timestream",
+      "D": "Amazon Redshift"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Amazon Timestream está diseñado específicamente para datos de series temporales\n• IoT, DevOps, analítica\n• Gestión automática del ciclo de vida de los datos\n• Analítica integrada de series temporales\n• 1000x más rápido y a 1/10 del costo frente a bases de datos relacionales\nCaracterísticas de Timestream:\n• Clasificación automática en niveles (memoria → magnético)\n• Funciones integradas para series temporales\n• Serverless, autoescalado\n• Consultas SQL\nCasos de uso:\n• Datos de sensores IoT\n• Monitoreo de aplicaciones\n• Métricas de DevOps\n• Telemetría industrial\nTimestream vs Alternativas:\n• DynamoDB: NoSQL general, TTL manual\n• Redshift: Data warehouse, no optimizado para series temporales\n• Timestream: Diseñado específicamente, la mejor opción para series temporales",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "IoT, DevOps, analítica.",
+      "Gestión automática del ciclo de vida de los datos.",
+      "Analítica integrada de series temporales.",
+      "1000x más rápido y a 1/10 del costo frente a bases de datos relacionales.",
+      "Características de Timestream:.",
+      "Clasificación automática en niveles (memoria → magnético)",
+      "Funciones integradas para series temporales.",
+      "Serverless, autoescalado.",
+      "Consultas SQL.",
+      "Casos de uso:.",
+      "Datos de sensores IoT.",
+      "Monitoreo de aplicaciones.",
+      "Métricas de DevOps.",
+      "Telemetría industrial.",
+      "Timestream vs Alternativas:.",
+      "DynamoDB: NoSQL general, TTL manual.",
+      "Redshift: Data warehouse, no optimizado para series temporales.",
+      "Timestream: Diseñado específicamente, la mejor opción para series temporales."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-14",
+    "q": "Una empresa desea migrar una base de datos Oracle on-premises a AWS con un tiempo de inactividad mínimo. ¿Qué servicio debe utilizarse?",
+    "options": {
+      "A": "AWS Database Migration Service (DMS)",
+      "B": "AWS DataSync",
+      "C": "AWS Snowball",
+      "D": "Exportación/importación manual"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• AWS DMS (Database Migration Service):\n• Migra bases de datos con tiempo de inactividad mínimo\n• La base de datos de origen permanece operativa\n• Soporta migraciones homogéneas y heterogéneas\n• Replicación continua de datos\nTipos de migración de DMS:\n1. Homogénea: Oracle → Oracle, MySQL → Aurora MySQL\n2. Heterogénea: Oracle → Aurora PostgreSQL (usar SCT)\nCaracterísticas de DMS:\n• Replicación continua\n• Multi-AZ para alta disponibilidad\n• Conmutación por error (failover) automática\n• Soporta múltiples motores de bases de datos\nPasos de migración:\n1. Crear una instancia de replicación\n2. Configurar endpoints de origen y destino\n3. Crear una tarea de migración\n4. Carga completa (Full load) + CDC (Change Data Capture)\n5. Realizar el corte (cutover) cuando esté listo",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "AWS DMS (Database Migration Service):.",
+      "Migra bases de datos con tiempo de inactividad mínimo.",
+      "La base de datos de origen permanece operativa.",
+      "Soporta migraciones homogéneas y heterogéneas.",
+      "Replicación continua de datos.",
+      "Tipos de migración de DMS:.",
+      "1.",
+      "Homogénea: Oracle → Oracle, MySQL → Aurora MySQL.",
+      "2.",
+      "Heterogénea: Oracle → Aurora PostgreSQL (usar SCT)",
+      "Características de DMS:.",
+      "Replicación continua.",
+      "Multi-AZ para alta disponibilidad.",
+      "Conmutación por error (failover) automática.",
+      "Soporta múltiples motores de bases de datos.",
+      "Pasos de migración:.",
+      "1.",
+      "Crear una instancia de replicación.",
+      "2.",
+      "Configurar endpoints de origen y destino.",
+      "3.",
+      "Crear una tarea de migración.",
+      "4.",
+      "Carga completa (Full load) + CDC (Change Data Capture)",
+      "5.",
+      "Realizar el corte (cutover) cuando esté listo."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-15",
+    "q": "Una aplicación utiliza RDS MySQL. La empresa desea cifrar una base de datos existente que no está cifrada. ¿Cuál es el enfoque correcto?",
+    "options": {
+      "A": "Habilitar el cifrado en la base de datos existente",
+      "B": "Crear un snapshot cifrado y restaurarlo en una nueva instancia cifrada",
+      "C": "Usar AWS KMS para cifrar en el sitio (in-place)",
+      "D": "Exportar los datos y volver a importarlos en una instancia cifrada"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• No se puede cifrar directamente una instancia RDS existente\n• Se debe crear una copia cifrada\nProceso de cifrado:\n1. Crear un snapshot de la BD sin cifrar\n2. Copiar el snapshot habilitando el cifrado\n3. Restaurar el snapshot cifrado en una nueva instancia de BD\n4. Actualizar el endpoint de la aplicación\n5. Eliminar la instancia antigua\nCifrado en RDS:\n• Utiliza AWS KMS para la gestión de claves\n• Cifra los datos en reposo (almacenamiento, copias de seguridad, snapshots, Read Replicas)\n• No se puede deshabilitar el cifrado una vez habilitado\n• Impacto mínimo en el rendimiento\nAlternativa: Usar AWS DMS para migrar con el cifrado habilitado",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "No se puede cifrar directamente una instancia RDS existente.",
+      "Se debe crear una copia cifrada.",
+      "Proceso de cifrado:.",
+      "1.",
+      "Crear un snapshot de la BD sin cifrar.",
+      "2.",
+      "Copiar el snapshot habilitando el cifrado.",
+      "3.",
+      "Restaurar el snapshot cifrado en una nueva instancia de BD.",
+      "4.",
+      "Actualizar el endpoint de la aplicación.",
+      "5.",
+      "Eliminar la instancia antigua.",
+      "Cifrado en RDS:.",
+      "Utiliza AWS KMS para la gestión de claves.",
+      "Cifra los datos en reposo (almacenamiento, copias de seguridad, snapshots, Read Replicas)",
+      "No se puede deshabilitar el cifrado una vez habilitado.",
+      "Impacto mínimo en el rendimiento.",
+      "Alternativa: Usar AWS DMS para migrar con el cifrado habilitado."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-16",
+    "q": "Una tabla de DynamoDB experimenta patrones de tráfico variables a lo largo del día. ¿Qué modo de capacidad debe utilizarse para optimizar los costos?",
+    "options": {
+      "A": "Provisioned Capacity",
+      "B": "On-Demand Capacity",
+      "C": "Reserved Capacity",
+      "D": "Auto Scaling"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• On-Demand Capacity:\n• Pago por solicitud\n• Sin planificación de capacidad\n• Escala automáticamente\n• Ideal para cargas de trabajo impredecibles o variables\nComparación de modos de capacidad:\n| Modo | Ideal para | Precios | Escalado |\n|------|------------|---------|----------|\n| On-Demand | Tráfico variable | Por solicitud | Automático |\n| Provisioned | Tráfico predecible | Por hora (RCU/WCU) | Manual o Auto Scaling |\nCuándo usar cada uno:\n• On-Demand: Tablas nuevas, tráfico impredecible o con picos\n• Provisioned: Tráfico predecible y constante, optimización de costos\nCosto: On-Demand puede ser más costoso para cargas de trabajo consistentes\nSe puede cambiar entre modos una vez cada 24 horas",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Pago por solicitud.",
+      "Sin planificación de capacidad.",
+      "Escala automáticamente.",
+      "Ideal para cargas de trabajo impredecibles o variables.",
+      "Comparación de modos de capacidad:.",
+      "| Modo | Ideal para | Precios | Escalado |.",
+      "|------|------------|---------|----------|.",
+      "| On-Demand | Tráfico variable | Por solicitud | Automático |.",
+      "| Provisioned | Tráfico predecible | Por hora (RCU/WCU) | Manual o Auto Scaling |.",
+      "Cuándo usar cada uno:.",
+      "On-Demand: Tablas nuevas, tráfico impredecible o con picos.",
+      "Provisioned: Tráfico predecible y constante, optimización de costos.",
+      "Costo: On-Demand puede ser más costoso para cargas de trabajo consistentes.",
+      "Se puede cambiar entre modos una vez cada 24 horas."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-17",
+    "q": "Una aplicación requiere transacciones ACID en múltiples tablas de DynamoDB. ¿Qué característica debe utilizarse?",
+    "options": {
+      "A": "DynamoDB Streams",
+      "B": "DynamoDB Transactions",
+      "C": "Operaciones por lotes de DynamoDB (Batch Operations)",
+      "D": "DynamoDB Global Tables"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DynamoDB Transactions:\n• Propiedades ACID (Atomicidad, Consistencia, Aislamiento, Durabilidad)\n• Operaciones de todo o nada\n• Hasta 100 elementos o 4 MB por transacción\n• TransactWriteItems y TransactGetItems\nCasos de uso de transacciones:\n• Transacciones financieras\n• Procesamiento de pedidos\n• Gestión de inventario\n• Necesidad de consistencia de datos entre varios elementos\nAPIs de transacciones:\n• `TransactWriteItems`: Escrituras atómicas\n• `TransactGetItems`: Lecturas de snapshot\nCosto: 2x el costo de lecturas/escrituras estándar",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Propiedades ACID (Atomicidad, Consistencia, Aislamiento, Durabilidad)",
+      "Operaciones de todo o nada.",
+      "Hasta 100 elementos o 4 MB por transacción.",
+      "TransactWriteItems y TransactGetItems.",
+      "Casos de uso de transacciones:.",
+      "Transacciones financieras.",
+      "Procesamiento de pedidos.",
+      "Gestión de inventario.",
+      "Necesidad de consistencia de datos entre varios elementos.",
+      "APIs de transacciones:.",
+      "`TransactWriteItems`: Escrituras atómicas.",
+      "`TransactGetItems`: Lecturas de snapshot.",
+      "Costo: 2x el costo de lecturas/escrituras estándar."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-18",
+    "q": "Una empresa desea rastrear los cambios en los elementos de DynamoDB en tiempo real para actualizar vistas materializadas y desencadenar flujos de trabajo. ¿Qué característica debe utilizarse?",
+    "options": {
+      "A": "DynamoDB Auto Scaling",
+      "B": "DynamoDB Streams",
+      "C": "DynamoDB Backups",
+      "D": "CloudWatch Events"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• DynamoDB Streams:\n• Registro ordenado de cambios a nivel de elemento\n• Casi en tiempo real (normalmente < 1 segundo)\n• Retención de 24 horas\n• Entrega exactamente una vez (exactly-once)\nTipos de vista del stream (Stream View Types):\n• KEYS_ONLY: Solo los atributos clave\n• NEW_IMAGE: Elemento completo después del cambio\n• OLD_IMAGE: Elemento completo antes del cambio\n• NEW_AND_OLD_IMAGES: Tanto antes como después\nCasos de uso:\n• Actualizar vistas materializadas\n• Desencadenar funciones de Lambda\n• Replicación entre regiones (Global Tables)\n• Pipelines de datos\n• Analítica\nPatrón común: DynamoDB Streams → Lambda → Procesar cambios",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Registro ordenado de cambios a nivel de elemento.",
+      "Casi en tiempo real (normalmente < 1 segundo)",
+      "Retención de 24 horas.",
+      "Entrega exactamente una vez (exactly-once).",
+      "Tipos de vista del stream (Stream View Types):.",
+      "KEYS_ONLY: Solo los atributos clave.",
+      "NEW_IMAGE: Elemento completo después del cambio.",
+      "OLD_IMAGE: Elemento completo antes del cambio.",
+      "NEW_AND_OLD_IMAGES: Tanto antes como después.",
+      "Casos de uso:.",
+      "Actualizar vistas materializadas.",
+      "Desencadenar funciones de Lambda.",
+      "Replicación entre regiones (Global Tables)",
+      "Pipelines de datos.",
+      "Analítica.",
+      "Patrón común: DynamoDB Streams → Lambda → Procesar cambios."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-19",
+    "q": "Un clúster de base de datos Aurora necesita manejar consultas analíticas sin afectar el tráfico de producción. ¿Qué debe configurarse?",
+    "options": {
+      "A": "Aurora Read Replicas",
+      "B": "Aurora Serverless",
+      "C": "Aurora Global Database",
+      "D": "RDS Read Replicas"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Aurora Read Replicas:\n• Hasta 15 réplicas\n• Bajo retraso de replicación (< 10 ms)\n• Descargan el tráfico de lectura\n• Pueden tener endpoints personalizados (Custom Endpoints)\nAurora Custom Endpoints:\n• Dirigen cargas de trabajo específicas a réplicas específicas\n• Ejemplo: Consultas analíticas hacia instancias más grandes\nReader Endpoint:\n• Balancea la carga entre todas las Read Replicas\n• Conmutación por error (failover) automática si falla la primaria\nAurora Auto Scaling:\n• Agrega o elimina réplicas automáticamente según la carga",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Hasta 15 réplicas.",
+      "Bajo retraso de replicación (< 10 ms)",
+      "Descargan el tráfico de lectura.",
+      "Pueden tener endpoints personalizados (Custom Endpoints).",
+      "Aurora Custom Endpoints:.",
+      "Dirigen cargas de trabajo específicas a réplicas específicas.",
+      "Ejemplo: Consultas analíticas hacia instancias más grandes.",
+      "Reader Endpoint:.",
+      "Balancea la carga entre todas las Read Replicas.",
+      "Conmutación por error (failover) automática si falla la primaria.",
+      "Aurora Auto Scaling:.",
+      "Agrega o elimina réplicas automáticamente según la carga."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-20",
+    "q": "Una aplicación serverless necesita una base de datos que escale automáticamente su capacidad según la carga de trabajo. ¿Qué opción es MÁS adecuada?",
+    "options": {
+      "A": "RDS con Auto Scaling",
+      "B": "Aurora Serverless",
+      "C": "DynamoDB On-Demand",
+      "D": "Tanto B como C"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "Ambas son adecuadas para aplicaciones serverless:\nAurora Serverless:\n• Escala automáticamente la capacidad de cómputo\n• Pago por segundo de cómputo\n• Ideal para cargas de trabajo intermitentes o impredecibles\n• Base de datos SQL (PostgreSQL/MySQL)\nDynamoDB On-Demand:\n• Escala automáticamente el throughput\n• Pago por solicitud\n• Base de datos NoSQL\n• Latencia inferior a 10 ms\nCómo elegir:\n• Necesitas SQL, relacional → Aurora Serverless\n• Necesitas NoSQL, escala extrema → DynamoDB On-Demand\n• Cargas de trabajo intermitentes → Ambas funcionan\n• Entornos de desarrollo/pruebas → Aurora Serverless\n• Aplicaciones serverless → Ambas funcionan",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Ambas son adecuadas para aplicaciones serverless:.",
+      "Aurora Serverless:.",
+      "Escala automáticamente la capacidad de cómputo.",
+      "Pago por segundo de cómputo.",
+      "Ideal para cargas de trabajo intermitentes o impredecibles.",
+      "Base de datos SQL (PostgreSQL/MySQL)",
+      "DynamoDB On-Demand:.",
+      "Escala automáticamente el throughput.",
+      "Pago por solicitud.",
+      "Base de datos NoSQL.",
+      "Latencia inferior a 10 ms.",
+      "Cómo elegir:.",
+      "Necesitas SQL, relacional → Aurora Serverless.",
+      "Necesitas NoSQL, escala extrema → DynamoDB On-Demand.",
+      "Cargas de trabajo intermitentes → Ambas funcionan.",
+      "Entornos de desarrollo/pruebas → Aurora Serverless.",
+      "Aplicaciones serverless → Ambas funcionan."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-21",
+    "q": "Un equipo de desarrollo necesita una base de datos totalmente gestionada, escalable y altamente disponible compatible con Apache Cassandra para su aplicación. ¿Qué servicio de AWS deben utilizar?",
+    "options": {
+      "A": "Amazon Keyspaces",
+      "B": "Amazon DynamoDB",
+      "C": "Amazon RDS for PostgreSQL",
+      "D": "Amazon Aurora"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Amazon Keyspaces es una base de datos gestionada compatible con Cassandra\n• Soporta Cassandra Query Language (CQL)\n• DynamoDB es NoSQL, pero no es compatible con Cassandra\n• RDS y Aurora son bases de datos relacionales",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Soporta Cassandra Query Language (CQL)",
+      "DynamoDB es NoSQL, pero no es compatible con Cassandra.",
+      "RDS y Aurora son bases de datos relacionales."
+    ],
+    "others": []
+  },
+  {
+    "id": "05-22",
+    "q": "Una institución financiera necesita una base de datos de libro mayor (ledger) totalmente gestionada, inmutable y criptográficamente verificable para registrar transacciones. ¿Qué servicio de AWS deben utilizar?",
+    "options": {
+      "A": "Amazon QLDB",
+      "B": "Amazon Aurora",
+      "C": "Amazon RDS",
+      "D": "Amazon DynamoDB"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Amazon QLDB (Quantum Ledger Database) es una base de datos de libro mayor totalmente gestionada\n• Proporciona un registro de transacciones inmutable y criptográficamente verificable\n• Aurora, RDS y DynamoDB no son bases de datos de libro mayor",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Proporciona un registro de transacciones inmutable y criptográficamente verificable.",
+      "Aurora, RDS y DynamoDB no son bases de datos de libro mayor."
+    ],
+    "others": []
+  },
+  {
+    "id": "14-7",
+    "q": "Tu aplicación intensiva en lectura alcanza el 100% de CPU en RDS. ¿Qué ayuda a escalar las lecturas? (Elige 3)",
+    "options": {
+      "A": "Agregar Read Replicas",
+      "B": "Habilitar Storage Auto Scaling",
+      "C": "Usar SQS para limitar el tráfico (throttle)",
+      "D": "Usar ElastiCache",
+      "E": "Fragmentar (shard) entre múltiples instancias de RDS",
+      "F": "Habilitar Multi-AZ"
+    },
+    "answer": [
+      "A",
+      "D",
+      "E"
+    ],
+    "explanation": "Las Read Replicas, el almacenamiento en caché y el sharding reducen la carga de lectura en la instancia primaria.",
+    "module": "Database",
+    "multi": true,
+    "why": [
+      "Las Read Replicas, el almacenamiento en caché y el sharding reducen la carga de lectura en la instancia primaria."
+    ],
+    "others": []
+  },
+  {
+    "id": "14-8",
+    "q": "Un despliegue RDS Multi-AZ proporciona:",
+    "options": {
+      "A": "Escalado de lecturas",
+      "B": "Conmutación por error (failover) automática para alta disponibilidad",
+      "C": "Recuperación ante desastres entre regiones",
+      "D": "Optimización de costos"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "Multi-AZ mantiene una instancia standby síncrona para conmutación por error (failover) automática, no para lecturas.",
+    "module": "Database",
+    "multi": false,
+    "why": [
+      "Multi-AZ mantiene una instancia standby síncrona para conmutación por error (failover) automática, no para lecturas."
+    ],
+    "others": []
+  }
+]

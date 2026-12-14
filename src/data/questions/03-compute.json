@@ -1,0 +1,966 @@
+[
+  {
+    "id": "03-1",
+    "q": "Una empresa necesita ejecutar un trabajo de procesamiento por lotes (batch processing) que puede tolerar interrupciones y debe minimizar los costos. ¿Qué modelo de precios de EC2 se debe utilizar?",
+    "options": {
+      "A": "On-Demand Instances",
+      "B": "Reserved Instances",
+      "C": "Spot Instances",
+      "D": "Dedicated Hosts"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las Spot Instances ofrecen hasta un 90% de descuento en comparación con On-Demand\n• Pueden interrumpirse con un aviso de 2 minutos cuando AWS necesita la capacidad\n• Son ideales para cargas de trabajo flexibles y tolerantes a fallos\n• Casos de uso ideales: trabajos batch, análisis de datos, procesamiento de imágenes y CI/CD\n• Opción A: On-Demand es la opción más costosa para cargas flexibles\n• Opción B: Reserved requiere un compromiso de 1 a 3 años\n• Opción D: Dedicated Hosts es la opción más costosa, pensada para cumplimiento normativo",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Pueden interrumpirse con un aviso de 2 minutos cuando AWS necesita la capacidad.",
+      "Son ideales para cargas de trabajo flexibles y tolerantes a fallos.",
+      "Casos de uso ideales: trabajos batch, análisis de datos, procesamiento de imágenes y CI/CD."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "On-Demand es la opción más costosa para cargas flexibles."
+      },
+      {
+        "l": [
+          "B"
+        ],
+        "t": "Reserved requiere un compromiso de 1 a 3 años."
+      },
+      {
+        "l": [
+          "D"
+        ],
+        "t": "Dedicated Hosts es la opción más costosa, pensada para cumplimiento normativo."
+      }
+    ]
+  },
+  {
+    "id": "03-2",
+    "q": "Una aplicación experimenta picos de tráfico predecibles todos los lunes a las 9 AM. ¿Cuál es el enfoque de Auto Scaling MÁS rentable?",
+    "options": {
+      "A": "Target Tracking Scaling",
+      "B": "Simple Scaling",
+      "C": "Step Scaling",
+      "D": "Scheduled Scaling"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "• Scheduled Scaling escala con base en un horario predefinido\n• Es ideal para patrones de tráfico predecibles\n• Escala antes de que ocurra el pico de tráfico (proactivo)\n• Es el enfoque más rentable para patrones conocidos\nEjemplo de programación:\n• Opción A: Target Tracking es reactivo, escala después de que cambian las métricas\n• Opciones B/C: Step y Simple Scaling son reactivos\n• Scheduled = Proactivo; Target/Step/Simple = Reactivo",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Es ideal para patrones de tráfico predecibles.",
+      "Escala antes de que ocurra el pico de tráfico (proactivo).",
+      "Es el enfoque más rentable para patrones conocidos.",
+      "Ejemplo de programación:.",
+      "Opciones B/C: Step y Simple Scaling son reactivos.",
+      "Scheduled = Proactivo; Target/Step/Simple = Reactivo."
+    ],
+    "others": [
+      {
+        "l": [
+          "A"
+        ],
+        "t": "Target Tracking es reactivo, escala después de que cambian las métricas."
+      }
+    ]
+  },
+  {
+    "id": "03-3",
+    "q": "Una aplicación web requiere alta disponibilidad en múltiples Availability Zones con distribución automática de tráfico. ¿Qué balanceador de carga se debe utilizar para tráfico HTTP/HTTPS con enrutamiento avanzado?",
+    "options": {
+      "A": "Classic Load Balancer",
+      "B": "Application Load Balancer",
+      "C": "Network Load Balancer",
+      "D": "Gateway Load Balancer"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Application Load Balancer (ALB) opera en la Capa 7 (HTTP/HTTPS)\n• Enrutamiento avanzado: basado en rutas (path-based), hosts (host-based) y encabezados (header-based)\n• Compatibilidad con WebSocket y HTTP/2\n• Ideal para aplicaciones web modernas\nCaracterísticas de ALB:\n• Enrutamiento basado en rutas: `/api/*` → servidores de API, `/images/*` → servidores de imágenes\n• Enrutamiento basado en host: `api.example.com` frente a `www.example.com`\n• Enrutamiento por query string y encabezados\n• Respuestas fijas y redirecciones\n• Integración con AWS WAF\n• Autenticación (OIDC, Cognito)\nComparación de balanceadores de carga:\n• CLB: Heredado (legacy), Capa 4/7, básico\n• ALB: Capa 7, HTTP/HTTPS, enrutamiento avanzado\n• NLB: Capa 4, TCP/UDP, rendimiento ultraalto, IP estática\n• GWLB: Capa 3, dispositivos virtuales (virtual appliances) de terceros",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Enrutamiento avanzado: basado en rutas (path-based), hosts (host-based) y encabezados (header-based).",
+      "Compatibilidad con WebSocket y HTTP/2.",
+      "Ideal para aplicaciones web modernas.",
+      "Características de ALB:.",
+      "Enrutamiento basado en rutas: `/api/` → servidores de API, `/images/` → servidores de imágenes.",
+      "Enrutamiento basado en host: `api.example.com` frente a `www.example.com`.",
+      "Enrutamiento por query string y encabezados.",
+      "Respuestas fijas y redirecciones.",
+      "Integración con AWS WAF.",
+      "Autenticación (OIDC, Cognito).",
+      "Comparación de balanceadores de carga:.",
+      "CLB: Heredado (legacy), Capa 4/7, básico.",
+      "ALB: Capa 7, HTTP/HTTPS, enrutamiento avanzado.",
+      "NLB: Capa 4, TCP/UDP, rendimiento ultraalto, IP estática.",
+      "GWLB: Capa 3, dispositivos virtuales (virtual appliances) de terceros."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-4",
+    "q": "Una aplicación de microservicios necesita un balanceador de carga capaz de manejar millones de solicitudes por segundo con latencia ultrabaja y direcciones IP estáticas. ¿Qué balanceador de carga se debe utilizar?",
+    "options": {
+      "A": "Application Load Balancer",
+      "B": "Network Load Balancer",
+      "C": "Classic Load Balancer",
+      "D": "CloudFront"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Network Load Balancer (NLB) opera en la Capa 4 (TCP/UDP/TLS)\n• Maneja millones de solicitudes por segundo\n• Latencia ultrabaja (microsegundos)\n• Direcciones IP estáticas (una por AZ)\n• Conserva la dirección IP de origen\nCasos de uso de NLB:\n• Requisitos extremos de rendimiento\n• Necesidad de IP estática/Elastic IP (para listas permitidas en firewalls)\n• Tráfico TCP/UDP\n• Endpoints de AWS PrivateLink\n• Servidores de videojuegos, IoT y aplicaciones en tiempo real\nNLB frente a ALB:\n• NLB: Capa 4, más rápido, IP estática, TCP/UDP\n• ALB: Capa 7, enrutamiento avanzado, HTTP/HTTPS",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Maneja millones de solicitudes por segundo.",
+      "Latencia ultrabaja (microsegundos).",
+      "Direcciones IP estáticas (una por AZ).",
+      "Conserva la dirección IP de origen.",
+      "Casos de uso de NLB:.",
+      "Requisitos extremos de rendimiento.",
+      "Necesidad de IP estática/Elastic IP (para listas permitidas en firewalls).",
+      "Tráfico TCP/UDP.",
+      "Endpoints de AWS PrivateLink.",
+      "Servidores de videojuegos, IoT y aplicaciones en tiempo real.",
+      "NLB frente a ALB:.",
+      "NLB: Capa 4, más rápido, IP estática, TCP/UDP.",
+      "ALB: Capa 7, enrutamiento avanzado, HTTP/HTTPS."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-5",
+    "q": "Una empresa desea ejecutar código en respuesta a eventos sin administrar servidores. El código debe ejecutarse únicamente cuando se active y escalar automáticamente. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "Amazon EC2 con Auto Scaling",
+      "B": "AWS Lambda",
+      "C": "Amazon ECS",
+      "D": "AWS Elastic Beanstalk"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Lambda es un servicio de cómputo serverless\n• Ejecución orientada a eventos\n• Escalado automático (desde 1 hasta miles de ejecuciones concurrentes)\n• Pago solo por el tiempo de cómputo (por milisegundo)\n• Sin administración de servidores\nCaracterísticas de Lambda:\n• Tiempo máximo de ejecución: 15 minutos\n• Memoria: 128 MB a 10,240 MB\n• Paquete de despliegue: 50 MB (comprimido), 250 MB (descomprimido)\n• Ejecuciones concurrentes: 1,000 (predeterminado, ampliable)\n• Facturación: por solicitud + tiempo de cómputo (GB-segundos)\nDisparadores (Triggers) de Lambda:\n• API Gateway (REST APIs)\n• Eventos de S3\n• DynamoDB Streams\n• EventBridge (programados o basados en eventos)\n• SNS, SQS\n• Kinesis",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Ejecución orientada a eventos.",
+      "Escalado automático (desde 1 hasta miles de ejecuciones concurrentes).",
+      "Pago solo por el tiempo de cómputo (por milisegundo).",
+      "Sin administración de servidores.",
+      "Características de Lambda:.",
+      "Tiempo máximo de ejecución: 15 minutos.",
+      "Memoria: 128 MB a 10,240 MB.",
+      "Paquete de despliegue: 50 MB (comprimido), 250 MB (descomprimido).",
+      "Ejecuciones concurrentes: 1,000 (predeterminado, ampliable).",
+      "Facturación: por solicitud + tiempo de cómputo (GB-segundos).",
+      "Disparadores (Triggers) de Lambda:.",
+      "API Gateway (REST APIs).",
+      "Eventos de S3.",
+      "DynamoDB Streams.",
+      "EventBridge (programados o basados en eventos).",
+      "SNS, SQS.",
+      "Kinesis."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-6",
+    "q": "Una aplicación que se ejecuta en instancias EC2 experimenta tráfico variable y necesita mantener un 50% de utilización promedio de CPU. ¿Qué política de Auto Scaling se debe configurar?",
+    "options": {
+      "A": "Simple Scaling",
+      "B": "Step Scaling",
+      "C": "Target Tracking Scaling",
+      "D": "Predictive Scaling"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Target Tracking Scaling ajusta automáticamente la capacidad para mantener una métrica objetivo\n• Especificas un valor objetivo (por ejemplo, 50% de CPU) y Auto Scaling se encarga del resto\n• Es la más fácil de configurar y administrar\n• Crea y administra alarmas de CloudWatch automáticamente\nEjemplo de configuración:\nMétricas predefinidas:\n• `ASGAverageCPUUtilization`\n• `ASGAverageNetworkIn`\n• `ASGAverageNetworkOut`\n• `ALBRequestCountPerTarget`\nTipos de políticas de escalado:\n• Target Tracking: mantiene un valor de métrica específico (LA MÁS FÁCIL)\n• Step: agrega o elimina capacidad según umbrales de alarmas de CloudWatch\n• Simple: un único ajuste de escalado (heredado)\n• Predictive: pronóstico basado en Machine Learning",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Especificas un valor objetivo (por ejemplo, 50% de CPU) y Auto Scaling se encarga del resto.",
+      "Es la más fácil de configurar y administrar.",
+      "Crea y administra alarmas de CloudWatch automáticamente.",
+      "Ejemplo de configuración:.",
+      "Métricas predefinidas:.",
+      "`ASGAverageCPUUtilization`.",
+      "`ASGAverageNetworkIn`.",
+      "`ASGAverageNetworkOut`.",
+      "`ALBRequestCountPerTarget`.",
+      "Tipos de políticas de escalado:.",
+      "Target Tracking: mantiene un valor de métrica específico (LA MÁS FÁCIL).",
+      "Step: agrega o elimina capacidad según umbrales de alarmas de CloudWatch.",
+      "Simple: un único ajuste de escalado (heredado).",
+      "Predictive: pronóstico basado en Machine Learning."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-7",
+    "q": "Una empresa necesita ejecutar contenedores Docker sin administrar instancias EC2. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "Amazon ECS con tipo de lanzamiento EC2",
+      "B": "Amazon ECS con tipo de lanzamiento Fargate",
+      "C": "Amazon EKS",
+      "D": "AWS Elastic Beanstalk"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• AWS Fargate es una plataforma de contenedores serverless\n• No requiere administrar instancias EC2\n• Se paga por los recursos de vCPU y memoria utilizados\n• Funciona tanto con ECS como con EKS\nOpciones de servicios de contenedores:\n| Servicio | Descripción | Administración |\n|----------|-------------|----------------|\n| ECS + EC2 | Orquestación de contenedores en EC2 | Administrar instancias |\n| ECS + Fargate | Contenedores serverless | Sin administración de instancias |\n| EKS + EC2 | Kubernetes en EC2 | Administrar instancias + K8s |\n| EKS + Fargate | Kubernetes serverless | Sin administración de instancias |\nBeneficios de Fargate:\n• Sin aprovisionamiento ni escalado de instancias\n• Sin aplicación de parches ni endurecimiento de instancias\n• Pago por tarea (task)\n• Operaciones más simples\nCuándo usar Fargate frente a EC2:\n• Fargate: simplicidad y menor sobrecarga operativa\n• EC2: necesidad de tipos de instancia específicos, GPU u optimización de costos para cargas sostenidas",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "AWS Fargate es una plataforma de contenedores serverless.",
+      "No requiere administrar instancias EC2.",
+      "Se paga por los recursos de vCPU y memoria utilizados.",
+      "Funciona tanto con ECS como con EKS.",
+      "Opciones de servicios de contenedores:.",
+      "| Servicio | Descripción | Administración |.",
+      "|----------|-------------|----------------|.",
+      "| ECS + EC2 | Orquestación de contenedores en EC2 | Administrar instancias |.",
+      "| ECS + Fargate | Contenedores serverless | Sin administración de instancias |.",
+      "| EKS + EC2 | Kubernetes en EC2 | Administrar instancias + K8s |.",
+      "| EKS + Fargate | Kubernetes serverless | Sin administración de instancias |.",
+      "Beneficios de Fargate:.",
+      "Sin aprovisionamiento ni escalado de instancias.",
+      "Sin aplicación de parches ni endurecimiento de instancias.",
+      "Pago por tarea (task).",
+      "Operaciones más simples.",
+      "Cuándo usar Fargate frente a EC2:.",
+      "Fargate: simplicidad y menor sobrecarga operativa.",
+      "EC2: necesidad de tipos de instancia específicos, GPU u optimización de costos para cargas sostenidas."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-8",
+    "q": "Una instancia EC2 necesita conectividad de baja latencia y alto rendimiento (high throughput) con otras instancias del mismo clúster. ¿Qué Placement Group se debe utilizar?",
+    "options": {
+      "A": "Cluster Placement Group",
+      "B": "Spread Placement Group",
+      "C": "Partition Placement Group",
+      "D": "No se necesita ningún Placement Group"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Cluster Placement Group ubica las instancias muy cerca unas de otras dentro de una sola AZ\n• Red de baja latencia (hasta 10 Gbps entre instancias)\n• Alto rendimiento (high throughput) y redes mejoradas (enhanced networking)\n• Todas las instancias se encuentran en el mismo rack o proximidad física\nTipos de Placement Groups:\n| Tipo | Propósito | AZ | Máx. de instancias |\n|------|-----------|----|--------------------|\n| Cluster | Baja latencia, alto rendimiento | Una sola AZ | Limitado por tipo de instancia |\n| Spread | Reducir fallos correlacionados | Multi-AZ | 7 por AZ |\n| Partition | Grandes cargas distribuidas | Multi-AZ | 7 particiones por AZ |\nCasos de uso:\n• Cluster: HPC, big data y aplicaciones de baja latencia\n• Spread: aplicaciones críticas (cada instancia en un rack separado)\n• Partition: Hadoop, Cassandra, Kafka (partición = rack)\nLimitaciones:\n• Cluster: solo una AZ\n• Spread: máximo 7 instancias por AZ\n• No todos los tipos de instancia son compatibles",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Red de baja latencia (hasta 10 Gbps entre instancias).",
+      "Alto rendimiento (high throughput) y redes mejoradas (enhanced networking).",
+      "Todas las instancias se encuentran en el mismo rack o proximidad física.",
+      "Tipos de Placement Groups:.",
+      "| Tipo | Propósito | AZ | Máx. de instancias |.",
+      "|------|-----------|----|--------------------|.",
+      "| Cluster | Baja latencia, alto rendimiento | Una sola AZ | Limitado por tipo de instancia |.",
+      "| Spread | Reducir fallos correlacionados | Multi-AZ | 7 por AZ |.",
+      "| Partition | Grandes cargas distribuidas | Multi-AZ | 7 particiones por AZ |.",
+      "Casos de uso:.",
+      "Cluster: HPC, big data y aplicaciones de baja latencia.",
+      "Spread: aplicaciones críticas (cada instancia en un rack separado).",
+      "Partition: Hadoop, Cassandra, Kafka (partición = rack).",
+      "Limitaciones:.",
+      "Cluster: solo una AZ.",
+      "Spread: máximo 7 instancias por AZ.",
+      "No todos los tipos de instancia son compatibles."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-9",
+    "q": "Una empresa desea desplegar una aplicación web con escalado automático, balanceo de carga y monitoreo de estado sin administrar infraestructura. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "AWS Lambda",
+      "B": "Amazon EC2 con Auto Scaling",
+      "C": "AWS Elastic Beanstalk",
+      "D": "Amazon Lightsail"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• AWS Elastic Beanstalk es un servicio PaaS (Platform as a Service)\n• Subes tu código y Elastic Beanstalk gestiona el despliegue\n• Aprovisionamiento automático: EC2, ALB, Auto Scaling, RDS y monitoreo\n• Múltiples plataformas: Java, .NET, PHP, Node.js, Python, Ruby, Go y Docker\nCaracterísticas de Elastic Beanstalk:\n• Aprovisionamiento automático de capacidad\n• Balanceo de carga\n• Auto Scaling\n• Monitoreo de estado (health monitoring)\n• Actualizaciones de plataforma\n• Sigues teniendo control total sobre los recursos subyacentes (no están completamente abstraídos)\nOpciones de despliegue:\n• All at once: el más rápido, con tiempo de inactividad\n• Rolling: lotes parciales, capacidad reducida\n• Rolling with additional batch: mantiene la capacidad completa\n• Immutable: instancias nuevas, la opción más segura\n• Blue/Green: manual mediante intercambio de URLs\nElastic Beanstalk frente a otros servicios:\n• Lambda: funciones, no aplicaciones web completas tradicionales\n• EC2 + Auto Scaling: requiere más configuración manual\n• Lightsail: más sencillo, menos escalable",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Subes tu código y Elastic Beanstalk gestiona el despliegue.",
+      "Aprovisionamiento automático: EC2, ALB, Auto Scaling, RDS y monitoreo.",
+      "Múltiples plataformas: Java, .NET, PHP, Node.js, Python, Ruby, Go y Docker.",
+      "Características de Elastic Beanstalk:.",
+      "Aprovisionamiento automático de capacidad.",
+      "Balanceo de carga.",
+      "Auto Scaling.",
+      "Monitoreo de estado (health monitoring).",
+      "Actualizaciones de plataforma.",
+      "Sigues teniendo control total sobre los recursos subyacentes (no están completamente abstraídos).",
+      "Opciones de despliegue:.",
+      "All at once: el más rápido, con tiempo de inactividad.",
+      "Rolling: lotes parciales, capacidad reducida.",
+      "Rolling with additional batch: mantiene la capacidad completa.",
+      "Immutable: instancias nuevas, la opción más segura.",
+      "Blue/Green: manual mediante intercambio de URLs.",
+      "Elastic Beanstalk frente a otros servicios:.",
+      "Lambda: funciones, no aplicaciones web completas tradicionales.",
+      "EC2 + Auto Scaling: requiere más configuración manual.",
+      "Lightsail: más sencillo, menos escalable."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-10",
+    "q": "Una aplicación requiere una reserva de capacidad garantizada para instancias EC2 en una Availability Zone específica sin un compromiso a largo plazo. ¿Qué opción se debe utilizar?",
+    "options": {
+      "A": "Reserved Instances",
+      "B": "Savings Plans",
+      "C": "On-Demand Capacity Reservations",
+      "D": "Spot Instances"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• On-Demand Capacity Reservations reservan capacidad en una AZ específica\n• Sin compromiso a largo plazo (se puede cancelar en cualquier momento)\n• Se cobran a tarifas On-Demand se utilicen o no\n• Garantizan la disponibilidad de capacidad cuando se necesita\nComparación de opciones de capacidad:\n| Opción | Compromiso | Descuento | Garantía de capacidad |\n|--------|------------|-----------|-----------------------|\n| On-Demand | Ninguno | Ninguno | Sin garantía |\n| Reserved | 1-3 años | Hasta 72% | Sí (regional o zonal) |\n| Savings Plans | 1-3 años | Hasta 66% | No |\n| Capacity Reservations | Ninguno | Ninguno | Sí (zonal) |\n| Spot | Ninguno | Hasta 90% | No (puede interrumpirse) |\nCasos de uso:\n• Recuperación ante desastres (reservar capacidad sin ejecutarla todo el tiempo)\n• Eventos críticos del negocio (Black Friday)\n• Requisitos regulatorios o de cumplimiento\nOptimización de costos: combinar Capacity Reservation con Savings Plans",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Sin compromiso a largo plazo (se puede cancelar en cualquier momento).",
+      "Se cobran a tarifas On-Demand se utilicen o no.",
+      "Garantizan la disponibilidad de capacidad cuando se necesita.",
+      "Comparación de opciones de capacidad:.",
+      "| Opción | Compromiso | Descuento | Garantía de capacidad |.",
+      "|--------|------------|-----------|-----------------------|.",
+      "| On-Demand | Ninguno | Ninguno | Sin garantía |.",
+      "| Reserved | 1-3 años | Hasta 72% | Sí (regional o zonal) |.",
+      "| Savings Plans | 1-3 años | Hasta 66% | No |.",
+      "| Capacity Reservations | Ninguno | Ninguno | Sí (zonal) |.",
+      "| Spot | Ninguno | Hasta 90% | No (puede interrumpirse) |.",
+      "Casos de uso:.",
+      "Recuperación ante desastres (reservar capacidad sin ejecutarla todo el tiempo).",
+      "Eventos críticos del negocio (Black Friday).",
+      "Requisitos regulatorios o de cumplimiento.",
+      "Optimización de costos: combinar Capacity Reservation con Savings Plans."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-11",
+    "q": "Una función de AWS Lambda está superando el tiempo de espera (timeout) después de 3 segundos al procesar archivos grandes. ¿Qué se debe cambiar?",
+    "options": {
+      "A": "Aumentar la asignación de memoria de Lambda",
+      "B": "Aumentar la configuración de timeout de Lambda",
+      "C": "Utilizar Lambda Layers",
+      "D": "Cambiar a EC2"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• El timeout predeterminado de Lambda es de 3 segundos\n• Se puede aumentar hasta 15 minutos (900 segundos)\n• La configuración de timeout es independiente de la memoria\nConfiguración de Lambda:\n• Memoria: 128 MB a 10,240 MB (10 GB)\n• Timeout: 1 segundo a 900 segundos (15 minutos)\n• La CPU escala proporcionalmente con la memoria (1,792 MB = 1 vCPU)\n• Almacenamiento efímero (`/tmp`): 512 MB a 10,240 MB\nAjuste de rendimiento:\n1. Aumentar el timeout para tareas de mayor duración\n2. Aumentar la memoria si está limitado por CPU (la CPU escala con la memoria)\n3. Optimizar el código\n4. Usar patrones asíncronos para tareas muy largas\nCuándo NO es adecuado Lambda:\n• Tareas de más de 15 minutos\n• Necesidad de GPU\n• Aplicaciones con estado (stateful)\n• Requisitos estrictos de latencia en tiempo real (por cold starts)",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "El timeout predeterminado de Lambda es de 3 segundos.",
+      "Se puede aumentar hasta 15 minutos (900 segundos).",
+      "La configuración de timeout es independiente de la memoria.",
+      "Configuración de Lambda:.",
+      "Memoria: 128 MB a 10,240 MB (10 GB).",
+      "Timeout: 1 segundo a 900 segundos (15 minutos).",
+      "La CPU escala proporcionalmente con la memoria (1,792 MB = 1 vCPU).",
+      "Almacenamiento efímero (`/tmp`): 512 MB a 10,240 MB.",
+      "Ajuste de rendimiento:.",
+      "1.",
+      "Aumentar el timeout para tareas de mayor duración.",
+      "2.",
+      "Aumentar la memoria si está limitado por CPU (la CPU escala con la memoria).",
+      "3.",
+      "Optimizar el código.",
+      "4.",
+      "Usar patrones asíncronos para tareas muy largas.",
+      "Cuándo NO es adecuado Lambda:.",
+      "Tareas de más de 15 minutos.",
+      "Necesidad de GPU.",
+      "Aplicaciones con estado (stateful).",
+      "Requisitos estrictos de latencia en tiempo real (por cold starts)."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-12",
+    "q": "Una empresa desea ejecutar instancias EC2 en servidores físicos dedicados para cumplir requisitos normativos. ¿Qué opción se debe utilizar?",
+    "options": {
+      "A": "Dedicated Instances",
+      "B": "Dedicated Hosts",
+      "C": "Reserved Instances",
+      "D": "Spot Instances"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Dedicated Hosts: servidor físico dedicado exclusivamente a tu uso\n• Visibilidad de sockets, núcleos (cores) y host ID\n• Soporte para BYOL (Bring Your Own License) - Windows Server, SQL Server\n• Cumple requisitos normativos estrictos\n• Es la opción más costosa\nDedicated Instances frente a Dedicated Hosts:\n| Característica | Dedicated Instances | Dedicated Hosts |\n|----------------|---------------------|-----------------|\n| Aislamiento | Nivel de instancia | Servidor físico |\n| Visibilidad | Sin visibilidad de hardware | Visibilidad de sockets/núcleos |\n| BYOL | No compatible | Compatible |\n| Ubicación | Automática | Control de ubicación |\n| Facturación | Por instancia | Por host |\n| Caso de uso | Cumplimiento (requisito flexible) | BYOL, cumplimiento (estricto) |\nCasos de uso de Dedicated Hosts:\n• Licencias de software vinculadas al servidor\n• Cumplimiento regulatorio\n• Seguimiento del uso de hosts físicos",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Visibilidad de sockets, núcleos (cores) y host ID.",
+      "Soporte para BYOL (Bring Your Own License) - Windows Server, SQL Server.",
+      "Cumple requisitos normativos estrictos.",
+      "Es la opción más costosa.",
+      "Dedicated Instances frente a Dedicated Hosts:.",
+      "| Característica | Dedicated Instances | Dedicated Hosts |.",
+      "|----------------|---------------------|-----------------|.",
+      "| Aislamiento | Nivel de instancia | Servidor físico |.",
+      "| Visibilidad | Sin visibilidad de hardware | Visibilidad de sockets/núcleos |.",
+      "| BYOL | No compatible | Compatible |.",
+      "| Ubicación | Automática | Control de ubicación |.",
+      "| Facturación | Por instancia | Por host |.",
+      "| Caso de uso | Cumplimiento (requisito flexible) | BYOL, cumplimiento (estricto) |.",
+      "Casos de uso de Dedicated Hosts:.",
+      "Licencias de software vinculadas al servidor.",
+      "Cumplimiento regulatorio.",
+      "Seguimiento del uso de hosts físicos."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-13",
+    "q": "Un Auto Scaling Group tiene 10 instancias. Un administrador termina manualmente 3 instancias. ¿Qué sucede a continuación?",
+    "options": {
+      "A": "Auto Scaling termina 3 instancias más",
+      "B": "Auto Scaling lanza 3 nuevas instancias",
+      "C": "Auto Scaling no hace nada",
+      "D": "Auto Scaling envía una alerta"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Auto Scaling mantiene la capacidad deseada (desired capacity)\n• Si las instancias se terminan (manual o automáticamente), el ASG las reemplaza\n• Garantiza que se mantenga el recuento deseado\nConfiguración de un Auto Scaling Group:\n• Minimum: número mínimo de instancias\n• Desired: número objetivo de instancias\n• Maximum: número máximo de instancias\nActividades de escalado:\n• Scale out: lanzar instancias (capacidad actual < deseada)\n• Scale in: terminar instancias (capacidad actual > deseada)\n• Reemplazar instancias con fallo (unhealthy): terminar y reemplazar\n• Rebalancear entre AZs\nProtección de instancias (Instance Protection):\n• Se puede habilitar la protección contra scale-in en instancias específicas\n• Impide que Auto Scaling termine las instancias protegidas\n• La terminación manual sigue funcionando",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Auto Scaling mantiene la capacidad deseada (desired capacity).",
+      "Si las instancias se terminan (manual o automáticamente), el ASG las reemplaza.",
+      "Garantiza que se mantenga el recuento deseado.",
+      "Configuración de un Auto Scaling Group:.",
+      "Minimum: número mínimo de instancias.",
+      "Desired: número objetivo de instancias.",
+      "Maximum: número máximo de instancias.",
+      "Actividades de escalado:.",
+      "Scale out: lanzar instancias (capacidad actual < deseada).",
+      "Scale in: terminar instancias (capacidad actual > deseada).",
+      "Reemplazar instancias con fallo (unhealthy): terminar y reemplazar.",
+      "Rebalancear entre AZs.",
+      "Protección de instancias (Instance Protection):.",
+      "Se puede habilitar la protección contra scale-in en instancias específicas.",
+      "Impide que Auto Scaling termine las instancias protegidas.",
+      "La terminación manual sigue funcionando."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-14",
+    "q": "Una aplicación de procesamiento por lotes utiliza funciones de AWS Lambda, pero necesita coordinar múltiples pasos con manejo de errores y reintentos. ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "Amazon SQS",
+      "B": "Amazon SNS",
+      "C": "AWS Step Functions",
+      "D": "Amazon EventBridge"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• AWS Step Functions orquesta flujos de trabajo serverless\n• Coordina múltiples funciones de Lambda\n• Manejo de errores, reintentos y ejecución en paralelo integrados\n• Diseñador visual de flujos de trabajo\nCaracterísticas de Step Functions:\n• Máquina de estados (State machine): define el flujo de trabajo mediante estados\n• Manejo de errores: captura errores y aplica lógica de reintentos\n• Ejecución en paralelo: ejecuta pasos de forma concurrente\n• Estados Wait: retrasos entre pasos\n• Estados Choice: lógica condicional\n• Estados Map: iteración sobre arreglos (arrays)\nTipos de flujos de trabajo:\n• Standard: larga duración (hasta 1 año), ejecución exactamente una vez (exactly-once)\n• Express: corta duración (5 min), al menos una vez (at-least-once), alta tasa de eventos\nCasos de uso:\n• Pipelines de ETL\n• Procesamiento de pedidos\n• Procesamiento de video\n• Flujos de trabajo de Machine Learning\nStep Functions frente a alternativas:\n• SQS: cola de mensajes, sin orquestación\n• SNS: mensajería pub/sub, sin orquestación\n• EventBridge: enrutamiento de eventos, flujos más simples",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Coordina múltiples funciones de Lambda.",
+      "Manejo de errores, reintentos y ejecución en paralelo integrados.",
+      "Diseñador visual de flujos de trabajo.",
+      "Características de Step Functions:.",
+      "Máquina de estados (State machine): define el flujo de trabajo mediante estados.",
+      "Manejo de errores: captura errores y aplica lógica de reintentos.",
+      "Ejecución en paralelo: ejecuta pasos de forma concurrente.",
+      "Estados Wait: retrasos entre pasos.",
+      "Estados Choice: lógica condicional.",
+      "Estados Map: iteración sobre arreglos (arrays).",
+      "Tipos de flujos de trabajo:.",
+      "Standard: larga duración (hasta 1 año), ejecución exactamente una vez (exactly-once).",
+      "Express: corta duración (5 min), al menos una vez (at-least-once), alta tasa de eventos.",
+      "Casos de uso:.",
+      "Pipelines de ETL.",
+      "Procesamiento de pedidos.",
+      "Procesamiento de video.",
+      "Flujos de trabajo de Machine Learning.",
+      "Step Functions frente a alternativas:.",
+      "SQS: cola de mensajes, sin orquestación.",
+      "SNS: mensajería pub/sub, sin orquestación.",
+      "EventBridge: enrutamiento de eventos, flujos más simples."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-15",
+    "q": "Una aplicación necesita un rendimiento consistente con una línea base de CPU y la capacidad de superar esa línea base en ráfagas (burst) cuando sea necesario. ¿Qué tipo de instancia EC2 se debe utilizar?",
+    "options": {
+      "A": "M5 (Propósito general / General Purpose)",
+      "B": "C5 (Optimizada para cómputo / Compute Optimized)",
+      "C": "T3 (Rendimiento en ráfagas / Burstable Performance)",
+      "D": "R5 (Optimizada para memoria / Memory Optimized)"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Las instancias T3/T4g son instancias de rendimiento en ráfagas (burstable performance)\n• Rendimiento base de CPU con sistema de créditos\n• Acumulan créditos de CPU cuando operan por debajo de la línea base\n• Superan la línea base (burst) utilizando los créditos acumulados\n• Rentables para cargas de trabajo variables\nCréditos de CPU en T3:\n• El rendimiento base depende del tamaño de la instancia\n• Ganan créditos cuando CPU < línea base\n• Consumen créditos cuando CPU > línea base\n• Modo Unlimited: puede superar los créditos acumulados (con cargos adicionales)\nTipos de instancias T3:\n• `t3.nano`: 5% de línea base\n• `t3.micro`: 10% de línea base\n• `t3.small`: 20% de línea base\n• `t3.medium`: 20% de línea base\n• `t3.large`: 30% de línea base\nCasos de uso:\n• Servidores web, desarrollo/pruebas\n• Bases de datos pequeñas\n• Repositorios de código\n• Microservicios\nCuándo NO usar T3:\n• Uso elevado y sostenido de CPU\n• Necesidades predecibles de alto rendimiento\n• Utilizar C5/M5 para rendimiento sostenido",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Las instancias T3/T4g son instancias de rendimiento en ráfagas (burstable performance).",
+      "Rendimiento base de CPU con sistema de créditos.",
+      "Acumulan créditos de CPU cuando operan por debajo de la línea base.",
+      "Superan la línea base (burst) utilizando los créditos acumulados.",
+      "Rentables para cargas de trabajo variables.",
+      "Créditos de CPU en T3:.",
+      "El rendimiento base depende del tamaño de la instancia.",
+      "Ganan créditos cuando CPU < línea base.",
+      "Consumen créditos cuando CPU > línea base.",
+      "Modo Unlimited: puede superar los créditos acumulados (con cargos adicionales).",
+      "Tipos de instancias T3:.",
+      "`t3.nano`: 5% de línea base.",
+      "`t3.micro`: 10% de línea base.",
+      "`t3.small`: 20% de línea base.",
+      "`t3.medium`: 20% de línea base.",
+      "`t3.large`: 30% de línea base.",
+      "Casos de uso:.",
+      "Servidores web, desarrollo/pruebas.",
+      "Bases de datos pequeñas.",
+      "Repositorios de código.",
+      "Microservicios.",
+      "Cuándo NO usar T3:.",
+      "Uso elevado y sostenido de CPU.",
+      "Necesidades predecibles de alto rendimiento.",
+      "Utilizar C5/M5 para rendimiento sostenido."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-16",
+    "q": "Una empresa desea desplegar aplicaciones en contenedores utilizando Kubernetes sin administrar el plano de control (control plane). ¿Qué servicio se debe utilizar?",
+    "options": {
+      "A": "Amazon ECS",
+      "B": "Amazon EKS",
+      "C": "AWS Fargate",
+      "D": "AWS Elastic Beanstalk"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "• Amazon EKS (Elastic Kubernetes Service) es Kubernetes administrado\n• AWS administra el plano de control (control plane) de Kubernetes\n• Compatible con herramientas estándar de Kubernetes (`kubectl`, Helm)\n• Plano de control Multi-AZ para alta disponibilidad\nCaracterísticas de EKS:\n• Plano de control de K8s administrado (etcd, API server)\n• Actualizaciones y parches automáticos\n• Integración con servicios de AWS (IAM, VPC, ALB, CloudWatch)\n• Certificado por CNCF (Kubernetes estándar)\nOpciones de nodos de trabajo (Worker Nodes) en EKS:\n• Self-managed nodes: tú administras las instancias EC2\n• Managed node groups: AWS administra el ciclo de vida de las EC2\n• Fargate: serverless, sin administración de nodos\nECS frente a EKS:\n• ECS: propio de AWS, más simple, integración nativa estrecha con AWS\n• EKS: Kubernetes estándar, portable, más complejo, ideal si ya existe experiencia en K8s\nCuándo usar EKS:\n• Cargas de trabajo existentes de Kubernetes\n• Experiencia del equipo en Kubernetes\n• Requisitos multicloud o híbridos\n• Necesidad de herramientas estándar de Kubernetes",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "AWS administra el plano de control (control plane) de Kubernetes.",
+      "Compatible con herramientas estándar de Kubernetes (`kubectl`, Helm).",
+      "Plano de control Multi-AZ para alta disponibilidad.",
+      "Características de EKS:.",
+      "Plano de control de K8s administrado (etcd, API server).",
+      "Actualizaciones y parches automáticos.",
+      "Integración con servicios de AWS (IAM, VPC, ALB, CloudWatch).",
+      "Certificado por CNCF (Kubernetes estándar).",
+      "Opciones de nodos de trabajo (Worker Nodes) en EKS:.",
+      "Self-managed nodes: tú administras las instancias EC2.",
+      "Managed node groups: AWS administra el ciclo de vida de las EC2.",
+      "Fargate: serverless, sin administración de nodos.",
+      "ECS frente a EKS:.",
+      "ECS: propio de AWS, más simple, integración nativa estrecha con AWS.",
+      "EKS: Kubernetes estándar, portable, más complejo, ideal si ya existe experiencia en K8s.",
+      "Cuándo usar EKS:.",
+      "Cargas de trabajo existentes de Kubernetes.",
+      "Experiencia del equipo en Kubernetes.",
+      "Requisitos multicloud o híbridos.",
+      "Necesidad de herramientas estándar de Kubernetes."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-17",
+    "q": "Un Auto Scaling Group necesita asegurarse de que las instancias recién lanzadas estén listas para atender tráfico antes de recibir solicitudes y ser evaluadas como fallidas. ¿Qué se debe configurar?",
+    "options": {
+      "A": "EC2 Status Checks",
+      "B": "ELB Health Checks",
+      "C": "Auto Scaling Health Check Grace Period",
+      "D": "CloudWatch Alarms"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• El Health Check Grace Period otorga a las instancias tiempo para arrancar y superar las comprobaciones de estado\n• Evita la terminación prematura durante la inicialización\n• Valor predeterminado: 300 segundos (5 minutos)\n• Debe ser mayor que el tiempo de arranque de la aplicación\nHealth Checks de Auto Scaling:\n• EC2 health check: la instancia está en ejecución (predeterminado)\n• ELB health check: la instancia supera las comprobaciones de estado del balanceador de carga\n• El período de gracia aplica a ambos tipos\nConfiguración recomendada:\n1. Establecer el grace period > tiempo de arranque de la aplicación\n2. Habilitar ELB health checks\n3. Configurar el ELB health check con intervalo y umbrales adecuados",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "El Health Check Grace Period otorga a las instancias tiempo para arrancar y superar las comprobaciones de estado.",
+      "Evita la terminación prematura durante la inicialización.",
+      "Valor predeterminado: 300 segundos (5 minutos).",
+      "Debe ser mayor que el tiempo de arranque de la aplicación.",
+      "Health Checks de Auto Scaling:.",
+      "EC2 health check: la instancia está en ejecución (predeterminado).",
+      "ELB health check: la instancia supera las comprobaciones de estado del balanceador de carga.",
+      "El período de gracia aplica a ambos tipos.",
+      "Configuración recomendada:.",
+      "1.",
+      "Establecer el grace period > tiempo de arranque de la aplicación.",
+      "2.",
+      "Habilitar ELB health checks.",
+      "3.",
+      "Configurar el ELB health check con intervalo y umbrales adecuados."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-18",
+    "q": "Una empresa desea realizar una migración lift-and-shift de aplicaciones Windows a AWS sin refactorizar. ¿Qué opción de cómputo es la MÁS adecuada?",
+    "options": {
+      "A": "AWS Lambda",
+      "B": "Amazon ECS",
+      "C": "Amazon EC2",
+      "D": "AWS Fargate"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Amazon EC2 es la opción adecuada para migraciones lift-and-shift\n• Ejecuta Windows Server e instala las aplicaciones tal cual (as-is)\n• Requiere una refactorización mínima o nula\n• Control total sobre el sistema operativo y la configuración\nEstrategias de migración (las 6 R):\n1. Rehost (Lift-and-Shift): mover tal cual a EC2\n2. Replatform (Lift-Tinker-Shift): optimizaciones menores\n3. Repurchase: migrar a un modelo SaaS\n4. Refactor/Re-architect: rediseñar para arquitectura nativa de la nube\n5. Retire: dar de baja\n6. Retain: mantener on-premises\nEnfoque Lift-and-Shift:\n• Migración rápida\n• Riesgo mínimo\n• Se puede optimizar posteriormente\n• Utilizar AWS Application Migration Service (MGN)\nOtras opciones no adecuadas:\n• Lambda: requiere cambios de código y modelo orientado a eventos\n• ECS/Fargate: requiere contenerización\n• EC2 es la mejor opción para aplicaciones Windows \"tal cual\"",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Ejecuta Windows Server e instala las aplicaciones tal cual (as-is).",
+      "Requiere una refactorización mínima o nula.",
+      "Control total sobre el sistema operativo y la configuración.",
+      "Estrategias de migración (las 6 R):.",
+      "1.",
+      "Rehost (Lift-and-Shift): mover tal cual a EC2.",
+      "2.",
+      "Replatform (Lift-Tinker-Shift): optimizaciones menores.",
+      "3.",
+      "Repurchase: migrar a un modelo SaaS.",
+      "4.",
+      "Refactor/Re-architect: rediseñar para arquitectura nativa de la nube.",
+      "5.",
+      "Retire: dar de baja.",
+      "6.",
+      "Retain: mantener on-premises.",
+      "Enfoque Lift-and-Shift:.",
+      "Migración rápida.",
+      "Riesgo mínimo.",
+      "Se puede optimizar posteriormente.",
+      "Utilizar AWS Application Migration Service (MGN).",
+      "Otras opciones no adecuadas:.",
+      "Lambda: requiere cambios de código y modelo orientado a eventos.",
+      "ECS/Fargate: requiere contenerización.",
+      "EC2 es la mejor opción para aplicaciones Windows \"tal cual\"."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-19",
+    "q": "Una aplicación que se ejecuta en AWS Lambda es invocada por eventos de S3. Durante los momentos de mayor demanda, se cargan miles de archivos simultáneamente. ¿Cómo debe manejar Lambda esta situación?",
+    "options": {
+      "A": "Aumentar la memoria de Lambda",
+      "B": "Habilitar la concurrencia reservada (reserved concurrency) de Lambda",
+      "C": "Lambda escala automáticamente de forma concurrente",
+      "D": "Utilizar Step Functions"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• Lambda escala automáticamente para manejar invocaciones concurrentes\n• Cada evento de S3 dispara una invocación independiente de Lambda\n• Concurrencia predeterminada de la cuenta: 1,000 (se puede solicitar aumento)\n• No se requiere configuración adicional para el escalado básico\nTipos de concurrencia de Lambda:\n• Concurrencia de la cuenta (Account concurrency): total de ejecuciones concurrentes en todas las funciones (1,000 por defecto)\n• Concurrencia reservada (Reserved concurrency): concurrencia dedicada para una función específica\n• Concurrencia aprovisionada (Provisioned concurrency): entornos preinicializados (reduce los cold starts)\nCuándo usar Reserved Concurrency:\n• Limitar la concurrencia de una función (evitar saturar servicios downstream)\n• Garantizar concurrencia para funciones críticas\n• Evitar que una función consuma toda la concurrencia de la cuenta",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Cada evento de S3 dispara una invocación independiente de Lambda.",
+      "Concurrencia predeterminada de la cuenta: 1,000 (se puede solicitar aumento).",
+      "No se requiere configuración adicional para el escalado básico.",
+      "Tipos de concurrencia de Lambda:.",
+      "Concurrencia de la cuenta (Account concurrency): total de ejecuciones concurrentes en todas las funciones (1,000 por defecto).",
+      "Concurrencia reservada (Reserved concurrency): concurrencia dedicada para una función específica.",
+      "Concurrencia aprovisionada (Provisioned concurrency): entornos preinicializados (reduce los cold starts).",
+      "Cuándo usar Reserved Concurrency:.",
+      "Limitar la concurrencia de una función (evitar saturar servicios downstream).",
+      "Garantizar concurrencia para funciones críticas.",
+      "Evitar que una función consuma toda la concurrencia de la cuenta."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-20",
+    "q": "Una aplicación web necesita mantener el estado de sesión. La aplicación se ejecuta en múltiples instancias EC2 detrás de un Application Load Balancer. ¿Cómo se debe administrar el estado de sesión?",
+    "options": {
+      "A": "Almacenar los datos de sesión en el almacenamiento local de las instancias EC2",
+      "B": "Habilitar sticky sessions en el ALB",
+      "C": "Almacenar los datos de sesión en Amazon ElastiCache o DynamoDB",
+      "D": "Utilizar un NLB en lugar de un ALB"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "• El almacenamiento externo de sesiones (ElastiCache/DynamoDB) es la mejor práctica\n• Las sesiones son accesibles desde cualquier instancia\n• Sobreviven a fallos de instancias\n• Permite una arquitectura verdaderamente sin estado (stateless)\nOpciones de gestión de sesiones:\n| Opción | Ventajas | Desventajas |\n|--------|----------|-------------|\n| ElastiCache/DynamoDB | Sin estado, escalable, resiliente | Servicio adicional |\n| Sticky Sessions | Simple | Carga desigual, no resiliente |\n| Almacenamiento local | Rápido | Se pierde si falla la instancia |\nPor qué ElastiCache/DynamoDB es mejor:\n• ✅ Cualquier instancia puede atender cualquier solicitud\n• ✅ Auto Scaling funciona correctamente\n• ✅ El fallo de una instancia no provoca la pérdida de sesiones\n• ✅ Mejor distribución de la carga\nProblemas de Sticky Sessions:\n• Utilización desigual de las instancias\n• Las instancias nuevas no reciben tráfico inicialmente\n• El fallo de una instancia implica pérdida de sesiones\n• Utilizar solo si no es posible refactorizar",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "El almacenamiento externo de sesiones (ElastiCache/DynamoDB) es la mejor práctica.",
+      "Las sesiones son accesibles desde cualquier instancia.",
+      "Sobreviven a fallos de instancias.",
+      "Permite una arquitectura verdaderamente sin estado (stateless).",
+      "Opciones de gestión de sesiones:.",
+      "| Opción | Ventajas | Desventajas |.",
+      "|--------|----------|-------------|.",
+      "| ElastiCache/DynamoDB | Sin estado, escalable, resiliente | Servicio adicional |.",
+      "| Sticky Sessions | Simple | Carga desigual, no resiliente |.",
+      "| Almacenamiento local | Rápido | Se pierde si falla la instancia |.",
+      "Por qué ElastiCache/DynamoDB es mejor:.",
+      "✅ Cualquier instancia puede atender cualquier solicitud.",
+      "✅ Auto Scaling funciona correctamente.",
+      "✅ El fallo de una instancia no provoca la pérdida de sesiones.",
+      "✅ Mejor distribución de la carga.",
+      "Problemas de Sticky Sessions:.",
+      "Utilización desigual de las instancias.",
+      "Las instancias nuevas no reciben tráfico inicialmente.",
+      "El fallo de una instancia implica pérdida de sesiones.",
+      "Utilizar solo si no es posible refactorizar."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-21",
+    "q": "Una empresa necesita ejecutar servicios de AWS en su propio centro de datos para cumplir estrictos requisitos de residencia de datos, manteniendo una experiencia de nube híbrida consistente. ¿Qué servicio de AWS debe utilizar?",
+    "options": {
+      "A": "AWS Outposts",
+      "B": "Amazon EC2 Dedicated Hosts",
+      "C": "AWS Snowball Edge",
+      "D": "AWS Direct Connect"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• AWS Outposts lleva servicios nativos, infraestructura y modelos operativos de AWS a los centros de datos on-premises\n• Proporciona una experiencia híbrida consistente\n• Admite EC2, EBS, RDS, ECS, EKS, S3 y más\n• Dedicated Hosts está orientado al cumplimiento en la nube de AWS, no a nube híbrida on-premises\n• Snowball Edge es para cómputo en el borde y transferencia de datos, no para ejecutar la gama completa de servicios de AWS en un centro de datos\n• Direct Connect es para conectividad de red, no para ejecutar servicios de AWS on-premises",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Proporciona una experiencia híbrida consistente.",
+      "Admite EC2, EBS, RDS, ECS, EKS, S3 y más.",
+      "Dedicated Hosts está orientado al cumplimiento en la nube de AWS, no a nube híbrida on-premises.",
+      "Snowball Edge es para cómputo en el borde y transferencia de datos, no para ejecutar la gama completa de servicios de AWS en un centro de datos.",
+      "Direct Connect es para conectividad de red, no para ejecutar servicios de AWS on-premises."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-22",
+    "q": "Una organización de investigación necesita ejecutar trabajos por lotes (batch jobs) a gran escala y alto rendimiento en AWS, con programación automática de trabajos y aprovisionamiento de recursos. ¿Qué servicio debe utilizar?",
+    "options": {
+      "A": "AWS Batch",
+      "B": "Amazon EC2 Auto Scaling",
+      "C": "AWS Lambda",
+      "D": "Amazon EMR"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• AWS Batch es un servicio completamente administrado de computación por lotes\n• Aprovisiona automáticamente los recursos de cómputo y programa los trabajos\n• Admite contenedores Docker y EC2/Spot/Fargate\n• EC2 Auto Scaling escala instancias, pero no gestiona la programación de trabajos batch\n• Lambda está orientado a cómputo de corta duración y basado en eventos\n• EMR es para procesamiento de big data, no para trabajos batch de propósito general",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Aprovisiona automáticamente los recursos de cómputo y programa los trabajos.",
+      "Admite contenedores Docker y EC2/Spot/Fargate.",
+      "EC2 Auto Scaling escala instancias, pero no gestiona la programación de trabajos batch.",
+      "Lambda está orientado a cómputo de corta duración y basado en eventos.",
+      "EMR es para procesamiento de big data, no para trabajos batch de propósito general."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-23",
+    "q": "Un equipo de desarrollo desea compartir y desplegar aplicaciones serverless publicadas por AWS y terceros. ¿Qué servicio de AWS debe utilizar?",
+    "options": {
+      "A": "AWS Serverless Application Repository",
+      "B": "AWS Marketplace",
+      "C": "AWS Lambda Layers",
+      "D": "AWS CloudFormation StackSets"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• AWS Serverless Application Repository es un repositorio administrado para aplicaciones serverless\n• Permite compartir y desplegar aplicaciones basadas en Lambda\n• AWS Marketplace está orientado a software comercial, no específicamente a aplicaciones serverless\n• Lambda Layers sirve para compartir bibliotecas/código, no aplicaciones completas\n• CloudFormation StackSets es para despliegues en múltiples cuentas y Regions",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Permite compartir y desplegar aplicaciones basadas en Lambda.",
+      "AWS Marketplace está orientado a software comercial, no específicamente a aplicaciones serverless.",
+      "Lambda Layers sirve para compartir bibliotecas/código, no aplicaciones completas.",
+      "CloudFormation StackSets es para despliegues en múltiples cuentas y Regions."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-24",
+    "q": "Una empresa desea ejecutar cargas de trabajo de VMware en AWS con integración y administración fluidas utilizando herramientas familiares de VMware. ¿Qué solución debe utilizar?",
+    "options": {
+      "A": "VMware Cloud on AWS",
+      "B": "AWS Outposts",
+      "C": "Amazon EC2 Dedicated Hosts",
+      "D": "AWS Snowball Edge"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• VMware Cloud on AWS integra VMware vSphere, NSX y vSAN con la infraestructura de AWS\n• Permite migración fluida y operaciones híbridas\n• Es administrado conjuntamente por AWS y VMware\n• Outposts sirve para ejecutar servicios de AWS on-premises\n• Dedicated Hosts está orientado a cumplimiento y licencias BYOL\n• Snowball Edge es para cómputo en el borde y transferencia física de datos",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Permite migración fluida y operaciones híbridas.",
+      "Es administrado conjuntamente por AWS y VMware.",
+      "Outposts sirve para ejecutar servicios de AWS on-premises.",
+      "Dedicated Hosts está orientado a cumplimiento y licencias BYOL.",
+      "Snowball Edge es para cómputo en el borde y transferencia física de datos."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-25",
+    "q": "Una empresa global necesita desplegar servicios de cómputo y almacenamiento de AWS en el borde de redes móviles para ofrecer aplicaciones de latencia ultrabaja. ¿Qué servicio de AWS debe utilizar?",
+    "options": {
+      "A": "AWS Wavelength",
+      "B": "AWS Outposts",
+      "C": "Amazon CloudFront",
+      "D": "AWS Direct Connect"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• AWS Wavelength lleva los servicios de AWS al borde de las redes 5G\n• Permite aplicaciones de latencia ultrabaja para dispositivos móviles y del borde\n• Outposts es para centros de datos on-premises\n• CloudFront es una CDN, no cómputo en el borde de redes móviles\n• Direct Connect es para conectividad de red dedicada",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Permite aplicaciones de latencia ultrabaja para dispositivos móviles y del borde.",
+      "Outposts es para centros de datos on-premises.",
+      "CloudFront es una CDN, no cómputo en el borde de redes móviles.",
+      "Direct Connect es para conectividad de red dedicada."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-26",
+    "q": "Una empresa desea ejecutar cargas de trabajo de Amazon ECS y EKS en su propia infraestructura fuera de AWS, administradas desde la consola de AWS. ¿Qué servicios debe utilizar?",
+    "options": {
+      "A": "Amazon ECS Anywhere y Amazon EKS Anywhere",
+      "B": "AWS Outposts",
+      "C": "AWS Fargate",
+      "D": "Amazon EC2 Dedicated Hosts"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• ECS Anywhere y EKS Anywhere extienden la orquestación de contenedores a infraestructura on-premises\n• Se administran desde la consola de AWS\n• Outposts sirve para ejecutar infraestructura hardware de AWS on-premises\n• Fargate es para contenedores serverless dentro de AWS\n• Dedicated Hosts está orientado a cumplimiento y licencias BYOL",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "ECS Anywhere y EKS Anywhere extienden la orquestación de contenedores a infraestructura on-premises.",
+      "Se administran desde la consola de AWS.",
+      "Outposts sirve para ejecutar infraestructura hardware de AWS on-premises.",
+      "Fargate es para contenedores serverless dentro de AWS.",
+      "Dedicated Hosts está orientado a cumplimiento y licencias BYOL."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-27",
+    "q": "Un equipo necesita una base de datos administrada, escalable y compatible con Apache Cassandra para su aplicación. ¿Qué servicio de AWS debe utilizar?",
+    "options": {
+      "A": "Amazon Keyspaces",
+      "B": "Amazon DynamoDB",
+      "C": "Amazon RDS for PostgreSQL",
+      "D": "Amazon Aurora"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Amazon Keyspaces es una base de datos administrada compatible con Cassandra\n• Admite Cassandra Query Language (CQL)\n• DynamoDB es NoSQL, pero no es compatible con Cassandra\n• RDS y Aurora son bases de datos relacionales",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Admite Cassandra Query Language (CQL).",
+      "DynamoDB es NoSQL, pero no es compatible con Cassandra.",
+      "RDS y Aurora son bases de datos relacionales."
+    ],
+    "others": []
+  },
+  {
+    "id": "03-28",
+    "q": "Una institución financiera necesita una base de datos de libro mayor (ledger database) completamente administrada, inmutable y verificable criptográficamente. ¿Qué servicio de AWS debe utilizar?",
+    "options": {
+      "A": "Amazon QLDB",
+      "B": "Amazon Aurora",
+      "C": "Amazon RDS",
+      "D": "Amazon DynamoDB"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "• Amazon QLDB (Quantum Ledger Database) es una base de datos de libro mayor completamente administrada\n• Proporciona un registro de transacciones inmutable y verificable criptográficamente\n• Aurora, RDS y DynamoDB no son bases de datos de libro mayor (ledger)",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Proporciona un registro de transacciones inmutable y verificable criptográficamente.",
+      "Aurora, RDS y DynamoDB no son bases de datos de libro mayor (ledger)."
+    ],
+    "others": []
+  },
+  {
+    "id": "14-1",
+    "q": "Un Auto Scaling Group no responde a las alarmas de CloudWatch a pesar de que la alarma se ha disparado. ¿Cuál es la causa más probable?",
+    "options": {
+      "A": "Se configuró una métrica incorrecta de CloudWatch",
+      "B": "El Auto Scaling Group se encuentra en período de enfriamiento (cooldown period)",
+      "C": "El tamaño mínimo del ASG es 0",
+      "D": "El tamaño deseado del ASG es 0"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "Los períodos de enfriamiento (cooldown periods) suspenden temporalmente las acciones de escalado para permitir que las métricas se estabilicen después de un evento de escalado.",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "Los períodos de enfriamiento (cooldown periods) suspenden temporalmente las acciones de escalado para permitir que las métricas se estabilicen después de un evento de escalado."
+    ],
+    "others": []
+  },
+  {
+    "id": "14-2",
+    "q": "Necesitas actualizar una instancia EC2 dentro de un ASG sin que reciba tráfico. ¿Qué debes hacer?",
+    "options": {
+      "A": "Hibernar la instancia",
+      "B": "Usar temporizadores de enfriamiento (cooldown timers)",
+      "C": "Poner la instancia en estado Standby, actualizarla y devolverla al estado InService",
+      "D": "Usar lifecycle hooks"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "El estado Standby desconecta la instancia del balanceo de carga mientras la mantiene dentro del ASG, evitando que sea reemplazada.",
+    "module": "Compute",
+    "multi": false,
+    "why": [
+      "El estado Standby desconecta la instancia del balanceo de carga mientras la mantiene dentro del ASG, evitando que sea reemplazada."
+    ],
+    "others": []
+  }
+]

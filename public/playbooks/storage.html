@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Almacenamiento SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the IAM, Security and Networking playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --k-std:#2446C6; --k-ia:#1F7F77; --k-gl:#7150C2; --k-da:#3A4766; --seg-fg:#FFFFFF;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714;
+  --k-std:#8299FF; --k-ia:#4FC1B4; --k-gl:#B39BFF; --k-da:#9AA8C7; --seg-fg:#0C111E; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714;
+  --k-std:#8299FF; --k-ia:#4FC1B4; --k-gl:#B39BFF; --k-da:#9AA8C7; --seg-fg:#0C111E; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:r}
+.steps li{counter-increment:r;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(r);font-family:var(--f-display);font-weight:800;font-size:1.05rem;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:#fff}
+.steps li div{padding-top:4px}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.tg.dim{opacity:.45}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.say b{font-family:var(--f-display);font-size:1.15rem}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.stat .v{font-family:var(--f-display);font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.8rem;color:var(--muted)}
+
+/* cost bars */
+.ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:180px;accent-color:var(--accent)}
+.big{font-family:var(--f-mono);font-size:1.3rem;font-weight:500}
+.big b{color:var(--accent)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:.88rem}
+.bar .track{height:16px;border-radius:4px;background:var(--bg);overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:4px;min-width:2px;transition:width .25s}
+.bar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media (max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 76px}.bar .track{grid-column:1/-1;grid-row:2}}
+
+/* lifecycle */
+.lc{display:grid;gap:14px;min-width:0}
+.lc>*{min-width:0}
+section.lesson>*{min-width:0}
+.lcin{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.lcin label{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.86rem;font-weight:500}
+.lcin .h{display:flex;align-items:center;gap:8px}
+.lcin .sw{width:12px;height:12px;border-radius:3px;flex:none}
+.lcin input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-variant-numeric:tabular-nums}
+.lcin input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.timeline{display:flex;height:40px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{flex:none;min-width:0;display:flex;align-items:center;padding:0 8px;font-size:.78rem;font-weight:600;color:var(--seg-fg);white-space:nowrap;overflow:hidden}
+.timeline .gone{background:repeating-linear-gradient(45deg,var(--bg),var(--bg) 6px,var(--line) 6px,var(--line) 12px);color:var(--muted)}
+.ticks{position:relative;height:20px;font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.msgs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.msgs li{font-size:.9rem;padding:8px 12px;border-radius:8px}
+.msgs .err{background:var(--deny-soft);color:var(--deny);font-weight:500}
+.msgs .warn{background:var(--amber-soft)}
+.msgs .ok{background:var(--allow-soft)}
+
+/* versioning */
+.vsim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:720px){.vsim{grid-template-columns:1fr}}
+.vstack{display:grid;gap:6px}
+.ver{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.88rem}
+.ver code{color:var(--muted)}
+.ver .ico{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.ver.mk .ico{background:var(--deny-soft);color:var(--deny)}
+.ver.top{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.ver .lt{font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.empty{padding:16px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:.9rem;text-align:center}
+.get{font-family:var(--f-mono);font-size:.86rem;padding:10px 12px;border-radius:8px}
+.get.okg{background:var(--allow-soft);color:var(--allow)}
+.get.nf{background:var(--deny-soft);color:var(--deny)}
+.log{font-size:.9rem;padding:10px 12px;border-radius:8px;background:var(--amber-soft)}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.86rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:7px 12px;font-size:.88rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Playbook de <span>Almacenamiento</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · S3, EBS, EFS, FSx, Storage Gateway, DataSync, Snow</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 BASICS -->
+<section class="lesson" data-id="basics" data-name="Fundamentos de S3">
+  <div class="eyebrow">Lección 1 · 8 min</div>
+  <h2>Amazon S3 es un almacén gigante de clave → archivo</h2>
+  <p class="lede">Sin carpetas ni discos. Subes un objeto (un archivo) a un bucket bajo una clave (su nombre completo) y lo recuperas con una solicitud HTTP.</p>
+
+  <div class="cards">
+    <div class="c"><header><h3>Bucket</h3><span class="tag">una Region</span></header><p>Un contenedor. El nombre es <b>globalmente único</b> en todas las cuentas de AWS (3–63 caracteres, en minúsculas). Los datos permanecen en la Region que elijas.</p></div>
+    <div class="c"><header><h3>Objeto</h3><span class="tag">máx. 5 TB</span></header><p>El archivo más sus metadatos, etiquetas (tags) y un ID de versión. Cualquier tipo de datos.</p></div>
+    <div class="c"><header><h3>Key (clave)</h3><span class="tag">nombre completo</span></header><p><code>reports/2026/q3.pdf</code>. Las «carpetas» en la consola son solo <b>prefijos</b> de clave. El espacio de nombres es plano.</p></div>
+  </div>
+
+  <h3>Números para memorizar</h3>
+  <div class="stats">
+    <div class="stat"><div class="v">5 TB</div><div class="k">Tamaño máximo de objeto</div></div>
+    <div class="stat"><div class="v">5 GB</div><div class="k">Máximo en un solo PUT. Más grande requiere multipart</div></div>
+    <div class="stat"><div class="v">100 MB</div><div class="k">Usar multipart upload a partir de aquí</div></div>
+    <div class="stat"><div class="v">11 nueves</div><div class="k">Durabilidad, 99.999999999%</div></div>
+    <div class="stat"><div class="v">3,500</div><div class="k">PUT/COPY/POST/DELETE por segundo por prefijo</div></div>
+    <div class="stat"><div class="v">5,500</div><div class="k">GET/HEAD por segundo por prefijo</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="box prose"><h3>Consistencia fuerte (strong consistency)</h3><p>Tras una escritura, sobrescritura o eliminación exitosa, la siguiente lectura devuelve los datos más recientes en todas partes. Ya no existen respuestas de «consistencia eventual».</p></div>
+    <div class="box prose"><h3>Durabilidad ≠ disponibilidad</h3><p><b>Durabilidad</b>: ¿se perderán mis datos? (11 nueves en todas las clases.) <b>Disponibilidad</b>: ¿puedo leerlos ahora mismo? (99.99% en S3 Standard, menor en clases IA.)</p></div>
+  </div>
+
+  <div class="remember"><b>Transferencia de datos.</b> Subir datos a Amazon S3 es gratuito. Pagas por almacenamiento, solicitudes, recuperaciones (IA y Glacier) y transferencia de datos <i>saliente</i> hacia internet u otras Regions.</div>
+</section>
+
+<!-- 2 CLASSES -->
+<section class="lesson" data-id="classes" data-name="Clases de almacenamiento">
+  <div class="eyebrow">Lección 2 · 15 min · muy evaluado</div>
+  <h2>Clases de almacenamiento: paga menos por datos que tocas menos</h2>
+  <p class="lede">El almacenamiento más económico siempre tiene una contrapartida: una tarifa de recuperación, una duración mínima, acceso más lento o una sola AZ.</p>
+
+  <div class="tablewrap"><table id="classT">
+    <thead><tr><th>Clase</th><th>Ideal para</th><th>Primer byte</th><th>AZs</th><th>Días mín.</th><th>Tarifa de recuperación</th></tr></thead>
+    <tbody>
+      <tr data-o="std"><td>S3 Standard</td><td>Acceso frecuente, por defecto</td><td>ms</td><td>≥ 3</td><td>—</td><td class="y">Ninguna</td></tr>
+      <tr data-o="it"><td>S3 Intelligent-Tiering</td><td>Acceso desconocido o cambiante</td><td>ms*</td><td>≥ 3</td><td>—</td><td class="y">Ninguna (pequeña tarifa de monitoreo por objeto)</td></tr>
+      <tr data-o="sia"><td>S3 Standard-IA</td><td>Acceso mensual, necesita ms</td><td>ms</td><td>≥ 3</td><td class="num">30</td><td class="n">Por GB</td></tr>
+      <tr data-o="oz"><td>S3 One Zone-IA</td><td>Infrecuente, fácil de recrear</td><td>ms</td><td>1</td><td class="num">30</td><td class="n">Por GB</td></tr>
+      <tr data-o="gir"><td>S3 Glacier Instant Retrieval</td><td>Acceso trimestral, aún en ms</td><td>ms</td><td>≥ 3</td><td class="num">90</td><td class="n">Por GB (más alta)</td></tr>
+      <tr data-o="gfr"><td>S3 Glacier Flexible Retrieval</td><td>Archivo, 1–2× al año</td><td>Minutos a 12 h</td><td>≥ 3</td><td class="num">90</td><td>Bulk gratuita</td></tr>
+      <tr data-o="gda"><td>S3 Glacier Deep Archive</td><td>Conservar 7–10 años, casi nunca se lee</td><td>12–48 h</td><td>≥ 3</td><td class="num">180</td><td class="n">Por GB</td></tr>
+      <tr data-o="exp"><td>S3 Express One Zone</td><td>Máxima velocidad, ML / analítica junto al cómputo</td><td>ms de un solo dígito</td><td>1</td><td>—</td><td class="y">Ninguna</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">* Los niveles opcionales Archive Access y Deep Archive Access de S3 Intelligent-Tiering no son instantáneos. Las clases IA y Glacier IR facturan objetos menores de 128 KB como 128 KB. S3 Express One Zone utiliza un «directory bucket» especial.</p>
+
+  <h3>Velocidades de recuperación en Glacier</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Clase</th><th>Expedited</th><th>Standard</th><th>Bulk</th></tr></thead>
+    <tbody>
+      <tr><td>S3 Glacier Flexible Retrieval</td><td class="num">1–5 min</td><td class="num">3–5 horas</td><td class="num">5–12 horas (gratis)</td></tr>
+      <tr><td>S3 Glacier Deep Archive</td><td>—</td><td class="num">en 12 horas</td><td class="num">en 48 horas</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Un objeto restaurado de Glacier es una copia temporal durante los días que solicites. ¿Necesitas garantizar recuperaciones Expedited? Compra capacidad aprovisionada (provisioned capacity).</p>
+
+  <h3>Encuentra la clase</h3>
+  <div class="box" style="display:grid;gap:10px">
+    <div class="tg"><span class="t">¿Con qué frecuencia se leen los datos?</span><div class="seg" data-k="acc"></div></div>
+    <div class="tg" id="tgSpeed"><span class="t">¿Qué tan rápido deben estar disponibles?</span><div class="seg" data-k="spd"></div></div>
+    <div class="tg" id="tgRec"><span class="t">¿Puedes recrearlos si se pierde una AZ?</span><div class="seg" data-k="rec"></div></div>
+    <p class="say" id="finderSay"></p>
+  </div>
+
+  <h3>Cuánto cuesta 1 TB al mes (solo almacenamiento)</h3>
+  <div class="box" style="display:grid;gap:14px">
+    <div class="ctrl"><span class="big"><b id="tbV">10</b> TB almacenados</span><input type="range" id="tbR" min="1" max="500" value="10" aria-label="Terabytes almacenados"></div>
+    <div class="bars" id="bars"></div>
+    <p class="hint">Precios de lista aproximados en us-east-1 por GB-mes. Excluye tarifas de solicitudes, recuperación y transferencia, donde IA y Glacier se encarecen si lees con frecuencia.</p>
+  </div>
+</section>
+
+<!-- 3 LIFECYCLE -->
+<section class="lesson" data-id="lifecycle" data-name="Reglas de ciclo de vida">
+  <div class="eyebrow">Lección 3 · 12 min</div>
+  <h2>Las reglas de ciclo de vida mueven y eliminan datos por ti</h2>
+  <p class="lede">Dos tipos de acciones: <b>transición</b> (mover a una clase más económica después de N días) y <b>expiración</b> (eliminar después de N días). Los datos solo descienden hacia clases más frías.</p>
+
+  <h3>Construye una regla</h3>
+  <div class="box lc">
+    <div class="lcin" id="lcin"></div>
+    <div><div class="timeline" id="tl"></div><div class="ticks" id="ticks"></div></div>
+    <ul class="msgs" id="lcMsgs"></ul>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>Filtros</h3><p>Una regla puede aplicarse a todo el bucket, a un prefijo (<code>logs/</code>), a etiquetas de objeto o al tamaño del objeto.</p></div>
+    <div class="c"><h3>Buckets con versionado</h3><p>Acciones separadas para <b>versiones no actuales (noncurrent versions)</b>: mover o eliminar versiones antiguas N días después de ser reemplazadas. También elimina delete markers expirados.</p></div>
+    <div class="c"><h3>Regla de limpieza</h3><p>«Abortar multipart uploads incompletos después de N días». Las partes sin terminar cuestan dinero y son invisibles en la consola.</p></div>
+    <div class="c"><h3>¿No sabes cuántos días poner?</h3><p><b>Storage Class Analysis</b> observa el acceso y recomienda cuándo mover datos a S3 Standard-IA.</p></div>
+  </div>
+
+  <h3>S3 Intelligent-Tiering: automático, sin reglas</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Nivel</th><th>El objeto se mueve aquí tras</th><th>Acceso</th></tr></thead>
+    <tbody>
+      <tr><td>Frequent Access</td><td>Carga o cualquier acceso</td><td>ms</td></tr>
+      <tr><td>Infrequent Access</td><td class="num">30 días sin acceso</td><td>ms</td></tr>
+      <tr><td>Archive Instant Access</td><td class="num">90 días sin acceso</td><td>ms</td></tr>
+      <tr><td>Archive Access (opcional)</td><td class="num">90+ días, tú eliges</td><td>Minutos a horas</td></tr>
+      <tr><td>Deep Archive Access (opcional)</td><td class="num">180+ días, tú eliges</td><td>Horas</td></tr>
+    </tbody>
+  </table></div>
+  <div class="remember"><b>Al leer un objeto en un nivel infrecuente, regresa a Frequent automáticamente y sin tarifa de recuperación.</b> Por eso «patrón de acceso desconocido» + «sin sobrecarga operativa» = S3 Intelligent-Tiering.</div>
+</section>
+
+<!-- 4 VERSIONING -->
+<section class="lesson" data-id="versioning" data-name="Versionado y replicación">
+  <div class="eyebrow">Lección 4 · 15 min</div>
+  <h2>El versionado guarda cada copia. La replicación copia a otro bucket.</h2>
+
+  <h3>Simulador de versionado</h3>
+  <p class="prose">Un objeto, <code>report.pdf</code>. Sube, elimina y observa qué almacena realmente Amazon S3.</p>
+  <div class="vsim">
+    <div style="display:grid;gap:10px;min-width:0">
+      <div class="tg"><span class="t">Versionado del bucket</span><div class="seg" id="vMode"></div></div>
+      <div class="choices" id="vBtns"></div>
+      <div class="log" id="vLog"></div>
+    </div>
+    <div style="display:grid;gap:8px;min-width:0">
+      <div class="get" id="vGet"></div>
+      <div class="vstack" id="vStack"></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>Tres estados</h3><p>Sin versionado → Habilitado ⇄ Suspendido. <b>Una vez habilitado, nunca vuelve a estar sin versionado.</b> Suspender conserva las versiones anteriores.</p></div>
+    <div class="c"><h3>Delete marker</h3><p>Una eliminación normal en un bucket versionado agrega un marcador. Las versiones anteriores siguen ahí. Elimina el marcador para «recuperar» el objeto.</p></div>
+    <div class="c"><h3>Costo</h3><p>Cada versión se factura como un objeto completo. Usa reglas de ciclo de vida para versiones no actuales para hacer limpieza.</p></div>
+    <div class="c"><h3>MFA Delete</h3><p>Requiere MFA para eliminar permanentemente una versión o suspender el versionado. Solo el usuario raíz (root user), vía CLI.</p></div>
+  </div>
+
+  <h3>Replicación: CRR y SRR</h3>
+  <div class="grid2">
+    <div class="box prose"><h3>Cross-Region Replication (CRR)</h3><p>Copias de cumplimiento, menor latencia para usuarios en otra Region, recuperación ante desastres (DR).</p></div>
+    <div class="box prose"><h3>Same-Region Replication (SRR)</h3><p>Combinar logs en un solo bucket, copiar datos de producción a una cuenta de pruebas, mantener una copia bajo otra cuenta.</p></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Regla</th><th>Detalle</th></tr></thead>
+    <tbody>
+      <tr><td>Versionado</td><td>Debe estar <b>habilitado en ambos</b>, origen y destino</td></tr>
+      <tr><td>Permisos</td><td>Un IAM Role que S3 asume para copiar objetos</td></tr>
+      <tr><td>Objetos existentes</td><td>No se copian automáticamente. Usa <b>S3 Batch Replication</b></td></tr>
+      <tr><td>Eliminaciones</td><td>Los delete markers pueden replicarse (opcional). Eliminar una versión específica nunca se replica</td></tr>
+      <tr><td>Encadenamiento</td><td>No. A → B → C no copia los objetos de A hacia C</td></tr>
+      <tr><td>Cuentas</td><td>Funciona entre cuentas (cross-account); el destino puede usar otra clase de almacenamiento y propietario</td></tr>
+      <tr><td>SLA de velocidad</td><td><b>Replication Time Control (RTC)</b>: 99.99% de los objetos en menos de 15 minutos</td></tr>
+    </tbody>
+  </table></div>
+  <div class="c"><h3>Multi-Region Access Points</h3><p>Un único endpoint global para buckets en varias Regions. Las solicitudes van al bucket más cercano; combínalo con replicación para activo-activo y conmutación por error (failover).</p></div>
+</section>
+
+<!-- 5 FEATURES -->
+<section class="lesson" data-id="features" data-name="Velocidad y funciones">
+  <div class="eyebrow">Lección 5 · 12 min</div>
+  <h2>Rendimiento y funciones cotidianas</h2>
+
+  <h3>Acelera Amazon S3</h3>
+  <div class="cards">
+    <div class="c"><header><h3>Multipart upload</h3><span class="tag">subida</span></header><p>Divide en partes (hasta 10,000), sube en paralelo y reintenta solo las partes fallidas. Recomendado sobre 100 MB, obligatorio sobre 5 GB.</p></div>
+    <div class="c"><header><h3>S3 Transfer Acceleration</h3><span class="tag">subida, lejana</span></header><p>Los usuarios suben a la Edge Location más cercana; AWS lo lleva al bucket por su red troncal (backbone).</p></div>
+    <div class="c"><header><h3>Byte-range fetches</h3><span class="tag">descarga</span></header><p>Descarga partes de un objeto en paralelo, o solo los bytes de encabezado que necesitas.</p></div>
+    <div class="c"><header><h3>Más prefijos</h3><span class="tag">tasa de solicitudes</span></header><p>Los límites son por prefijo. 4 prefijos ≈ 22,000 GET/s. ¿Recibes 503 Slow Down? Distribuye las claves en varios prefijos.</p></div>
+    <div class="c"><header><h3>CloudFront</h3><span class="tag">lectura intensiva</span></header><p>Almacena en caché objetos populares en el borde y descarga tráfico del bucket.</p></div>
+    <div class="c"><header><h3>Limitación de SSE-KMS</h3><span class="tag warn">trampa</span></header><p>Cada objeto = una llamada a KMS. Con tasas altas activa S3 Bucket Keys.</p></div>
+  </div>
+
+  <h3>Funciones que menciona el examen</h3>
+  <div class="cards">
+    <div class="c"><h3>Notificaciones de eventos</h3><p>Ante eventos de creación/eliminación/restauración, envía a <b>SQS, SNS o AWS Lambda</b>. Envía a <b>EventBridge</b> para filtros avanzados y múltiples destinos.</p><p class="kw">«Generar una miniatura cuando se sube una imagen»</p></div>
+    <div class="c"><h3>Alojamiento de sitios web estáticos</h3><p>Endpoint <code>http://bucket.s3-website-region.amazonaws.com</code>. Solo HTTP, requiere lectura pública. Para HTTPS y dominio personalizado: CloudFront + ACM + OAC.</p></div>
+    <div class="c"><h3>CORS</h3><p>Una página en un navegador desde un origen que carga archivos de un bucket en otro origen necesita una regla CORS en ese bucket.</p></div>
+    <div class="c"><h3>Pre-signed URLs</h3><p>Enlace temporal para hacer GET o PUT de un objeto usando los permisos de quien firma. Hasta 7 días con el SDK/CLI.</p></div>
+    <div class="c"><h3>Requester Pays</h3><p>Quien descarga paga los costos de solicitudes y transferencia, no el propietario del bucket. El solicitante debe ser un usuario autenticado de AWS.</p></div>
+    <div class="c"><h3>S3 Batch Operations</h3><p>Un solo trabajo sobre miles de millones de objetos: copiar, etiquetar, cambiar ACLs, restaurar desde Glacier, invocar AWS Lambda. Entrada desde S3 Inventory.</p></div>
+    <div class="c"><h3>S3 Inventory y S3 Storage Lens</h3><p><b>S3 Inventory</b>: listado diario/semanal en CSV o Parquet de objetos y su configuración. <b>S3 Storage Lens</b>: panel de uso y actividad entre cuentas.</p></div>
+    <div class="c"><h3>S3 Access Points y Object Lambda</h3><p>S3 Access Points: endpoints con nombre y su propia política. S3 Object Lambda: transforma datos al hacer GET (por ejemplo, enmascarar PII).</p></div>
+    <div class="c"><h3>Consultar en el sitio</h3><p>Usa <b>Athena</b> para ejecutar SQL sobre archivos en S3. S3 Select está cerrado para nuevos clientes, pero puede aparecer en preguntas antiguas.</p></div>
+  </div>
+  <p class="hint">El control de acceso, cifrado, S3 Object Lock y Block Public Access están en el Playbook de Seguridad, lecciones 3 y 7.</p>
+</section>
+
+<!-- 6 BLOCK & FILE -->
+<section class="lesson" data-id="blockfile" data-name="EBS, EFS, FSx">
+  <div class="eyebrow">Lección 6 · 15 min</div>
+  <h2>Almacenamiento en bloque y de archivos</h2>
+  <p class="lede">S3 = objetos sobre HTTP. EBS = un disco para una instancia. EFS y FSx = sistemas de archivos compartidos.</p>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>S3</th><th>EBS</th><th>EFS</th><th>FSx</th></tr></thead>
+    <tbody>
+      <tr><td>Tipo</td><td>Objeto</td><td>Bloque (un disco)</td><td>Archivo (NFS)</td><td>Archivo (SMB, Lustre, NFS, iSCSI)</td></tr>
+      <tr><td>Se adjunta a</td><td>Cualquier cosa vía HTTPS</td><td>Una EC2 en la misma AZ</td><td>Miles de clientes Linux</td><td>Muchos clientes</td></tr>
+      <tr><td>Alcance</td><td>Regional</td><td>Una AZ</td><td>Regional (Multi-AZ) o One Zone</td><td>Single- o Multi-AZ</td></tr>
+      <tr><td>Tamaño</td><td>Ilimitado</td><td>Tú lo aprovisionas</td><td>Crece y se reduce automáticamente</td><td>Tú lo aprovisionas</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Tipos de volúmenes EBS</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Tipo</th><th>Disco</th><th>Úsalo para</th><th>Recuerda</th></tr></thead>
+    <tbody>
+      <tr><td>gp3</td><td>SSD</td><td>Por defecto: arranque, mayoría de apps</td><td>Base de 3,000 IOPS y 125 MiB/s en cualquier tamaño; sube IOPS y throughput por separado</td></tr>
+      <tr><td>gp2</td><td>SSD</td><td>Anterior por defecto</td><td>IOPS ligados al tamaño (3 por GB), créditos de ráfaga (burst credits)</td></tr>
+      <tr><td>io2 Block Express / io1</td><td>SSD</td><td>Bases de datos con altos IOPS sostenidos</td><td>io2 BX hasta 256,000 IOPS, durabilidad de 99.999%; Multi-Attach</td></tr>
+      <tr><td>st1</td><td>HDD</td><td>Grandes datos secuenciales: logs, Kafka, data warehouse</td><td>Optimizado para throughput, <b>no puede ser volumen de arranque</b></td></tr>
+      <tr><td>sc1</td><td>HDD</td><td>Datos fríos, el más económico</td><td>Costo mínimo, no puede ser volumen de arranque</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cards">
+    <div class="c"><h3>Snapshots</h3><p>Incrementales, almacenados en S3 (gestionados por AWS). Cópialos a otras Regions para DR. Automatiza con Data Lifecycle Manager. Recycle Bin protege contra eliminaciones accidentales. El nivel Archive es ~75% más barato.</p></div>
+    <div class="c"><h3>Multi-Attach</h3><p>Solo io1/io2, misma AZ, hasta 16 instancias Nitro. Requiere un sistema de archivos compatible con clúster (cluster-aware).</p></div>
+    <div class="c"><h3>Instance Store</h3><p>Discos físicamente en el host. Máximos IOPS, incluidos gratis con la instancia. <b>Los datos se pierden al detener, terminar o fallar el hardware.</b> Úsalo para caché, búferes y datos temporales.</p></div>
+    <div class="c"><h3>Fast Snapshot Restore</h3><p>Los volúmenes creados desde un snapshot rinden al máximo desde la primera lectura, sin precalentamiento.</p></div>
+  </div>
+
+  <h3>EFS: sistema de archivos Linux compartido</h3>
+  <div class="cards">
+    <div class="c"><h3>Fundamentos</h3><ul><li>NFS v4, <b>solo Linux</b> (no Windows)</li><li>Un mount target en cada AZ, protegido por Security Groups</li><li>Funciona con EC2, ECS, EKS, AWS Lambda y on-prem vía VPN/DX</li></ul></div>
+    <div class="c"><h3>Clases de almacenamiento</h3><ul><li>Standard, Infrequent Access, Archive</li><li>El ciclo de vida mueve archivos sin uso automáticamente</li><li>Regional o One Zone (más económico)</li></ul></div>
+    <div class="c"><h3>Rendimiento</h3><ul><li>Throughput: <b>Elastic</b> (por defecto, escala con la carga), Provisioned, Bursting</li><li>Modo de rendimiento: General Purpose (por defecto), Max I/O (anterior, alto paralelismo)</li></ul></div>
+  </div>
+
+  <h3>FSx: cuatro sistemas de archivos gestionados</h3>
+  <div class="cards">
+    <div class="c"><header><h3>FSx for Windows File Server</h3><span class="tag">SMB</span></header><p>Recursos compartidos Windows con Active Directory, permisos NTFS y DFS. Opción Multi-AZ.</p><p class="kw">«Windows», «SMB», «integración con AD»</p></div>
+    <div class="c"><header><h3>FSx for Lustre</h3><span class="tag">HPC</span></header><p>Sistema de archivos paralelo ultrarrápido para HPC, ML y renderizado de video. Se enlaza a un bucket S3: lo lee como archivos y escribe resultados de vuelta. <b>Scratch</b> (temporal, económico) o <b>Persistent</b> (replicado).</p><p class="kw">«HPC», «submilisegundo», «procesar datos en S3»</p></div>
+    <div class="c"><header><h3>FSx for NetApp ONTAP</h3><span class="tag">multiprotocolo</span></header><p>NFS, SMB e iSCSI al mismo tiempo. Snapshots, clonación y compresión. Migra cargas NetApp a AWS.</p></div>
+    <div class="c"><header><h3>FSx for OpenZFS</h3><span class="tag">NFS</span></header><p>Migra cargas ZFS o Linux NFS. Baja latencia, snapshots y clonación.</p></div>
+  </div>
+
+  <div class="c"><h3>AWS Backup</h3><p>Un solo lugar para programar y gestionar respaldos de EBS, EC2, EFS, FSx, RDS, Aurora, DynamoDB, S3 y más. Copias entre Regions y entre cuentas. <b>Backup Vault Lock</b> hace que los respaldos no puedan eliminarse (WORM).</p></div>
+</section>
+
+<!-- 7 MOVE DATA -->
+<section class="lesson" data-id="move" data-name="Mover datos">
+  <div class="eyebrow">Lección 7 · 12 min</div>
+  <h2>Llevar datos desde on-prem hacia AWS</h2>
+  <p class="lede">En línea para transferencias continuas o volúmenes moderados. Sin conexión (un dispositivo por mensajería) cuando la red tardaría demasiado.</p>
+
+  <h3>¿Red o Snowball?</h3>
+  <div class="box" style="display:grid;gap:14px">
+    <div class="ctrl"><span class="big"><b id="mvTb">100</b> TB</span><input type="range" id="mvR" min="0" max="9" value="5" aria-label="Tamaño de los datos"></div>
+    <div class="tg"><span class="t">Tu enlace a internet</span><div class="seg" id="mvBw"></div></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="mvDays"></div><div class="k">Por red al 80% del enlace</div></div>
+      <div class="stat"><div class="v">≈ 1 semana</div><div class="k">Snowball, puerta a puerta</div></div>
+    </div>
+    <p class="say" id="mvSay"></p>
+  </div>
+
+  <div class="cards">
+    <div class="c"><header><h3>DataSync</h3><span class="tag ok">en línea</span></header><p>Mueve archivos en línea y rápido. Un agente lee NFS, SMB, HDFS o almacenamiento de objetos y escribe en S3, EFS o FSx. También entre servicios de almacenamiento de AWS.</p><ul><li>Programación y límites de ancho de banda</li><li>Conserva metadatos y permisos</li><li>Cifra y verifica la integridad de los datos</li></ul><p class="kw">«migrar», «sincronización programada», «NFS a EFS»</p></div>
+    <div class="c"><header><h3>Snowball Edge</h3><span class="tag amb">sin conexión</span></header><p>Dispositivo resistente enviado a tus instalaciones. Copias los datos localmente, lo devuelves y AWS los importa a S3. Storage Optimized o Compute Optimized (procesamiento en el borde, sin conectividad).</p><p class="kw">«red lenta / sin red», «petabytes», «semanas sería demasiado»</p></div>
+    <div class="c"><header><h3>Transfer Family</h3><span class="tag">SFTP</span></header><p>Servidores gestionados SFTP, FTPS, FTP y AS2 que almacenan en S3 o EFS. Los socios mantienen sus herramientas actuales.</p></div>
+  </div>
+  <p class="hint">Snowcone y Snowmobile están retirados, pero aún pueden aparecer en preguntas de práctica antiguas. Snowmobile era para migraciones a escala de exabytes.</p>
+
+  <h3>Storage Gateway: almacenamiento híbrido de uso continuo</h3>
+  <p class="prose">Una VM (o dispositivo físico) on-prem que ofrece a las apps locales protocolos de almacenamiento normales respaldados por AWS. A diferencia de DataSync, es para uso <b>continuo</b>, no para una migración única.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Tipo</th><th>Protocolo on-prem</th><th>Almacenado en AWS como</th><th>Caso de uso</th></tr></thead>
+    <tbody>
+      <tr><td>S3 File Gateway</td><td>NFS / SMB</td><td>Objetos S3 (un archivo = un objeto)</td><td>Recursos compartidos respaldados por S3, caché local de archivos recientes</td></tr>
+      <tr><td>Volume Gateway: cached</td><td>iSCSI</td><td>S3, datos recientes en caché local</td><td>Extender almacenamiento en bloque local hacia AWS</td></tr>
+      <tr><td>Volume Gateway: stored</td><td>iSCSI</td><td>Copia completa local, respaldo asíncrono en S3 (snapshots de EBS)</td><td>Acceso de baja latencia a todos los datos, respaldos en AWS</td></tr>
+      <tr><td>Tape Gateway</td><td>Biblioteca virtual de cintas iSCSI</td><td>S3, archivo en Glacier / Deep Archive</td><td>Reemplazar cintas físicas manteniendo el software de respaldo</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">FSx File Gateway (caché SMB para FSx for Windows) está cerrado para nuevos clientes, pero puede aparecer en preguntas.</p>
+  <div class="remember"><b>Migración única</b> → DataSync (en línea) o Snowball (sin conexión). <b>Seguir operando on-prem con almacenamiento en la nube detrás</b> → Storage Gateway. <b>Tráfico continuo de gran volumen y latencia consistente</b> → Direct Connect.</div>
+</section>
+
+<!-- 8 GAME -->
+<section class="lesson" data-id="practice" data-name="Elige el almacenamiento">
+  <div class="eyebrow">Lección 8 · juego</div>
+  <h2>Elige el almacenamiento</h2>
+  <p class="lede">16 escenarios. Identifica la palabra clave y elige la clase o servicio adecuado.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 9 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Cuestionario tipo examen">
+  <div class="eyebrow">Lección 9 · estilo examen</div>
+  <h2>Preguntas de almacenamiento estilo SAA</h2>
+  <p class="lede">20 preguntas en el estilo del examen real.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Hoja de referencia: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación de lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('stopb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('stopb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab','basics'));
+
+  /* 2 class finder */
+  const F={acc:['Todos los días','Desconocido / cambiante','Aprox. mensual','Unas pocas veces al año','Una vez al año o menos'],spd:['Milisegundos','Minutos a horas','12–48 horas está bien'],rec:['Sí, fácil de recrear','No, debe sobrevivir']};
+  const fs={acc:'Aprox. mensual',spd:'Milisegundos',rec:'No, debe sobrevivir'};
+  const NAMES={std:'S3 Standard',it:'S3 Intelligent-Tiering',sia:'S3 Standard-IA',oz:'S3 One Zone-IA',gir:'S3 Glacier Instant Retrieval',gfr:'S3 Glacier Flexible Retrieval',gda:'S3 Glacier Deep Archive'};
+  function finder(){
+    document.querySelectorAll('.seg[data-k]').forEach(s=>{const k=s.dataset.k;s.innerHTML=F[k].map(o=>`<button type="button" aria-pressed="${fs[k]===o}">${o}</button>`).join('')});
+    const a=fs.acc,s=fs.spd,r=fs.rec;let k,why;
+    const dimS=(a==='Todos los días'||a==='Desconocido / cambiante'||a==='Aprox. mensual'),dimR=a!=='Aprox. mensual';
+    $('#tgSpeed').classList.toggle('dim',dimS);$('#tgRec').classList.toggle('dim',dimR);
+    if(a==='Todos los días'){k='std';why='Acceso frecuente: sin tarifas de recuperación ni duración mínima. (¿Necesitas milisegundos de un solo dígito junto a tu cómputo? S3 Express One Zone.)'}
+    else if(a==='Desconocido / cambiante'){k='it';why='S3 mueve cada objeto entre niveles por sí solo. Sin tarifas de recuperación ni reglas que escribir.'}
+    else if(a==='Aprox. mensual'){k=r.startsWith('Sí')?'oz':'sia';why=k==='oz'?'Infrecuente, y perder una AZ es aceptable porque puedes recrearlo. Alrededor de un 20% más económico que S3 Standard-IA.':'Infrecuente, pero debe permanecer en 3+ AZs y responder en milisegundos.'}
+    else{
+      if(s==='Milisegundos'){k='gir';why='Acceso poco frecuente pero aún instantáneo. Precio de archivo, mínimo de 90 días.'}
+      else if(s==='Minutos a horas'||a==='Unas pocas veces al año'){k='gfr';why='Archivo económico. Expedited 1–5 min, Standard 3–5 h, Bulk gratis en 5–12 h.'}
+      else{k='gda';why='El almacenamiento más económico de AWS. Restauración en 12 h (Standard) o 48 h (Bulk). Mínimo de 180 días.'}
+    }
+    $('#finderSay').innerHTML=`<b>${NAMES[k]}</b><br>${why}`;
+    document.querySelectorAll('#classT tbody tr').forEach(tr=>tr.classList.toggle('hi',tr.dataset.o===k));
+  }
+  document.querySelectorAll('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fs[s.dataset.k]=b.textContent;finder()}));
+  finder();
+
+  /* 2 cost bars */
+  const PR=[['Standard',.023],['Intelligent-Tiering*',.023],['Standard-IA',.0125],['One Zone-IA',.01],['Glacier Instant',.004],['Glacier Flexible',.0036],['Glacier Deep Archive',.00099]];
+  function bars(){
+    const tb=+$('#tbR').value;$('#tbV').textContent=fmt(tb);
+    const max=PR[0][1];
+    $('#bars').innerHTML=PR.map(p=>{const v=p[1]*1024*tb;return `<div class="bar"><span>${p[0]}</span><div class="track"><div class="fill" style="width:${(p[1]/max*100).toFixed(2)}%"></div></div><span class="val">$${fmt(v,v<100?2:0)}</span></div>`}).join('')+`<p class="hint">* S3 Intelligent-Tiering comienza al precio de S3 Standard y luego baja a precios de IA y archivo cuando los objetos dejan de usarse, más una tarifa de monitoreo por objeto.</p>`;
+  }
+  $('#tbR').addEventListener('input',bars);bars();
+
+  /* 3 lifecycle */
+  const ST=[
+    {k:'ia',n:'Standard-IA',c:'--k-ia',d:30,min:30},
+    {k:'gl',n:'Glacier Flexible',c:'--k-gl',d:90,min:90},
+    {k:'da',n:'Deep Archive',c:'--k-da',d:180,min:180},
+    {k:'ex',n:'Expirar (eliminar)',c:'',d:365}
+  ];
+  const lcs=store.get('lc',{ia:[1,30],gl:[1,90],da:[1,180],ex:[1,365]});
+  $('#lcin').innerHTML=ST.map(s=>`<label><span class="h"><input type="checkbox" id="lc-${s.k}-on" ${lcs[s.k][0]?'checked':''}>${s.c?`<span class="sw" style="background:var(${s.c})"></span>`:''}${s.n}</span><input type="number" id="lc-${s.k}" min="0" max="3650" value="${lcs[s.k][1]}" aria-label="${s.n} después de días"><span class="hint">días tras la carga</span></label>`).join('');
+  function lifecycle(){
+    ST.forEach(s=>{lcs[s.k]=[$('#lc-'+s.k+'-on').checked?1:0,Math.max(0,Math.round(+$('#lc-'+s.k).value||0))]});
+    store.set('lc',lcs);
+    const msgs=[],seq=[{n:'Standard',c:'--k-std',d:0,min:0}];
+    ST.slice(0,3).forEach(s=>{if(lcs[s.k][0])seq.push({n:s.n,c:s.c,d:lcs[s.k][1],min:s.min,k:s.k})});
+    const ex=lcs.ex[0]?lcs.ex[1]:null;
+    let bad=false;
+    for(let i=1;i<seq.length;i++){
+      if(seq[i].k==='ia'&&seq[i].d<30){msgs.push(['err','Una regla de ciclo de vida no puede mover objetos a Standard-IA antes del día 30.']);bad=true}
+      if(seq[i].d<=seq[i-1].d&&i>1){msgs.push(['err',`${seq[i].n} debe ocurrir después de ${seq[i-1].n}.`]);bad=true}
+    }
+    if(ex!==null&&ex<=seq[seq.length-1].d&&seq.length>1){msgs.push(['err','La expiración debe ocurrir después de la última transición.']);bad=true}
+    if(!bad){
+      for(let i=1;i<seq.length;i++){
+        const end=i+1<seq.length?seq[i+1].d:ex;
+        if(end!==null&&end-seq[i].d<seq[i].min)msgs.push(['warn',`Los objetos permanecen en ${seq[i].n} solo ${end-seq[i].d} días. Igual se te facturará su mínimo de ${seq[i].min} días.`]);
+      }
+      if(seq.length===1&&ex===null)msgs.push(['warn','Sin acciones. Los objetos permanecerán en Standard para siempre.']);
+      if(!msgs.length)msgs.push(['ok','Regla válida sin cargos por eliminación anticipada.']);
+    }
+    $('#lcMsgs').innerHTML=msgs.map(m=>`<li class="${m[0]}">${m[1]}</li>`).join('');
+    const last=seq[seq.length-1].d,total=ex!==null?Math.max(ex,last)+Math.round(Math.max(ex,last)*.12+20):last+Math.max(180,seq[seq.length-1].min);
+    if(bad){$('#tl').innerHTML='';$('#ticks').innerHTML='';return}
+    let html='',ticks='<span style="left:0">día 0</span>';
+    seq.forEach((s,i)=>{const end=i+1<seq.length?seq[i+1].d:(ex!==null?ex:total);const w=(end-s.d)/total*100;html+=`<div style="width:${w}%;background:var(${s.c})" title="${s.n}: día ${s.d}–${end}">${s.n}</div>`;if(i>0)ticks+=`<span style="left:${s.d/total*100}%">${s.d}</span>`});
+    if(ex!==null){html+=`<div class="gone" style="width:${(total-ex)/total*100}%">eliminado</div>`;ticks+=`<span style="left:${ex/total*100}%">${ex}</span>`}
+    $('#tl').innerHTML=html;$('#ticks').innerHTML=ticks;
+  }
+  $('#lcin').addEventListener('input',lifecycle);lifecycle();
+
+  /* 4 versioning */
+  let vs={mode:'Sin versionado',left:false,list:[{id:'null',mk:false,ed:1}],ed:1};
+  const rid=()=>Math.random().toString(36).slice(2,10).replace(/^./,c=>c.toUpperCase());
+  let vlog='El bucket no tiene versionado. Hay un objeto almacenado con ID de versión null.';
+  function vDraw(){
+    $('#vMode').innerHTML=['Sin versionado','Habilitado','Suspendido'].map(m=>`<button type="button" aria-pressed="${vs.mode===m}" ${m==='Sin versionado'&&vs.left?'disabled':''}>${m}</button>`).join('');
+    const top=vs.list[0];
+    $('#vBtns').innerHTML=`<button class="btn sm primary" data-a="up">Subir nueva versión</button><button class="btn sm" data-a="del">Eliminar report.pdf</button><button class="btn sm" data-a="unm" ${top&&top.mk?'':'disabled'}>Quitar delete marker</button><button class="btn sm" data-a="old" ${vs.mode!=='Sin versionado'&&vs.list.length>1?'':'disabled'}>Eliminar versión más antigua permanentemente</button><button class="btn sm" data-a="reset">Reiniciar</button>`;
+    $('#vLog').textContent=vlog;
+    const g=$('#vGet');
+    if(!top){g.className='get nf';g.textContent='GET report.pdf → 404 Not Found (nada almacenado)'}
+    else if(top.mk){g.className='get nf';g.textContent='GET report.pdf → 404 Not Found (la última versión es un delete marker)'}
+    else{g.className='get okg';g.textContent=`GET report.pdf → 200 OK · edición ${top.ed} · versión ${top.id}`}
+    $('#vStack').innerHTML=vs.list.length?vs.list.map((v,i)=>`<div class="ver${v.mk?' mk':''}${i===0?' top':''}"><span class="ico">${v.mk?'✕':'v'}</span><span>${v.mk?'Delete marker':'report.pdf · edición '+v.ed}<br><code>${v.id}</code></span>${i===0?'<span class="lt">actual</span>':''}</div>`).join(''):'<div class="empty">Sin versiones. El objeto se perdió definitivamente.</div>';
+  }
+  $('#vMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const m=b.textContent;if(m===vs.mode)return;
+    if(m!=='Sin versionado')vs.left=true;vs.mode=m;
+    vlog=m==='Habilitado'?'Versionado habilitado. Los objetos existentes conservan el ID de versión null. Las nuevas cargas reciben IDs únicos.':'Versionado suspendido. Las versiones anteriores permanecen. Las nuevas cargas y eliminaciones usan el ID de versión null.';vDraw()});
+  $('#vBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+    if(a==='reset'){vs={mode:'Sin versionado',left:false,list:[{id:'null',mk:false,ed:1}],ed:1};vlog='Reiniciado. Bucket sin versionado con un objeto.';vDraw();return}
+    if(a==='up'){vs.ed++;
+      if(vs.mode==='Sin versionado'){vs.list=[{id:'null',mk:false,ed:vs.ed}];vlog='Sobrescrito. Sin versionado, el archivo anterior se pierde para siempre.'}
+      else if(vs.mode==='Habilitado'){vs.list.unshift({id:rid(),mk:false,ed:vs.ed});vlog='Nueva versión agregada encima. Las versiones anteriores se conservan (y se facturan).'}
+      else{vs.list=vs.list.filter(v=>v.id!=='null');vs.list.unshift({id:'null',mk:false,ed:vs.ed});vlog='Suspendido: la nueva carga reemplaza cualquier versión "null" existente. Las versiones con IDs reales permanecen.'}}
+    if(a==='del'){
+      if(vs.mode==='Sin versionado'){vs.list=[];vlog='Eliminado permanentemente. Sin vuelta atrás.'}
+      else if(vs.mode==='Habilitado'){vs.list.unshift({id:rid(),mk:true});vlog='No se eliminaron datos. S3 agregó un delete marker, por lo que GET ahora devuelve 404. Las versiones anteriores siguen ahí.'}
+      else{vs.list=vs.list.filter(v=>v.id!=='null');vs.list.unshift({id:'null',mk:true});vlog='Suspendido: un delete marker con ID null reemplaza cualquier versión null.'}}
+    if(a==='unm'){vs.list.shift();vlog='Delete marker eliminado. La versión anterior vuelve a ser la actual: el objeto fue «recuperado».'}
+    if(a==='old'){const v=vs.list.pop();vlog=`Versión ${v.id} eliminada por su ID de versión. Esa copia se borró definitivamente. (MFA Delete exigiría MFA aquí.)`}
+    vDraw()});
+  vDraw();
+
+  /* 7 transfer calc */
+  const SZ=[1,5,10,20,50,100,200,500,1000,5000];
+  const BW=[['100 Mbps',100],['1 Gbps',1000],['10 Gbps',10000]];let bw=1;
+  function mv(){
+    const tb=SZ[+$('#mvR').value];$('#mvTb').textContent=fmt(tb);
+    $('#mvBw').innerHTML=BW.map((b,i)=>`<button type="button" aria-pressed="${i===bw}">${b[0]}</button>`).join('');
+    const sec=tb*8e12/(BW[bw][1]*1e6*0.8),days=sec/86400;
+    $('#mvDays').textContent=days<1?fmt(sec/3600,1)+' horas':fmt(days,days<10?1:0)+' días';
+    let s;
+    if(days<1)s='<b>Red.</b> Usa DataSync por internet o Direct Connect.';
+    else if(days<=7)s='<b>La red sigue siendo viable.</b> DataSync puede programar y limitar la copia. Un Snowball no sería más rápido.';
+    else s='<b>Snowball.</b> Por red tardaría más de aproximadamente una semana. Pide varios dispositivos en paralelo para volúmenes muy grandes.';
+    $('#mvSay').innerHTML=s+(days>7&&BW[bw][1]<10000?' Patrón de examen: «enlace lento o compartido, muchos TB» = Snowball.':'');
+  }
+  $('#mvR').addEventListener('input',mv);
+  $('#mvBw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bw=[...b.parentNode.children].indexOf(b);mv()});
+  mv();
+
+  /* 8 game */
+  const SVC=['S3 Standard','Intelligent-Tiering','Standard-IA','One Zone-IA','Glacier Instant Retrieval','Glacier Flexible Retrieval','Glacier Deep Archive','EBS io2','Instance Store','EFS','FSx for Windows','FSx for Lustre','S3 File Gateway','Tape Gateway','DataSync','Snowball Edge'];
+  const G=[
+    ['Imágenes médicas consultadas unas pocas veces al año, deben abrir en milisegundos cuando un médico las pide.','Glacier Instant Retrieval','Acceso raro + ms = Glacier Instant Retrieval.'],
+    ['Data lake con patrones de acceso impredecibles. Minimizar costos sin gestionar reglas de ciclo de vida.','Intelligent-Tiering','Patrón desconocido, cambio de nivel automático.'],
+    ['Miniaturas que pueden regenerarse desde los originales, se leen rara vez, costo mínimo con acceso en ms.','One Zone-IA','Recreable + infrecuente = One Zone-IA.'],
+    ['Registros financieros conservados 10 años para reguladores; recuperar en 48 horas es aceptable.','Glacier Deep Archive','El más económico, restauración en 12–48 h.'],
+    ['Respaldos leídos aproximadamente una vez al mes, deben sobrevivir a la pérdida de una AZ.','Standard-IA','Mensual + Multi-AZ = Standard-IA.'],
+    ['Imágenes de sitio web leídas con frecuencia, la opción por defecto.','S3 Standard','Acceso frecuente, sin tarifa de recuperación.'],
+    ['Una base de datos Oracle en EC2 necesita 150,000 IOPS sostenidos.','EBS io2','SSD de IOPS aprovisionados (Block Express).'],
+    ['Una caché temporal en EC2 que requiere los IOPS más altos; perderla al detener la instancia está bien.','Instance Store','Efímero y el más rápido.'],
+    ['Cientos de contenedores Linux en 3 AZs comparten los mismos archivos.','EFS','NFS compartido, Linux, Multi-AZ.'],
+    ['Aplicaciones Windows necesitan recursos compartidos SMB unidos a Active Directory.','FSx for Windows','SMB + Active Directory.'],
+    ['Un trabajo de HPC debe leer un conjunto de datos de 50 TB desde S3 con latencia submilisegundo.','FSx for Lustre','HPC, enlazado directamente a S3.'],
+    ['Apps on-prem escriben archivos por NFS; deben guardarse como objetos S3 con caché local.','S3 File Gateway','NFS/SMB frente a S3.'],
+    ['Reemplazar cintas físicas de respaldo sin cambiar el software de respaldo.','Tape Gateway','Biblioteca virtual de cintas.'],
+    ['Migrar 30 TB desde un NAS on-prem hacia EFS por un enlace de 1 Gbps, con verificación.','DataSync','Migración en línea con comprobaciones de integridad.'],
+    ['Mover 2 PB desde un centro de datos con un enlace compartido de 200 Mbps en un mes.','Snowball Edge','Por red tardaría mucho más de un mes.'],
+    ['Datos de archivo leídos una o dos veces al año; la recuperación estándar en horas es aceptable.','Glacier Flexible Retrieval','Recuperación en horas, económico.']
+  ];
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=13?'Excelente. Sabes elegir el almacenamiento correcto.':'Repasa las Lecciones 2, 6 y 7 y vuelve a jugar.'}</p><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntaje ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* 9 quiz */
+  const Q=[
+    {q:'Los logs se leen a menudo durante 30 días, rara vez después y deben conservarse 7 años. Tras el año 1, recuperar en 12 horas está bien. ¿Cuál es el plan MÁS rentable?',o:['Mantener todo en S3 Standard','Ciclo de vida: Standard → Standard-IA a los 30 días → Glacier Deep Archive a los 365 días → expirar a los 7 años','Ciclo de vida: Standard → One Zone-IA a los 7 días → eliminar a los 365 días','Intelligent-Tiering sin expiración'],c:1,e:'Asigna cada fase a una clase y luego expira. IA requiere al menos 30 días; Deep Archive encaja con restauraciones de 12 horas.'},
+    {q:'Un data lake tiene patrones de acceso impredecibles. El equipo quiere reducir costos de almacenamiento sin sobrecarga operativa.',o:['S3 Standard-IA','S3 Intelligent-Tiering','Reglas de ciclo de vida a Glacier tras 30 días','S3 One Zone-IA'],c:1,e:'Acceso desconocido o cambiante + sin gestión = S3 Intelligent-Tiering.'},
+    {q:'Las miniaturas pueden regenerarse desde los originales. Se leen rara vez, pero deben cargar al instante. ¿Opción más económica?',o:['S3 Standard','S3 Standard-IA','S3 One Zone-IA','S3 Glacier Deep Archive'],c:2,e:'Los datos recreables pueden vivir en una sola AZ, manteniendo acceso en milisegundos.'},
+    {q:'Las imágenes archivadas se necesitan unas pocas veces al año y deben estar disponibles en milisegundos.',o:['Glacier Flexible Retrieval con recuperación Expedited','Glacier Instant Retrieval','Glacier Deep Archive','S3 Standard'],c:1,e:'Expedited sigue tardando minutos. Glacier Instant Retrieval ofrece milisegundos a precios de archivo.'},
+    {q:'Una aplicación sube archivos de video de 20 GB a S3 y las cargas fallan en redes inestables.',o:['Usar un solo PUT con un timeout más largo','Usar multipart upload','Habilitar versionado','Usar S3 Select'],c:1,e:'El máximo de un solo PUT es 5 GB. Multipart upload sube partes en paralelo y reintenta solo las fallidas.'},
+    {q:'Usuarios de todo el mundo suben archivos grandes a un bucket en eu-west-1 y se quejan de subidas lentas.',o:['S3 Transfer Acceleration','CloudFront con caché','Cross-Region Replication','Un bucket más grande'],c:0,e:'Las subidas van al Edge Location más cercano y luego viajan por la red troncal de AWS.'},
+    {q:'Una empresa debe proteger los objetos S3 contra sobrescritura y eliminación accidental, y poder restaurar versiones anteriores.',o:['Habilitar S3 Versioning','Habilitar Transfer Acceleration','Usar One Zone-IA','Habilitar alojamiento de sitios web estáticos'],c:0,e:'El versionado guarda cada versión; las eliminaciones crean un delete marker. Agrega MFA Delete para protección extra.'},
+    {q:'Una empresa habilitó Cross-Region Replication, pero los objetos subidos antes de la regla no aparecen en el destino.',o:['CRR copia los objetos existentes tras 24 horas','Usar S3 Batch Replication para los objetos existentes','Habilitar Transfer Acceleration','Activar Requester Pays'],c:1,e:'La replicación solo aplica a objetos nuevos. S3 Batch Replication se encarga de los existentes.'},
+    {q:'¿Qué es obligatorio en ambos buckets antes de configurar la replicación de S3?',o:['La misma clase de almacenamiento','Versionado habilitado','Cifrado SSE-C','La misma cuenta de AWS'],c:1,e:'Versionado habilitado en origen y destino. Las cuentas y clases de almacenamiento pueden ser distintas.'},
+    {q:'Se debe generar una miniatura cada vez que se sube una imagen a S3, con la menor infraestructura posible.',o:['Consultar el bucket desde EC2 cada minuto','S3 Event Notification que invoca una función de AWS Lambda','Reporte de S3 Inventory','CloudTrail Insights'],c:1,e:'Orientado a eventos y serverless.'},
+    {q:'Un sitio web estático en S3 necesita HTTPS en un dominio personalizado.',o:['Habilitar HTTPS en la configuración de sitio web de S3','Colocar CloudFront al frente, con un certificado ACM (us-east-1) y OAC','Usar un ALB delante de S3','Usar S3 Transfer Acceleration'],c:1,e:'Los endpoints de sitio web de S3 son solo HTTP. CloudFront añade HTTPS.'},
+    {q:'Una app recibe errores 503 Slow Down al leer muchos objetos bajo un mismo prefijo.',o:['Cambiar a One Zone-IA','Distribuir los objetos en múltiples prefijos','Habilitar versionado','Usar una instancia EC2 más grande'],c:1,e:'Los límites de tasa de solicitudes son por prefijo. Más prefijos = más solicitudes por segundo.'},
+    {q:'Muchas instancias EC2 Linux en múltiples AZs deben leer y escribir los mismos archivos de forma concurrente.',o:['EBS con Multi-Attach','Amazon EFS','Instance Store','S3 Glacier'],c:1,e:'NFS compartido entre AZs. Multi-Attach es solo para una AZ y requiere un sistema de archivos de clúster.'},
+    {q:'Una aplicación Windows necesita almacenamiento compartido mediante SMB con permisos de Active Directory.',o:['Amazon EFS','FSx for Windows File Server','FSx for Lustre','EBS gp3'],c:1,e:'SMB + AD = FSx for Windows File Server. EFS es NFS para Linux.'},
+    {q:'Una carga de trabajo HPC de genómica debe procesar datos almacenados en S3 con latencia submilisegundo y escribir resultados de vuelta a S3.',o:['FSx for Lustre enlazado al bucket de S3','EFS Max I/O','Solo S3 Express One Zone','Storage Gateway'],c:0,e:'FSx for Lustre está diseñado para HPC y se integra directamente con S3.'},
+    {q:'Servidores on-prem necesitan acceso NFS a archivos almacenados como objetos en S3, con baja latencia para archivos recientes.',o:['Volume Gateway en modo stored','S3 File Gateway','Tape Gateway','DataSync'],c:1,e:'S3 File Gateway: NFS/SMB hacia S3 con caché local.'},
+    {q:'Una empresa debe migrar 500 TB a S3 en 3 semanas. Su enlace a internet es de 100 Mbps.',o:['DataSync por internet','Dispositivos Snowball Edge','S3 Transfer Acceleration','Site-to-Site VPN'],c:1,e:'500 TB a 100 Mbps tardan más de un año. Envía dispositivos físicos.'},
+    {q:'Una empresa necesita una transferencia programada y verificada de archivos desde un NFS on-prem hacia Amazon EFS.',o:['AWS DataSync','Snowball Edge','S3 File Gateway','AWS Transfer Family'],c:0,e:'DataSync: en línea, programado, cifrado y verificación de integridad, escribe en EFS.'},
+    {q:'Un trabajo temporal de procesamiento necesita los mayores IOPS de disco posibles en EC2. Perder los datos al detener la instancia es aceptable.',o:['EBS gp3','EBS io2','Instance Store','EFS'],c:2,e:'Adjunto físicamente al host, el más rápido y efímero.'},
+    {q:'Una empresa comparte un gran conjunto de datos en S3 con socios de investigación y quiere que los socios paguen las descargas.',o:['Pre-signed URLs','Bucket con Requester Pays','Cookies firmadas de CloudFront','S3 Object Lock'],c:1,e:'Requester Pays traslada los costos de solicitudes y transferencia a quien solicita.'}
+  ];
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Completado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en almacenamiento.':pct>=65?'Cerca. Apunta a 75–80%. Repasa los errores.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir cuestionario</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s=Q[qi];
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntaje ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  const C=[
+    ['Acceso frecuente, por defecto','S3 Standard'],
+    ['Acceso desconocido / cambiante, sin gestión','S3 Intelligent-Tiering'],
+    ['Acceso mensual, Multi-AZ, ms','S3 Standard-IA'],
+    ['Infrecuente, recreable','S3 One Zone-IA'],
+    ['Acceso raro pero en milisegundos','S3 Glacier Instant Retrieval'],
+    ['Archivo, minutos a horas','S3 Glacier Flexible Retrieval'],
+    ['Más económico, 12–48 h, años de retención','S3 Glacier Deep Archive'],
+    ['ms de un solo dígito, junto al cómputo','S3 Express One Zone'],
+    ['Mover o eliminar datos según antigüedad','Reglas de ciclo de vida'],
+    ['¿Cuándo mover a IA?','Storage Class Analysis'],
+    ['Archivos > 5 GB / subidas inestables','Multipart upload'],
+    ['Subidas lentas a larga distancia','S3 Transfer Acceleration'],
+    ['503 Slow Down','Distribuir en múltiples prefijos'],
+    ['Recuperar objetos eliminados / sobrescritos','Versionado (+ MFA Delete)'],
+    ['Copiar a otra Region','Cross-Region Replication'],
+    ['Replicar objetos existentes','S3 Batch Replication'],
+    ['Replicación en menos de 15 minutos, SLA','Replication Time Control'],
+    ['Un endpoint global para varios buckets','Multi-Region Access Points'],
+    ['Reaccionar a cargas','Event Notifications → Lambda / SQS / SNS / EventBridge'],
+    ['Sitio estático con HTTPS','CloudFront + ACM + OAC'],
+    ['Los socios pagan las descargas','Requester Pays'],
+    ['Actuar sobre miles de millones de objetos','S3 Batch Operations'],
+    ['SQL sobre archivos en S3','Athena'],
+    ['Disco de arranque / uso general','EBS gp3'],
+    ['Máximos IOPS sostenidos en EBS','io2 Block Express'],
+    ['Gran throughput secuencial, económico','st1 (no de arranque)'],
+    ['Disco más rápido y temporal','Instance Store'],
+    ['Archivos compartidos Linux, Multi-AZ','EFS'],
+    ['Windows SMB + AD','FSx for Windows File Server'],
+    ['HPC / ML sobre datos en S3','FSx for Lustre'],
+    ['NFS + SMB + iSCSI, NetApp','FSx for NetApp ONTAP'],
+    ['NFS/SMB on-prem respaldado por S3','S3 File Gateway'],
+    ['Reemplazar cintas','Tape Gateway'],
+    ['Migración en línea, programada y verificada','DataSync'],
+    ['Demasiados datos para la red','Snowball Edge'],
+    ['SFTP hacia S3','Transfer Family'],
+    ['Respaldos centralizados entre servicios','AWS Backup (+ Backup Vault Lock)']
+  ];
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+
+</body></html>

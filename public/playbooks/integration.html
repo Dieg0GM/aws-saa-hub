@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playbook de Integración SAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+
+/* Layout: sticky lesson rail across the top, one lesson at a time in a reading column; interactive consoles inside lessons. Same system as the other SAA playbooks. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#58627A; --line:#D9DFEA;
+  --accent:#2446C6; --accent-soft:#E5EAFB; --amber:#A86400; --amber-soft:#FBF0DC;
+  --allow:#17734A; --allow-soft:#E1F2E9; --deny:#B42318; --deny-soft:#FBE6E3;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C111E; --surface:#141B2C; --ink:#E6EAF3; --muted:#97A1B7; --line:#26304A;
+  --accent:#8299FF; --accent-soft:#1C2647; --amber:#F0B44C; --amber-soft:#33260F;
+  --allow:#4CC38A; --allow-soft:#10301F; --deny:#FF7B6F; --deny-soft:#3B1714; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+p{margin:0}
+code{font-family:var(--f-mono);font-size:.86em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 6px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand .meta{font-size:.8rem;color:var(--muted)}
+.rail{overflow-x:auto;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail ol{display:flex;gap:4px;list-style:none;margin:0;padding:0 0 8px;width:max-content}
+.rail button{border:0;background:none;padding:6px 10px;border-radius:999px;font-size:.86rem;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.rail button .n{font-family:var(--f-mono);font-size:.75rem}
+.rail button.seen .n::after{content:" ✓";color:var(--allow)}
+.rail button[aria-selected="true"]{background:var(--accent);color:#fff}
+
+main{padding-block:28px 64px}
+section.lesson{display:grid;gap:22px}
+section.lesson>*{min-width:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lesson h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;display:grid;gap:10px}
+h3{font-size:1.2rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
+.box>*{min-width:0}
+.remember{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.remember b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid2>*{min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.c header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c h3{font-size:1.05rem}
+.c p,.c li{font-size:.9rem}
+.c ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.c .kw{font-size:.82rem;color:var(--accent);font-weight:500}
+.tag{font-size:.72rem;font-family:var(--f-mono);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:var(--allow-soft);color:var(--allow)}
+.tag.amb{background:var(--amber-soft);color:var(--amber)}
+.tag.warn{background:var(--deny-soft);color:var(--deny)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.y{color:var(--allow);font-weight:600} td.n{color:var(--deny);font-weight:600} td.m{color:var(--amber);font-weight:600}
+tr.hi td{background:var(--accent-soft)}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 12px;font-size:.84rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tg .t{font-size:.88rem;font-weight:500}
+.say{font-size:.95rem;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.say b{font-family:var(--f-display);font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.86rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sliders label{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.85rem;font-weight:500}
+.sliders label span{display:flex;justify-content:space-between;gap:8px}
+.sliders label b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.sliders input{accent-color:var(--accent);width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.stat .v{font-family:var(--f-display);font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.8rem;color:var(--muted)}
+.work{font-family:var(--f-mono);font-size:.84rem;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;gap:2px;overflow-x:auto}
+
+/* game + quiz */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scenario{font-size:1.08rem;font-weight:500}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.svc button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;font-size:.86rem;font-weight:500;text-align:left}
+.svc button:hover:not(:disabled){border-color:var(--accent)}
+.svc button.right{border-color:var(--allow);background:var(--allow-soft)}
+.svc button.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.svc button:disabled{cursor:default}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.feedback{padding:12px 14px;border-radius:8px;font-size:.95rem}
+.feedback.good{background:var(--allow-soft)}
+.feedback.bad{background:var(--deny-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;font-size:.95rem;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--allow);background:var(--allow-soft)}
+.opt.wrong{border-color:var(--deny);background:var(--deny-soft)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.g{background:var(--allow)} .dots i.b{background:var(--deny)} .dots i.c{outline:2px solid var(--accent);outline-offset:1px}
+.cheat{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.cheat div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cheat div:last-child{border-bottom:0}
+.cheat div span:first-child{color:var(--muted)}
+.cheat div span:last-child{font-weight:600}
+@media (max-width:520px){.cheat div{grid-template-columns:1fr;gap:2px}}
+.next{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* gantt */
+.gantt{display:grid;gap:6px}
+.grow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;font-size:.82rem}
+.grow .gl{color:var(--muted);font-weight:500}
+.track{position:relative;height:26px;background:var(--bg);border-radius:6px;border:1px solid var(--line);overflow:hidden}
+.track .vis{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 16%,transparent);border-right:2px dashed var(--accent)}
+.track .proc{position:absolute;top:6px;height:12px;border-radius:4px;background:var(--accent)}
+.track .proc.dup{background:var(--amber)}
+.track .proc.crash{background:var(--deny)}
+.track .mk{position:absolute;top:3px;font-size:.72rem;font-weight:700;transform:translateX(4px);white-space:nowrap}
+.track .mk.dlq{transform:translateX(-100%)}
+.mk.del{color:var(--allow)} .mk.dlq{color:var(--deny)} .mk.x{color:var(--deny)}
+.gaxis{position:relative;height:16px;font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.gaxis span{position:absolute;transform:translateX(-50%)}
+.gaxis span:first-child{transform:none}
+.verdict{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r)}
+.verdict .big{font-family:var(--f-display);font-size:1.25rem;font-weight:800;white-space:nowrap}
+.verdict.ok{background:var(--allow-soft);color:var(--allow)}
+.verdict.warn{background:var(--amber-soft);color:var(--amber)}
+.verdict.down{background:var(--deny-soft);color:var(--deny)}
+.verdict .why{color:var(--ink);font-size:.9rem}
+@media (max-width:480px){.grow{grid-template-columns:1fr;gap:2px}}
+
+/* subscribers */
+.evjson{font-family:var(--f-mono);font-size:.82rem;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);white-space:pre;overflow-x:auto}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.sub{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);display:grid;gap:6px;align-content:start;transition:opacity .2s}
+.sub .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sub b{font-size:.92rem}
+.sub code{font-size:.74rem;color:var(--muted);white-space:pre-wrap;word-break:break-word}
+.sub.yes{border-color:var(--allow);background:var(--allow-soft)}
+.sub.no{opacity:.5}
+.pill{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.sub.yes .pill{background:var(--allow);color:#fff}
+.sub.no .pill{background:var(--line);color:var(--muted)}
+
+/* workflow */
+.flow{display:grid;gap:6px}
+.fs{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.88rem}
+.fs .ty{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.fs .stt{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.fs.done{border-color:var(--allow)} .fs.done .stt{background:var(--allow-soft);color:var(--allow)}
+.fs.retry{border-color:var(--amber)} .fs.retry .stt{background:var(--amber-soft);color:var(--amber)}
+.fs.fail{border-color:var(--deny);background:var(--deny-soft)} .fs.fail .stt{background:var(--deny);color:#fff}
+.fs.skip{opacity:.4} .fs.skip .stt{background:var(--bg);color:var(--muted)}
+.fs.par{margin-left:24px}
+@media (max-width:480px){.fs{grid-template-columns:minmax(0,1fr) auto}.fs .ty{grid-column:1/-1;grid-row:1}}
+.log{font-family:var(--f-mono);font-size:.8rem;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;gap:2px;overflow-x:auto}
+</style>
+</head><body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Playbook de <span>Integración</span></h1>
+      <div class="meta"><a href="/playbooks" target="_top" style="color:var(--accent);font-weight:600;text-decoration:none;margin-right:6px">← Todos los playbooks</a> · SAA-C03 · SQS, SNS, EventBridge, Step Functions, API Gateway, MQ</div>
+    </div>
+    <nav class="rail" aria-label="Lecciones"><ol id="rail"></ol></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 MAP -->
+<section class="lesson" data-id="map" data-name="El mapa">
+  <div class="eyebrow">Lección 1 · 6 min</div>
+  <h2>Seis formas en que los servicios se comunican</h2>
+  <p class="lede">Las llamadas síncronas esperan una respuesta y fallan juntas. Los mensajes asíncronos permiten que cada parte se ejecute, escale y falle de forma independiente. El examen casi siempre prefiere comunicación asíncrona para desacoplar.</p>
+
+  <div class="tablewrap"><table id="mapT">
+    <thead><tr><th>Patrón</th><th>Servicio</th><th>Idea en una línea</th></tr></thead>
+    <tbody>
+      <tr data-o="q"><td>Cola</td><td>SQS</td><td>Los productores depositan trabajo; un worker toma cada mensaje</td></tr>
+      <tr data-o="ps"><td>Pub/sub</td><td>SNS</td><td>Un mensaje se envía (push) a muchos suscriptores a la vez</td></tr>
+      <tr data-o="bus"><td>Bus de eventos</td><td>EventBridge</td><td>Enruta eventos según su contenido hacia los destinos adecuados; eventos de AWS y SaaS integrados</td></tr>
+      <tr data-o="orch"><td>Orquestación</td><td>Step Functions</td><td>Una máquina de estados ejecuta pasos en orden, con ramificaciones, reintentos y esperas</td></tr>
+      <tr data-o="stream"><td>Stream</td><td>Kinesis / MSK</td><td>Registros ordenados y reproducibles para múltiples lectores (ver Playbook de Analítica)</td></tr>
+      <tr data-o="api"><td>Puerta de entrada API</td><td>API Gateway / AppSync</td><td>Punto de entrada síncrono REST, WebSocket o GraphQL</td></tr>
+      <tr data-o="mq"><td>Bróker</td><td>Amazon MQ</td><td>ActiveMQ / RabbitMQ gestionado para aplicaciones que usan protocolos estándar</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>¿Cuál elegir?</h3>
+  <div class="chips" id="mPicks"></div>
+  <p class="say" id="mSay"></p>
+
+  <div class="remember"><b>Coreografía vs orquestación.</b> Con SNS o EventBridge, cada servicio reacciona a eventos por su cuenta (coreografía). Con Step Functions, una sola máquina de estados le indica a cada paso qué hacer (orquestación). ¿Necesitas reintentos, orden y un solo lugar para ver el progreso? → Step Functions.</div>
+</section>
+
+<!-- 2 SQS -->
+<section class="lesson" data-id="sqs" data-name="SQS">
+  <div class="eyebrow">Lección 2 · 15 min · muy evaluado</div>
+  <h2>SQS: la cola</h2>
+  <p class="lede">Un consumidor <b>recibe</b> un mensaje, lo cual lo oculta durante el <b>visibility timeout</b>. Si el consumidor lo <b>elimina</b> a tiempo, el trabajo termina. Si no, vuelve a aparecer para otro intento.</p>
+
+  <h3>Simulador del ciclo de vida del mensaje</h3>
+  <div class="box">
+    <div class="sliders">
+      <label for="sVt"><span>Visibility timeout <b id="sVtV"></b></span><input type="range" id="sVt" min="10" max="120" step="5" value="30"></label>
+      <label for="sProc"><span>Tiempo de procesamiento <b id="sProcV"></b></span><input type="range" id="sProc" min="5" max="150" step="5" value="20"></label>
+      <label for="sMax"><span>maxReceiveCount (DLQ) <b id="sMaxV"></b></span><input type="range" id="sMax" min="1" max="5" value="3"></label>
+    </div>
+    <div class="tg"><span class="t">Consumidor</span><div class="seg" id="sMode"></div></div>
+    <div class="verdict" id="sVerdict"></div>
+    <div class="gantt" id="sGantt"></div>
+    <p class="hint">Banda clara = mensaje oculto (visibility timeout). Barra = un worker procesándolo. Naranja = trabajo duplicado. Rojo = el worker falló.</p>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Cola Standard</th><th>Cola FIFO</th></tr></thead>
+    <tbody>
+      <tr><td>Orden</td><td>Mejor esfuerzo (best effort)</td><td>Estricto, por <b>message group ID</b></td></tr>
+      <tr><td>Entrega</td><td>Al menos una vez (duplicados poco frecuentes)</td><td>Procesamiento exactamente una vez (deduplicación en 5 minutos)</td></tr>
+      <tr><td>Rendimiento</td><td>Casi ilimitado</td><td>300 msg/s por acción, 3,000 con batching; modo high-throughput para mucho más</td></tr>
+      <tr><td>Nombre</td><td>Cualquiera</td><td>Debe terminar en <code>.fifo</code></td></tr>
+      <tr><td>Deduplicación</td><td>Hacer que los consumidores sean idempotentes</td><td>Deduplication ID o deduplicación basada en contenido</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Paralelismo en FIFO: distintos message group ID se procesan en paralelo; un mismo grupo siempre mantiene el orden. Usa el ID de cliente o de pedido como group ID.</p>
+
+  <div class="cards">
+    <div class="c"><h3>Configuración</h3><ul><li><b>Visibility timeout</b>: predeterminado 30 s, hasta 12 h. Los workers pueden extenderlo con <code>ChangeMessageVisibility</code></li><li><b>Retención</b>: 1 min – 14 días (predeterminado 4 días)</li><li><b>Delay queue</b>: oculta mensajes nuevos hasta 15 min</li><li><b>Long polling</b>: espera hasta 20 s por mensajes; menos respuestas vacías y menor costo</li></ul></div>
+    <div class="c"><h3>Dead-Letter Queue (DLQ)</h3><p>Tras <code>maxReceiveCount</code> recepciones fallidas, el mensaje pasa a una DLQ para su inspección. Corrige el error y luego haz <b>redrive</b> de los mensajes de vuelta a la cola de origen. Una cola FIFO requiere una DLQ FIFO.</p></div>
+    <div class="c"><h3>Escalado de consumidores</h3><ul><li>Target tracking en ASG según <b>backlog por instancia</b></li><li>Event source mapping de Lambda: lotes (batches), escala con la profundidad de la cola y soporta partial batch responses</li></ul></div>
+    <div class="c"><h3>Seguridad y tamaño</h3><ul><li>Cifrado: SSE-SQS o KMS, HTTPS en tránsito</li><li>Access policy para emisores cross-account o temas SNS</li><li>Cargas grandes: guarda el cuerpo en S3 y envía un puntero (Extended Client Library)</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 SNS -->
+<section class="lesson" data-id="sns" data-name="SNS">
+  <div class="eyebrow">Lección 3 · 10 min</div>
+  <h2>SNS: un mensaje, muchos receptores</h2>
+  <p class="lede">Los publicadores envían a un <b>tema (topic)</b>. SNS envía una copia a cada suscriptor cuya <b>filter policy</b> coincida.</p>
+
+  <h3>Fan-out con filtros</h3>
+  <div class="box">
+    <div class="tg"><span class="t">Publicar un evento</span><div class="seg" id="nEv"></div></div>
+    <div class="evjson" id="nJson"></div>
+    <div class="subs" id="nSubs"></div>
+    <p class="say" id="nSay"></p>
+  </div>
+
+  <div class="cards">
+    <div class="c"><h3>Suscriptores</h3><p>SQS, Lambda, endpoints HTTP/S, correo electrónico, SMS, notificaciones push móviles, Data Firehose.</p></div>
+    <div class="c"><h3>Filter policies</h3><p>Filtran según los atributos del mensaje o el cuerpo del mensaje. Sin filtro, un suscriptor recibe todo.</p></div>
+    <div class="c"><h3>Temas FIFO</h3><p>Fan-out ordenado y deduplicado hacia colas SQS. Combínalo con SQS FIFO para mantener el orden de extremo a extremo.</p></div>
+    <div class="c"><h3>Fiabilidad</h3><p>Reintentos por protocolo y DLQ por suscripción. SNS no almacena mensajes para más tarde; añade suscriptores SQS para que los consumidores puedan ponerse al día.</p></div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>SQS</th><th>SNS</th></tr></thead>
+    <tbody>
+      <tr><td>Modelo</td><td>Pull (los consumidores hacen polling)</td><td>Push a suscriptores</td></tr>
+      <tr><td>Receptores por mensaje</td><td>Uno</td><td>Muchos</td></tr>
+      <tr><td>Persistencia</td><td>Hasta 14 días</td><td>Sin almacenamiento (entrega y reintenta)</td></tr>
+      <tr><td>Mejor respuesta cuando dice</td><td>"almacenar en búfer", "desacoplar workers", "procesar después"</td><td>"notificar", "fan-out", "enviar por email/SMS"</td></tr>
+    </tbody>
+  </table></div>
+  <div class="remember"><b>Fan-out SNS + SQS</b> es la respuesta clásica cuando un evento debe ser procesado por varios servicios de manera independiente y fiable: SNS genera las copias y SQS permite que cada servicio sea lento o esté fuera de línea sin perder mensajes.</div>
+</section>
+
+<!-- 4 EVENTBRIDGE -->
+<section class="lesson" data-id="eb" data-name="EventBridge">
+  <div class="eyebrow">Lección 4 · 12 min</div>
+  <h2>EventBridge: enruta eventos según su contenido</h2>
+  <p class="lede">Los eventos llegan a un <b>event bus</b>. Las <b>reglas</b> evalúan patrones de eventos y envían las coincidencias a los <b>destinos (targets)</b>.</p>
+
+  <h3>Evaluador de reglas</h3>
+  <div class="box">
+    <div class="tg"><span class="t">Evento entrante</span><div class="seg" id="eEv"></div></div>
+    <div class="evjson" id="eJson"></div>
+    <div class="subs" id="eRules"></div>
+  </div>
+
+  <div class="cards">
+    <div class="c"><header><h3>Event buses</h3></header><ul><li><b>Default</b>: eventos de servicios de AWS (cambio de estado de EC2, S3, CodePipeline, Health…)</li><li><b>Partner</b>: eventos de SaaS (Zendesk, Datadog, Shopify…)</li><li><b>Custom</b>: eventos de tus propias aplicaciones</li><li>Envía a buses en otras cuentas o Regions</li></ul></div>
+    <div class="c"><header><h3>Destinos (Targets)</h3></header><p>Lambda, SQS, SNS, Step Functions, Kinesis, Firehose, tareas de ECS, CodeBuild, SSM Automation, otro event bus y cualquier API HTTP (<b>API destinations</b>). Los input transformers modifican el formato del evento.</p></div>
+    <div class="c"><header><h3>Scheduler</h3></header><p>Programaciones cron, por frecuencia (rate) o únicas, con zonas horarias y reintentos, para millones de tareas programadas. Reemplaza "EC2 ejecutando cron".</p></div>
+    <div class="c"><header><h3>Pipes</h3></header><p>Punto a punto: origen (SQS, Kinesis, DynamoDB Streams, MSK, MQ) → filtrar → enriquecer → destino. Menos código de integración que con Lambda.</p></div>
+    <div class="c"><header><h3>Archive &amp; replay</h3></header><p>Conserva eventos y reprodúcelos más tarde, por ejemplo tras corregir un error en un consumidor.</p></div>
+    <div class="c"><header><h3>Schema registry</h3></header><p>Descubre las estructuras de los eventos y genera enlaces de código (code bindings).</p></div>
+  </div>
+  <div class="remember"><b>¿EventBridge o SNS?</b> Reaccionar a eventos de servicios de AWS o SaaS, enrutar por múltiples campos, programaciones y replay → <b>EventBridge</b>. Fan-out de muy alto rendimiento a muchos suscriptores, SMS, correo electrónico o push móvil → <b>SNS</b>.</div>
+</section>
+
+<!-- 5 STEP FUNCTIONS -->
+<section class="lesson" data-id="sfn" data-name="Step Functions">
+  <div class="eyebrow">Lección 5 · 12 min</div>
+  <h2>Step Functions: flujos de trabajo como máquinas de estados</h2>
+  <p class="lede">Defines los pasos; Step Functions los ejecuta, reintenta fallos, espera, ramifica y registra cada paso de cada ejecución.</p>
+
+  <h3>Flujo de trabajo de pedidos</h3>
+  <div class="box">
+    <div class="tg"><span class="t">Importe del pedido</span><div class="seg" id="wAmt"></div></div>
+    <div class="tg"><span class="t">Servicio de pagos</span><div class="seg" id="wPay"></div></div>
+    <div class="flow" id="wFlow"></div>
+    <div class="log" id="wLog"></div>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>Flujo Standard</th><th>Flujo Express</th></tr></thead>
+    <tbody>
+      <tr><td>Duración máxima</td><td>1 año</td><td>5 minutos</td></tr>
+      <tr><td>Ejecución</td><td>Exactamente una vez</td><td>Al menos una vez (asíncrono) / a lo sumo una vez (síncrono)</td></tr>
+      <tr><td>Historial</td><td>Historial visual completo en la consola</td><td>CloudWatch Logs</td></tr>
+      <tr><td>Precio</td><td>Por transición de estado</td><td>Por ejecución y duración</td></tr>
+      <tr><td>Uso ideal</td><td>Procesos de negocio largos y auditables, aprobación humana</td><td>Procesamiento de eventos corto y de alto volumen, IoT, streaming</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cards">
+    <div class="c"><h3>Tipos de estado</h3><p><b>Task</b> (ejecutar trabajo), <b>Choice</b> (ramificar), <b>Parallel</b>, <b>Map</b> (para cada elemento), <b>Wait</b>, <b>Pass</b>, <b>Succeed</b>, <b>Fail</b>. Retry y Catch en cualquier Task.</p></div>
+    <div class="c"><h3>Patrones de integración</h3><ul><li><b>Request-response</b>: llama y continúa</li><li><b>Run a job</b> (<code>.sync</code>): espera a que termine ECS, Glue o Batch</li><li><b>Wait for callback</b> (task token): pausa hasta que responda una persona o sistema</li></ul></div>
+    <div class="c"><h3>Integraciones con SDK</h3><p>Llama directamente a más de 200 servicios de AWS (DynamoDB, SNS, S3…) sin una Lambda intermedia. <b>Distributed Map</b> ejecuta miles de pasos en paralelo sobre objetos de S3.</p></div>
+  </div>
+</section>
+
+<!-- 6 APIS & MORE -->
+<section class="lesson" data-id="api" data-name="APIs, MQ y más">
+  <div class="eyebrow">Lección 6 · 10 min</div>
+  <h2>Puertas de entrada API y el resto de la caja de herramientas</h2>
+
+  <h3>API Gateway</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>REST API</th><th>HTTP API</th><th>WebSocket API</th></tr></thead>
+    <tbody>
+      <tr><td>Uso ideal</td><td>Funcionalidades completas</td><td>Proxies más baratos, rápidos y sencillos</td><td>Tiempo real bidireccional (chat, actualizaciones en vivo)</td></tr>
+      <tr><td>Caché</td><td class="y">Sí</td><td class="n">No</td><td>—</td></tr>
+      <tr><td>Usage plans / API keys</td><td class="y">Sí</td><td class="n">No</td><td>—</td></tr>
+      <tr><td>WAF</td><td class="y">Sí</td><td class="n">No</td><td>—</td></tr>
+      <tr><td>Autenticación</td><td>IAM, Cognito, Lambda authorizer</td><td>IAM, JWT (Cognito/OIDC), Lambda authorizer</td><td>IAM, Lambda authorizer</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cards">
+    <div class="c"><h3>Límites y protección</h3><ul><li>Throttling por cuenta: 10,000 solicitudes/s (ráfaga de 5,000) por Region de forma predeterminada</li><li>Throttling por cliente mediante usage plans</li><li>Timeout de integración de unos 29 s por defecto; los trabajos largos deben ser asíncronos</li></ul></div>
+    <div class="c"><h3>Tipos de endpoint</h3><p><b>Edge-optimized</b> (a través de CloudFront), <b>Regional</b> y <b>Private</b> (solo desde una VPC mediante Interface Endpoint).</p></div>
+    <div class="c"><h3>Integraciones directas</h3><p>API Gateway puede llamar directamente a SQS, Step Functions, DynamoDB o Kinesis, sin Lambda de por medio.</p></div>
+  </div>
+
+  <h3>El resto</h3>
+  <div class="cards">
+    <div class="c"><header><h3>AppSync</h3><span class="tag">GraphQL</span></header><p>APIs GraphQL gestionadas que combinan datos de DynamoDB, Lambda, RDS y HTTP. Suscripciones en tiempo real y sincronización offline para aplicaciones móviles.</p></div>
+    <div class="c"><header><h3>Amazon MQ</h3><span class="tag">bróker</span></header><p>ActiveMQ y RabbitMQ gestionados. Soporta MQTT, AMQP, STOMP, OpenWire y JMS. Para <b>migrar aplicaciones existentes</b> sin reescribirlas. Active/standby entre AZs. Menos escalable que SQS/SNS.</p></div>
+    <div class="c"><header><h3>AppFlow</h3><span class="tag">datos SaaS</span></header><p>Transferencia de datos sin código entre aplicaciones SaaS (Salesforce, SAP, Zendesk, Slack) y AWS (S3, Redshift), de forma programada o basada en eventos.</p></div>
+    <div class="c"><header><h3>Lambda asíncrona</h3><span class="tag">reintentos</span></header><p>Las invocaciones asíncronas reintentan dos veces. Envía resultados a <b>destinations</b> (en éxito o fallo: SQS, SNS, Lambda, EventBridge) o fallos a una DLQ.</p></div>
+    <div class="c"><header><h3>SES</h3><span class="tag">email</span></header><p>Envío y recepción de correo electrónico a escala: transaccional y marketing. El correo de SNS es solo para notificaciones simples.</p></div>
+    <div class="c"><header><h3>SWF</h3><span class="tag warn">heredado</span></header><p>Simple Workflow Service. Más antiguo; en el examen Step Functions es casi siempre la mejor respuesta, salvo mención de "señales externas" y código SWF existente.</p></div>
+  </div>
+</section>
+
+<!-- 7 GAME -->
+<section class="lesson" data-id="practice" data-name="Elige el servicio">
+  <div class="eyebrow">Lección 7 · juego</div>
+  <h2>Elige el servicio de integración</h2>
+  <p class="lede">16 escenarios.</p>
+  <div class="card" id="game"></div>
+</section>
+
+<!-- 8 QUIZ -->
+<section class="lesson" data-id="quiz" data-name="Test de examen">
+  <div class="eyebrow">Lección 8 · estilo examen</div>
+  <h2>Preguntas de integración estilo SAA</h2>
+  <p class="lede">20 preguntas al estilo del examen real.</p>
+  <div class="card" id="quizBox"></div>
+  <h3>Hoja de referencia: palabra clave → respuesta</h3>
+  <div class="cheat" id="cheat"></div>
+</section>
+
+<nav class="next" id="nextNav" aria-label="Navegación de lecciones"></nav>
+</main>
+
+<script>
+(function(){
+  const store={
+    get(k,d){try{const v=localStorage.getItem('intpb:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('intpb:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const seg=(el,opts,cur)=>{el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${o===cur}">${o}</button>`).join('')};
+  const onSeg=(el,fn)=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b.textContent)});
+
+  /* tabs */
+  const lessons=[...document.querySelectorAll('section.lesson')];
+  const rail=$('#rail');let seen=store.get('seen',[]);
+  lessons.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button type="button" role="tab" data-id="${s.dataset.id}"><span class="n">${i+1}</span>${s.dataset.name}</button>`;rail.appendChild(li)});
+  function show(id,scroll){
+    const idx=Math.max(0,lessons.findIndex(s=>s.dataset.id===id));
+    lessons.forEach((s,i)=>s.hidden=i!==idx);
+    const cur=lessons[idx].dataset.id;
+    if(!seen.includes(cur)){seen.push(cur);store.set('seen',seen)}
+    rail.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id===cur);b.classList.toggle('seen',seen.includes(b.dataset.id)&&b.dataset.id!==cur)});
+    const btn=rail.querySelector(`[data-id="${cur}"]`);btn&&btn.scrollIntoView({inline:'center',block:'nearest'});
+    const prev=lessons[idx-1],next=lessons[idx+1];
+    $('#nextNav').innerHTML=(prev?`<button class="btn" data-go="${prev.dataset.id}">← ${prev.dataset.name}</button>`:'<span></span>')+(next?`<button class="btn primary" data-go="${next.dataset.id}">Siguiente: ${next.dataset.name} →</button>`:'');
+    store.set('tab',cur);try{history.replaceState(null,'','#'+cur)}catch(e){}
+    if(scroll)window.scrollTo({top:0});
+  }
+  rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id,true)});
+  $('#nextNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,true)});
+  const h=(location.hash||'').slice(1);
+  show(lessons.some(s=>s.dataset.id===h)?h:store.get('tab','map'));
+
+  /* 1 map picker */
+  const MP=[
+    ['Absorber una ráfaga de 10,000 trabajos de imágenes para una flota de workers','q','SQS. Los workers extraen mensajes a su propio ritmo.'],
+    ['Enviar un SMS al cliente y un correo al equipo cuando se envía un pedido','ps','SNS: una publicación, suscriptores de SMS y correo electrónico.'],
+    ['Ejecutar una función Lambda cada vez que se detiene una instancia EC2','bus','Regla de EventBridge sobre el evento de cambio de estado de EC2.'],
+    ['Cobrar tarjeta, reservar inventario y enviar, con reintentos y aprobación humana','orch','Step Functions.'],
+    ['Varias aplicaciones leen el mismo clickstream y reproducen la semana pasada','stream','Kinesis Data Streams.'],
+    ['Una app móvil necesita un único endpoint GraphQL con actualizaciones en tiempo real','api','AppSync.'],
+    ['Migrar una aplicación on-premises que usa AMQP y JMS','mq','Amazon MQ.']
+  ];
+  $('#mPicks').innerHTML=MP.map((p,i)=>`<button type="button" class="chip" data-i="${i}">${p[0]}</button>`).join('');
+  function mpick(i){$('#mPicks').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));document.querySelectorAll('#mapT tbody tr').forEach(r=>r.classList.toggle('hi',r.dataset.o===MP[i][1]));$('#mSay').innerHTML='<b>Respuesta:</b> '+MP[i][2]}
+  $('#mPicks').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)mpick(+b.dataset.i)});mpick(0);
+
+  /* 2 SQS sim */
+  let sMode='Tiene éxito';
+  function sqs(){
+    seg($('#sMode'),['Tiene éxito','Falla cada vez'],sMode);
+    const vt=+$('#sVt').value,pr=+$('#sProc').value,mx=+$('#sMax').value;
+    $('#sVtV').textContent=vt+' s';$('#sProcV').textContent=pr+' s';$('#sMaxV').textContent=mx;
+    const rows=[];let dlq=null,del=null,kind,why;
+    if(sMode==='Tiene éxito'){
+      const k=Math.ceil(pr/vt);
+      const n=Math.min(k,mx);
+      for(let i=0;i<n;i++)rows.push({s:i*vt,p:pr,dup:i>0});
+      if(k>mx){dlq=mx*vt;kind='down';why=`El procesamiento (${pr} s) dura más que el visibility timeout (${vt} s). El mensaje siguió reapareciendo, se trabajó en él ${n} veces y luego pasó a la DLQ. Sube el timeout por encima del tiempo de procesamiento.`}
+      else if(k>1){del=pr;kind='warn';why=`El mensaje volvió a ser visible a los ${vt} s mientras el worker 1 seguía ocupado, así que ${k} workers lo procesaron. Trabajo duplicado. Ajusta el visibility timeout por encima de ${pr} s o extiéndelo con ChangeMessageVisibility.`}
+      else{del=pr;kind='ok';why=`Procesado una vez y eliminado a los ${pr} s, antes de que venciera el timeout de ${vt} s.`}
+    } else {
+      for(let i=0;i<mx;i++)rows.push({s:i*vt,p:Math.max(2,Math.min(pr,vt)*0.5),crash:true});
+      dlq=mx*vt;kind='down';why=`Cada worker falló, el mensaje reapareció tras ${vt} s y después de ${mx} recepciones pasó a la Dead-Letter Queue. No se pierde nada: inspecciónalo, corrige el error y haz redrive.`;
+    }
+    const T=Math.max(...rows.map(r=>Math.max(r.s+r.p,r.s+vt)),dlq||0)*1.08+2;
+    const X=t=>(t/T*100).toFixed(2)+'%';
+    let html=rows.map((r,i)=>`<div class="grow"><span class="gl">Recepción #${i+1}${r.dup?' (duplicado)':''}</span><div class="track"><div class="vis" style="left:${X(r.s)};width:${X(Math.min(vt,T-r.s))}"></div><div class="proc${r.dup?' dup':''}${r.crash?' crash':''}" style="left:${X(r.s)};width:${X(r.p)}"></div>${r.crash?`<span class="mk x" style="left:${X(r.s+r.p)}">✕</span>`:''}${i===0&&del!==null?`<span class="mk del" style="left:${X(del)}">✓ eliminar</span>`:''}</div></div>`).join('');
+    if(dlq!==null)html+=`<div class="grow"><span class="gl">Dead-Letter Queue</span><div class="track"><span class="mk dlq" style="left:${X(dlq)}">→ DLQ</span></div></div>`;
+    const step=T>200?50:T>80?20:10;let ax='';for(let t=0;t<T;t+=step)ax+=`<span style="left:${X(t)}">${t}s</span>`;
+    html+=`<div class="grow"><span></span><div class="gaxis">${ax}</div></div>`;
+    $('#sGantt').innerHTML=html;
+    const v=$('#sVerdict');v.className='verdict '+kind;
+    v.innerHTML=`<span class="big">${{ok:'PROCESADO UNA VEZ',warn:'DUPLICADOS',down:'ENVIADO A DLQ'}[kind]}</span><span class="why">${why}</span>`;
+  }
+  ['#sVt','#sProc','#sMax'].forEach(id=>$(id).addEventListener('input',sqs));
+  onSeg($('#sMode'),t=>{sMode=t;sqs()});sqs();
+
+  /* 3 SNS filters */
+  const NE={
+    'Pedido realizado, Italia, €120':{type:'order_placed',country:'IT',amount:120},
+    'Pedido realizado, EE. UU., €2,500':{type:'order_placed',country:'US',amount:2500},
+    'Pedido cancelado, Italia':{type:'order_cancelled',country:'IT',amount:80},
+    'Pago fallido, Alemania':{type:'payment_failed',country:'DE',amount:40}
+  };
+  const NS=[
+    {n:'Cola de facturación',p:'SQS',f:'{"type": ["order_placed"]}',m:e=>e.type==='order_placed'},
+    {n:'Control de fraude',p:'Lambda',f:'{"amount": [{"numeric": [">=", 1000]}]}',m:e=>e.amount>=1000},
+    {n:'Cola de almacén UE',p:'SQS',f:'{"type": ["order_placed"],\n "country": ["IT","DE","FR"]}',m:e=>e.type==='order_placed'&&['IT','DE','FR'].includes(e.country)},
+    {n:'Equipo de soporte',p:'Email',f:'{"type": ["order_cancelled",\n          "payment_failed"]}',m:e=>['order_cancelled','payment_failed'].includes(e.type)},
+    {n:'Analítica',p:'Firehose → S3',f:'sin filtro (recibe todo)',m:()=>true}
+  ];
+  let ne=Object.keys(NE)[0];
+  function sns(){
+    seg($('#nEv'),Object.keys(NE),ne);const e=NE[ne];
+    $('#nJson').textContent=`Publish to topic "orders"\nattributes: ${JSON.stringify(e)}`;
+    let c=0;$('#nSubs').innerHTML=NS.map(s=>{const y=s.m(e);if(y)c++;return `<div class="sub ${y?'yes':'no'}"><div class="hd"><b>${s.n}</b><span class="pill">${y?'ENTREGADO':'FILTRADO'}</span></div><span class="hint">${s.p}</span><code>${esc(s.f)}</code></div>`}).join('');
+    $('#nSay').innerHTML=`<b>${c} de ${NS.length} suscriptores</b> recibieron una copia. El publicador no sabe ni le importa quiénes son; añade un nuevo suscriptor sin modificar el publicador.`;
+  }
+  onSeg($('#nEv'),t=>{ne=t;sns()});sns();
+
+  /* 4 EventBridge */
+  const EE={
+    'EC2 detenida':{source:'aws.ec2','detail-type':'EC2 Instance State-change Notification',detail:{'instance-id':'i-0abc','state':'stopped'}},
+    'EC2 en ejecución':{source:'aws.ec2','detail-type':'EC2 Instance State-change Notification',detail:{'instance-id':'i-0abc','state':'running'}},
+    'Carga en S3':{source:'aws.s3','detail-type':'Object Created',detail:{bucket:{name:'uploads'},object:{key:'cat.jpg'}}},
+    'Ticket de Zendesk':{source:'aws.partner/zendesk.com/123/default','detail-type':'Ticket Created',detail:{priority:'high'}},
+    'Pedido de app':{source:'com.shop.orders','detail-type':'OrderPlaced',detail:{total:59}}
+  };
+  const ER=[
+    {n:'Alertar a operaciones por instancias detenidas',t:'→ Tema SNS',p:'{"source": ["aws.ec2"],\n "detail": {"state": ["stopped","terminated"]}}',m:e=>e.source==='aws.ec2'&&['stopped','terminated'].includes(e.detail.state)},
+    {n:'Pipeline de imágenes',t:'→ Step Functions',p:'{"source": ["aws.s3"],\n "detail-type": ["Object Created"],\n "detail": {"bucket": {"name": ["uploads"]}}}',m:e=>e.source==='aws.s3'&&e['detail-type']==='Object Created'&&e.detail.bucket&&e.detail.bucket.name==='uploads'},
+    {n:'Sincronizar tickets SaaS',t:'→ Lambda',p:'{"source": [{"prefix": "aws.partner/"}]}',m:e=>e.source.startsWith('aws.partner/')},
+    {n:'Procesamiento de pedidos',t:'→ Cola SQS',p:'{"source": ["com.shop.orders"],\n "detail-type": ["OrderPlaced"]}',m:e=>e.source==='com.shop.orders'&&e['detail-type']==='OrderPlaced'},
+    {n:'Archivar todo',t:'→ Archive (replay posterior)',p:'{} en el archivo del bus',m:()=>true}
+  ];
+  let ee=Object.keys(EE)[0];
+  function eb(){
+    seg($('#eEv'),Object.keys(EE),ee);
+    $('#eJson').textContent=JSON.stringify(EE[ee],null,2);
+    $('#eRules').innerHTML=ER.map(r=>{const y=r.m(EE[ee]);return `<div class="sub ${y?'yes':'no'}"><div class="hd"><b>${r.n}</b><span class="pill">${y?'COINCIDE':'SIN COINCIDENCIA'}</span></div><span class="hint">${r.t}</span><code>${esc(r.p)}</code></div>`}).join('');
+  }
+  onSeg($('#eEv'),t=>{ee=t;eb()});eb();
+
+  /* 5 Step Functions */
+  let wa='€200',wp='Tiene éxito';
+  function wf(){
+    seg($('#wAmt'),['€200','€5,000'],wa);seg($('#wPay'),['Tiene éxito','Falla una vez','Falla siempre'],wp);
+    const big=wa==='€5,000',log=[];const S=[];
+    const add=(n,ty,st,lbl,par)=>S.push({n,ty,st,lbl,par});
+    add('Validar pedido','Task','done','hecho');log.push('Validar pedido → Lambda → OK');
+    add(`¿Importe mayor a €1,000?`,'Choice','done',big?'sí':'no');log.push(`Choice → importe ${wa} → ${big?'rama de aprobación':'omitir aprobación'}`);
+    add('Esperar aprobación del gerente','Task (token)',big?'done':'skip',big?'aprobado':'omitido');if(big)log.push('Aprobación → correo SNS con task token → en pausa… gerente pulsa Aprobar → reanuda');
+    let payOk=wp!=='Falla siempre';
+    add('Cobrar tarjeta','Task + Retry',wp==='Tiene éxito'?'done':wp==='Falla una vez'?'retry':'fail',wp==='Tiene éxito'?'hecho':wp==='Falla una vez'?'reintentado, OK':'falló ×3','par');
+    if(wp==='Falla una vez')log.push('Cobrar tarjeta → error → Retry tras 2 s de backoff → OK');
+    else if(wp==='Falla siempre')log.push('Cobrar tarjeta → error → reintento 1 → error → reintento 2 → error → Catch');
+    else log.push('Parallel: Cobrar tarjeta → OK');
+    add('Reservar stock','Task (DynamoDB)',payOk?'done':'done','hecho','par');log.push('Parallel: Reservar stock → DynamoDB UpdateItem (sin Lambda) → OK');
+    add('Enviar pedido','Task (.sync)',payOk?'done':'skip',payOk?'hecho':'omitido');if(payOk)log.push('Enviar pedido → tarea ECS (.sync) → espera hasta finalizar → OK');
+    add('Liberar stock y notificar','Manejador Catch',payOk?'skip':'done',payOk?'no necesario':'compensado');if(!payOk)log.push('Catch → liberar stock reservado, enviar correo al cliente');
+    add(payOk?'Notificar al cliente':'Pedido fallido',payOk?'Task (SNS)':'Fail',payOk?'done':'fail',payOk?'hecho':'FALLIDO');log.push(payOk?'Notificar al cliente → SNS → Succeed':'Estado Fail → ejecución FALLIDA (historial conservado para auditoría)');
+    $('#wFlow').innerHTML=S.map(s=>`<div class="fs ${s.st}${s.par?' par':''}"><span class="ty">${s.ty}</span><span>${s.n}</span><span class="stt">${s.lbl}</span></div>`).join('');
+    $('#wLog').innerHTML=log.map(l=>`<span>${esc(l)}</span>`).join('');
+  }
+  onSeg($('#wAmt'),t=>{wa=t;wf()});onSeg($('#wPay'),t=>{wp=t;wf()});wf();
+
+  /* 7 game */
+  const SVC=['SQS Standard','SQS FIFO','SNS','SNS + SQS fan-out','EventBridge rule','EventBridge Scheduler','EventBridge Pipes','Step Functions Standard','Step Functions Express','API Gateway','AppSync','Amazon MQ','AppFlow','Kinesis Data Streams','Lambda destinations','SES'];
+  const G=[
+    ['Una capa web debe entregar trabajos de codificación de video a una flota de workers que puede ser lenta.','SQS Standard','Almacena el trabajo en búfer para los workers.'],
+    ['Las operaciones bursátiles de cada cuenta deben procesarse en orden y sin duplicados.','SQS FIFO','Orden por grupo + deduplicación.'],
+    ['Enviar un SMS y un correo electrónico a los ingenieros de guardia cuando se dispara una alarma crítica.','SNS','Push a SMS/correo electrónico.'],
+    ['Un evento de pedido debe llegar a facturación, envíos y analítica, procesando cada uno a su propio ritmo.','SNS + SQS fan-out','Copias + búferes duraderos.'],
+    ['Invocar una remediación automáticamente cuando aparece un hallazgo de GuardDuty.','EventBridge rule','Eventos de servicios AWS → destinos.'],
+    ['Ejecutar una función Lambda de limpieza todas las noches a las 02:00 hora de Roma.','EventBridge Scheduler','Cron con zonas horarias.'],
+    ['Leer de una cola SQS, filtrar, enriquecer con una llamada API e iniciar un flujo de trabajo sin código de integración.','EventBridge Pipes','Origen → filtrar → enriquecer → destino.'],
+    ['La aprobación de un préstamo tarda hasta 2 semanas con revisión humana y debe conservar un historial de auditoría completo.','Step Functions Standard','Larga duración, exactamente una vez, historial completo.'],
+    ['Procesar 100,000 eventos IoT por segundo, cada uno en un flujo de trabajo corto de menos de un minuto.','Step Functions Express','Alto volumen, corta duración.'],
+    ['Exponer una REST API con usage plans y API keys para socios.','API Gateway','Funcionalidades de REST API.'],
+    ['Una aplicación móvil necesita una sola API GraphQL con suscripciones en tiempo real y sincronización offline.','AppSync','GraphQL gestionado.'],
+    ['Migrar una aplicación que utiliza JMS y AMQP sin cambios de código.','Amazon MQ','Protocolos estándar de bróker.'],
+    ['Copiar datos de Salesforce a S3 cada hora sin escribir código.','AppFlow','Transferencia de datos SaaS.'],
+    ['Varias aplicaciones deben leer el mismo flujo ordenado de eventos y reproducir los últimos 3 días.','Kinesis Data Streams','Stream, no cola.'],
+    ['Enviar el resultado de una invocación asíncrona de Lambda a una cola SQS en caso de fallo, sin escribir código.','Lambda destinations','Destino en caso de fallo (on-failure).'],
+    ['Enviar 1 millón de correos de marketing al mes con seguimiento de rebotes.','SES','Correo electrónico a escala.']
+  ];
+  let gi=store.get('gi',0),gr=store.get('gr',[]);const game=$('#game');
+  function drawGame(){
+    if(gi>=G.length){const ok=gr.filter(Boolean).length;
+      game.innerHTML=`<div class="top"><span>Finalizado</span><span>${ok} / ${G.length}</span></div><p class="scenario">${ok>=13?'Excelente. Sabes elegir el servicio de integración adecuado.':'Repasa las lecciones 1–6 y vuelve a jugar.'}</p><div class="choices"><button class="btn primary" id="gR">Jugar de nuevo</button></div>`;
+      $('#gR').onclick=()=>{gi=0;gr=[];store.set('gi',0);store.set('gr',[]);drawGame()};return}
+    const s=G[gi];
+    game.innerHTML=`<div class="top"><span>Escenario ${gi+1} de ${G.length}</span><span>Puntuación ${gr.filter(Boolean).length}</span></div>
+      <div class="dots">${G.map((_,i)=>`<i class="${i<gr.length?(gr[i]?'g':'b'):''}${i===gi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${s[0]}</p><div class="svc">${SVC.map(v=>`<button type="button">${v}</button>`).join('')}</div><div id="gFb"></div>`;
+    game.querySelectorAll('.svc button').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===s[1];gr[gi]=ok;store.set('gr',gr);
+      game.querySelectorAll('.svc button').forEach(x=>{x.disabled=true;if(x.textContent===s[1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      $('#gFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+s[1]}</b>${s[2]}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="gN">Siguiente →</button></div>`;
+      $('#gN').onclick=()=>{gi++;store.set('gi',gi);drawGame()};
+    });
+  }
+  drawGame();
+
+  /* 8 quiz */
+  const Q=[
+    {q:'El front-end de un comercio electrónico llama directamente al servicio de pedidos. Durante las rebajas, el servicio de pedidos se sobrecarga y se pierden pedidos. ¿Qué los desacopla con el MENOR esfuerzo?',o:['Añadir una cola SQS entre ambos','Añadir más instancias de front-end','Usar enrutamiento ponderado de Route 53','Usar una base de datos más grande'],c:0,e:'Una cola absorbe los picos; los workers procesan a su propio ritmo.'},
+    {q:'Los consumidores de SQS a veces procesan el mismo mensaje dos veces. El procesamiento tarda unos 60 segundos. La cola usa la configuración predeterminada.',o:['Habilitar long polling','Aumentar el visibility timeout por encima del tiempo de procesamiento','Crear una delay queue','Cambiar a SNS'],c:1,e:'El timeout predeterminado de 30 s expira durante un trabajo de 60 s, por lo que el mensaje reaparece.'},
+    {q:'Los mensajes que no pueden procesarse fallan continuamente y se reintentan indefinidamente, retrasando otros trabajos.',o:['Configurar una Dead-Letter Queue con un maxReceiveCount','Aumentar el periodo de retención','Usar una cola FIFO','Habilitar el cifrado del lado del servidor'],c:0,e:'Tras N recepciones, los mensajes se mueven a la DLQ.'},
+    {q:'Una aplicación hace polling a SQS constantemente y recibe muchas respuestas vacías, lo que aumenta el costo.',o:['Short polling','Long polling con WaitTimeSeconds hasta 20','Una delay queue','Un visibility timeout más largo'],c:1,e:'Long polling espera mensajes en lugar de devolver respuestas vacías de inmediato.'},
+    {q:'Las instrucciones de pago de cada cliente deben procesarse en orden y nunca dos veces, pero distintos clientes pueden procesarse en paralelo.',o:['SQS Standard con consumidores idempotentes','SQS FIFO con el ID del cliente como message group ID','Tema SNS estándar','Kinesis con un solo shard'],c:1,e:'FIFO ordena por grupo de mensajes; los grupos se ejecutan en paralelo.'},
+    {q:'Cada nuevo pedido debe ser procesado por tres servicios independientes. Cada servicio debe poder quedar fuera de línea sin perder pedidos.',o:['Una cola SQS compartida por los tres servicios','Un tema SNS con una cola SQS suscrita para cada servicio','Tres funciones Lambda llamándose entre sí','EventBridge Scheduler'],c:1,e:'Fan-out: SNS genera copias y SQS las almacena de forma duradera.'},
+    {q:'Solo los pedidos superiores a €1,000 deben llegar al suscriptor de control de fraude de un tema SNS.',o:['Un tema separado por cada importe','Una SNS subscription filter policy sobre el atributo amount','Una función Lambda que descarte los pedidos pequeños','Temporizadores de mensajes SQS'],c:1,e:'Las filter policies seleccionan mensajes por suscriptor.'},
+    {q:'Una función Lambda debe ejecutarse automáticamente cada vez que una instancia EC2 cambia al estado stopped.',o:['Suscripción de CloudWatch Logs','Regla de EventBridge que coincida con el evento de cambio de estado de EC2','Tema SNS suscrito a EC2','Cola SQS consultada por Lambda'],c:1,e:'Los eventos de servicios de AWS llegan al event bus predeterminado.'},
+    {q:'Una empresa desea recibir eventos de un socio SaaS (por ejemplo, Zendesk) y enrutarlos a destinos de AWS sin hacer polling.',o:['EventBridge partner event bus','Suscripción HTTP de SNS','Solo AppFlow','Polling con API Gateway'],c:0,e:'Las fuentes de eventos de socios entregan directamente en EventBridge.'},
+    {q:'Un trabajo nocturno debe iniciarse a la 01:00 en la zona horaria Europe/Rome, sin servidores.',o:['Cron en una instancia EC2','EventBridge Scheduler invocando Lambda o ECS','Delay queue de SQS','Estado Wait de Step Functions en bucle infinito'],c:1,e:'Scheduler soporta cron con zonas horarias.'},
+    {q:'Tras corregir un error en un consumidor de eventos, el equipo necesita reprocesar los eventos de los últimos 2 días.',o:['EventBridge archive and replay','Reintento de mensajes de SNS','Visibility timeout de SQS','CloudTrail Lake'],c:0,e:'Archiva los eventos y luego reprodúcelos en el bus.'},
+    {q:'Un proceso de pedidos tiene varios pasos, necesita reintentos con backoff, manejo de errores y puede esperar días por la aprobación de un gerente.',o:['Funciones Lambda encadenadas','Flujo Standard de Step Functions con un task token para la aprobación','SQS FIFO','Flujo Express de Step Functions'],c:1,e:'Standard dura hasta 1 año; el patrón callback espera la aprobación.'},
+    {q:'Una empresa procesa millones de eventos de corta duración por hora mediante un flujo de varios pasos que finaliza en segundos.',o:['Step Functions Standard','Step Functions Express','AWS SWF','Amazon MQ'],c:1,e:'Express: alto volumen, hasta 5 minutos y menor costo por ejecución.'},
+    {q:'Un paso de un flujo de trabajo debe iniciar una tarea de ECS y esperar hasta que termine antes de continuar.',o:['Integración request-response','Integración Run a job (.sync)','Wait for callback','Un estado Pass'],c:1,e:'.sync espera a que finalice el trabajo.'},
+    {q:'Una REST API debe almacenar respuestas en caché, aplicar cuotas por cliente con API keys y estar protegida por AWS WAF.',o:['API Gateway HTTP API','API Gateway REST API','Application Load Balancer','AppSync'],c:1,e:'El caché, los usage plans y WAF son características de REST API.'},
+    {q:'Los clientes necesitan enviar solicitudes que tardan 10 minutos en procesarse. API Gateway agota el tiempo de espera.',o:['Aumentar la memoria de Lambda','Hacerlo asíncrono: API Gateway coloca la solicitud en SQS (o inicia Step Functions) y responde de inmediato','Usar una WebSocket API para el procesamiento','Usar un endpoint edge-optimized'],c:1,e:'El trabajo largo va de forma asíncrona; el cliente consulta el estado después.'},
+    {q:'Una empresa migra una aplicación on-premises que usa ActiveMQ con JMS y quiere cambios mínimos en el código.',o:['Amazon SQS','Amazon MQ','Amazon SNS','Kinesis Data Streams'],c:1,e:'Amazon MQ soporta los protocolos existentes.'},
+    {q:'Una aplicación móvil necesita una sola API que combine datos de DynamoDB y un servicio REST, con actualizaciones en tiempo real para los clientes.',o:['API Gateway REST API','AWS AppSync','Amazon MQ','SNS mobile push'],c:1,e:'GraphQL con suscripciones = AppSync.'},
+    {q:'Los datos de ventas deben copiarse de Salesforce a S3 todos los días sin escribir código.',o:['AWS Glue crawler','Amazon AppFlow','AWS DataSync','EventBridge Pipes'],c:1,e:'AppFlow mueve datos de SaaS hacia AWS.'},
+    {q:'Las invocaciones asíncronas fallidas de Lambda deben capturarse con los detalles del error para procesarlas más tarde.',o:['Configurar un on-failure destination (SQS, SNS, EventBridge o Lambda)','Aumentar el timeout','Usar reserved concurrency','Habilitar X-Ray'],c:0,e:'Destinations capturan el resultado y el contexto del error tras los 2 reintentos.'}
+  ];
+  let qi=store.get('qi',0),qr=store.get('qr',[]);const qb=$('#quizBox');
+  function drawQuiz(){
+    if(qi>=Q.length){const ok=qr.filter(Boolean).length,pct=Math.round(ok/Q.length*100);
+      qb.innerHTML=`<div class="top"><span>Completado</span><span>${ok} / ${Q.length} · ${pct}%</span></div><p class="scenario">${pct>=80?'Listo para el examen en integración.':pct>=65?'Cerca. Apunta al 75–80%. Repasa los fallos.':'Repasa las lecciones y vuelve a intentarlo.'}</p><div class="dots">${qr.map(r=>`<i class="${r?'g':'b'}"></i>`).join('')}</div><div class="choices"><button class="btn primary" id="qR">Repetir test</button></div>`;
+      $('#qR').onclick=()=>{qi=0;qr=[];store.set('qi',0);store.set('qr',[]);drawQuiz()};return}
+    const s0=Q[qi],n=s0.o.length,rot=(qi*3)%n,s={q:s0.q,e:s0.e,o:s0.o.map((_,j)=>s0.o[(j+rot)%n]),c:(s0.c-rot+n)%n};
+    qb.innerHTML=`<div class="top"><span>Pregunta ${qi+1} de ${Q.length}</span><span>Puntuación ${qr.filter(Boolean).length}</span></div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<qr.length?(qr[i]?'g':'b'):''}${i===qi?' c':''}"></i>`).join('')}</div>
+      <p class="scenario">${esc(s.q)}</p>
+      <div class="opts">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qFb"></div>`;
+    qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ok=i===s.c;qr[qi]=ok;store.set('qr',qr);
+      qb.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===s.c)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+      $('#qFb').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><b>${ok?'Correcto':'Respuesta: '+'ABCD'[s.c]}</b>${esc(s.e)}</div><div class="choices" style="margin-top:10px"><button class="btn primary" id="qN">${qi+1<Q.length?'Siguiente pregunta →':'Ver resultado'}</button></div>`;
+      $('#qN').onclick=()=>{qi++;store.set('qi',qi);drawQuiz()};
+    });
+  }
+  drawQuiz();
+
+  /* cheat */
+  const C=[
+    ['Desacoplar, absorber picos','SQS'],['Procesamiento duplicado','Visibility timeout > tiempo de procesamiento'],['Mensajes envenenados (poison messages)','Dead-Letter Queue (luego redrive)'],['Costo por recepciones vacías','Long polling (20 s)'],['Posponer la entrega','Delay queue (≤ 15 min)'],['Orden + sin duplicados','SQS FIFO'],['Paralelo pero ordenado por cliente','FIFO message group ID'],['Cargas grandes','S3 + Extended Client Library'],['Escalar workers según la cola','Backlog por instancia'],
+    ['Notificar por email / SMS / push','SNS'],['Un evento, varios servicios, duradero','SNS + SQS fan-out'],['Enviar solo algunos mensajes a un suscriptor','SNS filter policy'],
+    ['Reaccionar a eventos de servicios AWS','EventBridge rule'],['Eventos SaaS hacia AWS','EventBridge partner bus'],['Cron sin servidores','EventBridge Scheduler'],['Origen → filtrar → enriquecer → destino','EventBridge Pipes'],['Reprocesar eventos pasados','EventBridge archive & replay'],['Llamar a APIs HTTP externas desde reglas','API destinations'],
+    ['Flujo multipaso, reintentos, auditoría','Step Functions Standard'],['Flujos cortos de alto volumen','Step Functions Express'],['Esperar aprobación humana','Task token (callback)'],['Esperar trabajo de ECS / Glue','Integración .sync'],['Fan-out sobre objetos de S3','Distributed Map'],
+    ['REST con caché, API keys y WAF','API Gateway REST API'],['Proxy HTTP simple y económico','API Gateway HTTP API'],['Tiempo real bidireccional','WebSocket API'],['GraphQL + sincronización offline','AppSync'],['JMS / AMQP / MQTT existente','Amazon MQ'],['Datos SaaS a S3 sin código','AppFlow'],['Capturar fallos asíncronos de Lambda','Lambda destinations'],['Correo electrónico masivo','SES']
+  ];
+  $('#cheat').innerHTML=C.map(c=>`<div><span>${c[0]}</span><span>${c[1]}</span></div>`).join('');
+})();
+</script>
+
+</body></html>
