@@ -3,12 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, ExternalLink, Gamepad2 } from 'lucide-react';
 import { PLAYBOOKS, PLAYBOOK_DOMAINS, getPlaybookProgress } from '../data/playbooksMeta';
 import { useTheme } from '../context/ThemeContext';
+import { useCloudProgressVersion } from '../utils/cloudSync';
 
 export function PlaybooksPage() {
   const { playbookId } = useParams<{ playbookId?: string }>();
   const navigate = useNavigate();
   const { theme } = useTheme();
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  useCloudProgressVersion();
 
   const activePb = playbookId ? PLAYBOOKS.find((p) => p.id === playbookId) : undefined;
 

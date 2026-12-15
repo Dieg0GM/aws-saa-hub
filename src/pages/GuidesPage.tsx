@@ -12,6 +12,7 @@ import {
 import { GUIDES, GUIDE_CATEGORIES, getGuideById } from '../data/guidesIndex';
 import { normalizeText } from '../data/searchIndex';
 import { MarkdownRenderer, extractHeadings } from '../components/MarkdownRenderer';
+import { notifyProgressChanged, useCloudProgressVersion } from '../utils/cloudSync';
 
 const READ_KEY = 'aws-saa-hub-read-guides';
 
@@ -30,6 +31,13 @@ export function GuidesPage() {
   const navigate = useNavigate();
   const [filterText, setFilterText] = useState('');
   const [readIds, setReadIds] = useState<Set<string>>(() => loadReadSet());
+  const cloudVersion = useCloudProgressVersion();
+
+  useEffect(() => {
+    if (cloudVersion > 0) {
+      setReadIds(loadReadSet());
+    }
+  }, [cloudVersion]);
 
   const activeGuide = guideId ? getGuideById(guideId) : undefined;
   const activeIdx = activeGuide ? GUIDES.findIndex((g) => g.id === activeGuide.id) : -1;
@@ -55,6 +63,7 @@ export function GuidesPage() {
       } catch {
         // ignore
       }
+      notifyProgressChanged();
       return next;
     });
   }

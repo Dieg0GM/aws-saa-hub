@@ -15,6 +15,7 @@ import { GUIDES } from '../data/guidesIndex';
 import { QUESTIONS } from '../data/questions';
 import { PLAYBOOKS, getPlaybookProgress } from '../data/playbooksMeta';
 import { DIAGRAM_MODULES } from '../data/diagramsIndex';
+import { getLastVisitedRoute, useCloudProgressVersion } from '../utils/cloudSync';
 
 const DOMAINS = [
   { name: 'Dominio 1 — Diseñar arquitecturas seguras', pct: 30, color: 'bg-amber-500' },
@@ -74,7 +75,9 @@ function getLocalProgress() {
 }
 
 export function HomePage() {
+  useCloudProgressVersion();
   const stats = getLocalProgress();
+  const lastRoute = getLastVisitedRoute();
   const totalDiagrams = DIAGRAM_MODULES.reduce((acc, d) => acc + d.diagramCount, 0);
 
   return (
@@ -100,6 +103,15 @@ export function HomePage() {
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
+            {lastRoute && lastRoute !== '/' && (
+              <Link
+                to={lastRoute}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors shadow-sm"
+              >
+                <ArrowRight className="w-4 h-4" />
+                Continuar donde lo dejaste
+              </Link>
+            )}
             <Link
               to="/guias/06-vpc"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors shadow-sm"

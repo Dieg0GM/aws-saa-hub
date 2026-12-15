@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import {
   Home,
   BookOpen,
@@ -11,6 +11,8 @@ import {
   Menu,
   X,
   Cloud,
+  CloudOff,
+  Loader2,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { GlobalSearch } from './GlobalSearch';
@@ -18,6 +20,12 @@ import { GUIDES } from '../data/guidesIndex';
 import { QUESTIONS } from '../data/questions';
 import { PLAYBOOKS } from '../data/playbooksMeta';
 import { DIAGRAM_MODULES } from '../data/diagramsIndex';
+import {
+  initCloudSync,
+  pullProgressFromCloud,
+  saveLastVisitedRoute,
+  useCloudSyncStatus,
+} from '../utils/cloudSync';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Inicio', icon: Home, badge: null, end: true },
@@ -30,6 +38,50 @@ const NAV_ITEMS = [
 export function Layout() {
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const syncStatus = useCloudSyncStatus();
+  const location = useLocation();
+  const prevRouteRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    initCloudSync();
+  }, []);
+
+  useEffect(() => {
+    const currentRoute = location.pathname + location.search;
+    if (prevRouteRef.current === null) {
+      prevRouteRef.current = currentRoute;
+      return;
+    }
+    if (prevRouteRef.current !== currentRoute) {
+      prevRouteRef.current = currentRoute;
+      saveLastVisitedRoute(currentRoute);
+    }
+  }, [location.pathname, location.search]);
+
+  const syncMeta =
+    syncStatus === 'saving'
+      ? {
+          label: 'Guardando...',
+          title: 'Guardando progreso en la nube...',
+          className:
+            'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
+          icon: <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />,
+        }
+      : syncStatus === 'offline'
+      ? {
+          label: 'Sin conexión',
+          title: 'Sin conexión con la nube. Haz clic para reintentar.',
+          className:
+            'border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-amber-500/50',
+          icon: <CloudOff className="w-3.5 h-3.5 shrink-0" />,
+        }
+      : {
+          label: 'Sincronizado',
+          title: 'Progreso sincronizado en la nube',
+          className:
+            'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+          icon: <Cloud className="w-3.5 h-3.5 shrink-0" />,
+        };
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
@@ -62,6 +114,23 @@ export function Layout() {
           <div className="flex-1 flex justify-center px-1 sm:px-4">
             <GlobalSearch />
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (syncStatus === 'offline') {
+                void pullProgressFromCloud();
+              }
+            }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-colors shrink-0 ${
+              syncStatus === 'offline' ? 'cursor-pointer' : 'cursor-default'
+            } ${syncMeta.className}`}
+            title={syncMeta.title}
+            aria-label={syncMeta.label}
+          >
+            {syncMeta.icon}
+            <span className="hidden sm:inline">{syncMeta.label}</span>
+          </button>
 
           <button
             type="button"

@@ -7,7 +7,7 @@
       "destination": "/playbooks/$1"
     },
     {
-      "source": "/((?!assets/|playbooks/|.*\\..*).*)",
+      "source": "/((?!api/|assets/|playbooks/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]

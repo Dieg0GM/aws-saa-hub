@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { QUESTIONS, QUESTION_MODULES } from '../data/questions';
 import type { Question } from '../types';
+import { notifyProgressChanged, useCloudProgressVersion } from '../utils/cloudSync';
 
 const PASS_RATE = 0.72;
 const KEY_HIST = 'saa-c03-history-v1';
@@ -88,6 +89,7 @@ const store = {
   set(k: string, v: unknown) {
     try {
       localStorage.setItem(k, JSON.stringify(v));
+      notifyProgressChanged();
     } catch {
       // ignore
     }
@@ -95,6 +97,7 @@ const store = {
   del(k: string) {
     try {
       localStorage.removeItem(k);
+      notifyProgressChanged();
     } catch {
       // ignore
     }
@@ -212,6 +215,13 @@ export function SimulatorPage() {
   const [resultFilter, setResultFilter] = useState<'all' | 'wrong' | 'flag'>('all');
   const [refreshTick, setRefreshTick] = useState(0);
   const [selectedWeakModules, setSelectedWeakModules] = useState<string[]>([]);
+  const cloudVersion = useCloudProgressVersion();
+
+  useEffect(() => {
+    if (cloudVersion > 0) {
+      setRefreshTick((t) => t + 1);
+    }
+  }, [cloudVersion]);
 
   const history = useMemo(() => store.get<AttemptRecord[]>(KEY_HIST, []), [refreshTick]);
   const draft = useMemo(() => store.get<ExamSession | null>(KEY_DRAFT, null), [refreshTick]);
