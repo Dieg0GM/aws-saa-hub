@@ -34,6 +34,7 @@ export const TRANSLATIONS = {
       passingScore: 'Passing score',
       creditsPrefix: 'Based on the open-source projects by',
       creditsAnd: 'and',
+      creditsLink: 'Credits & licenses',
       disclaimer: 'Not affiliated with or endorsed by Amazon Web Services.',
     },
     search: {
@@ -118,7 +119,7 @@ export const TRANSLATIONS = {
       guideLabel: 'Guide',
     },
     guides: {
-      eyebrow: 'SAA-C03 Topic Guides · RonitSachdev',
+      eyebrow: 'SAA-C03 Topic Guides',
       title: (n: number) => `Quick Guides (${n})`,
       subtitle:
         'Direct explanations with real-world analogies, common exam traps, question patterns, and pocket cards ordered by exam weight.',
@@ -299,7 +300,7 @@ export const TRANSLATIONS = {
       } as Record<string, { title: string; summary: string }>,
     },
     playbooks: {
-      eyebrow: 'Labs & Calculators · ChathurangaVKD',
+      eyebrow: 'Labs & Calculators',
       title: (n: number) => `Interactive Playbooks (${n})`,
       subtitle:
         'Bite-sized lessons, interactive simulators, a 16-scenario game, exam-style quizzes, and cheat sheets by topic. Your progress syncs automatically.',
@@ -352,7 +353,7 @@ export const TRANSLATIONS = {
       } as Record<string, string>,
     },
     diagrams: {
-      eyebrow: 'Visual Architecture · ChathurangaVKD',
+      eyebrow: 'Visual Architecture',
       title: (total: number) => `Architecture Diagrams (${total} Mermaid diagrams)`,
       subtitle: (modules: number) =>
         `All ${modules} visual diagram modules rendered directly in Mermaid. Click any diagram to expand it or inspect its source code.`,
@@ -399,7 +400,7 @@ export const TRANSLATIONS = {
       } as Record<string, string>,
     },
     simulator: {
-      eyebrow: 'SAA-C03 Exam Simulator · ChathurangaVKD',
+      eyebrow: 'SAA-C03 Exam Simulator',
       title: (n: number) => `Practice Bank (${n} questions)`,
       subtitle: (mods: number) =>
         `Organized across ${mods} topic modules. Take timed 65-question mock exams or practice by module with instant feedback and detailed explanations.`,
@@ -554,6 +555,7 @@ export const TRANSLATIONS = {
       passingScore: 'Aprobación',
       creditsPrefix: 'Basado en los proyectos abiertos de',
       creditsAnd: 'y',
+      creditsLink: 'Créditos y licencias',
       disclaimer: 'No afiliado ni respaldado por Amazon Web Services.',
     },
     search: {
@@ -638,7 +640,7 @@ export const TRANSLATIONS = {
       guideLabel: 'Guía',
     },
     guides: {
-      eyebrow: 'Guías Temáticas SAA-C03 · RonitSachdev',
+      eyebrow: 'Guías Temáticas SAA-C03',
       title: (n: number) => `Guías Rápidas (${n})`,
       subtitle:
         'Explicaciones directas con analogías del mundo real, trampas frecuentes del examen, patrones de preguntas y tarjetas de bolsillo ordenadas por peso en el examen.',
@@ -666,7 +668,7 @@ export const TRANSLATIONS = {
       meta: {} as Record<string, { title: string; summary: string }>,
     },
     playbooks: {
-      eyebrow: 'Laboratorios y Calculadoras · ChathurangaVKD',
+      eyebrow: 'Laboratorios y Calculadoras',
       title: (n: number) => `Playbooks Interactivos (${n})`,
       subtitle:
         'Lecciones breves, simuladores interactivos, juego de 16 escenarios, quiz estilo examen y hoja de referencia por tema. Tu progreso se sincroniza automáticamente.',
@@ -693,7 +695,7 @@ export const TRANSLATIONS = {
       descriptions: {} as Record<string, string>,
     },
     diagrams: {
-      eyebrow: 'Arquitectura Visual · ChathurangaVKD',
+      eyebrow: 'Arquitectura Visual',
       title: (total: number) => `Diagramas de Arquitectura (${total} diagramas Mermaid)`,
       subtitle: (modules: number) =>
         `Los ${modules} módulos de diagramas visuales renderizados directamente en Mermaid. Haz clic en cualquier diagrama para ampliarlo o inspeccionar su código fuente.`,
@@ -722,7 +724,7 @@ export const TRANSLATIONS = {
       descriptions: {} as Record<string, string>,
     },
     simulator: {
-      eyebrow: 'Simulador de Examen SAA-C03 · ChathurangaVKD',
+      eyebrow: 'Simulador de Examen SAA-C03',
       title: (n: number) => `Banco de Práctica (${n} preguntas)`,
       subtitle: (mods: number) =>
         `Distribuidas en ${mods} módulos temáticos. Realiza simulacros cronometrados de 65 preguntas o practica por módulo con retroalimentación inmediata y explicaciones detalladas.`,
