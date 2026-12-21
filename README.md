@@ -2,7 +2,7 @@
 
 # AWS SAA-C03 Hub
 
-**An interactive, Spanish-language learning platform for AWS Solutions Architect – Associate preparation.**
+**An interactive learning platform with English and Spanish interfaces for AWS Solutions Architect – Associate preparation.**
 
 [![React](https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react&logoColor=white)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](package.json)
@@ -11,6 +11,8 @@
 [![Mermaid](https://img.shields.io/badge/Mermaid-Architecture-FF3670?style=flat-square&logo=mermaid&logoColor=white)](src/data/diagrams)
 [![Redis](https://img.shields.io/badge/Upstash-Redis-00A86B?style=flat-square&logo=redis&logoColor=white)](api/progress.ts)
 [![Vercel](https://img.shields.io/badge/Vercel-Configured-18181B?style=flat-square&logo=vercel&logoColor=white)](vercel.json)
+
+[![Live application](https://img.shields.io/badge/Live%20application-Open%20AWS%20SAA%20Hub-FF9900?style=for-the-badge&logo=vercel&logoColor=white)](https://aws-saa-hub-delta.vercel.app/)
 
 [Learning experience](#learning-experience) · [Exam simulator](#exam-simulator) · [Engineering architecture](#engineering-architecture) · [Run locally](#run-locally)
 
@@ -66,7 +68,7 @@ flowchart LR
 | Interactive playbooks | Experiment with calculators, scenario games, quizzes and reference sheets | `/playbooks` |
 | Diagram library | Navigate visual AWS architecture patterns and inspect Mermaid source | `/diagramas` |
 
-Responsive navigation, global search and light/dark themes connect the learning areas. Progress persists in the browser and can synchronize through a configured personal cloud backend.
+Responsive navigation, global search, light/dark themes and an English/Spanish language switcher connect the learning areas. English is the default for new visitors; the selected language is saved locally. Some underlying study materials may remain in Spanish. Progress persists in the browser and can synchronize through a configured personal cloud backend.
 
 ### Architecture knowledge map
 
@@ -251,17 +253,15 @@ For a technical review, start with the [simulator implementation](src/pages/Simu
 - [ ] Reproducible clean build and automated regression suite
 - [ ] Validate study content against the latest AWS documentation
 - [ ] Secure shared-demo deployment and distinct user progress
-- [ ] Add real application screenshots and a verified recruiter demo URL
+- [x] English/Spanish interface with English as default
+- [x] Hosted presentation link supplied by the project owner
+- [ ] Add real application screenshots and verify public-demo isolation
 
-## Credits and references
+## References and notices
 
-This project combines an application and adapted educational material. The existing application credits:
+Official exam information: [AWS certification exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03.html) and [certification overview](https://aws.amazon.com/certification/certified-solutions-architect-associate/).
 
-- [ChathurangaVKD — AWS Certified Solutions Architect Associate SAA-C03](https://github.com/ChathurangaVKD/AWS-Certified-Solutions-Architect-Associate-SAA-C03) — playbooks and diagrams; credited as MIT in the application.
-- [RonitSachdev — AWS SAA-C03 Guides](https://github.com/RonitSachdev/aws-saa-c03-guides) — study guides; credited as CC BY 4.0 in the application.
-- [AWS certification exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03.html) and [certification overview](https://aws.amazon.com/certification/certified-solutions-architect-associate/) — official exam information.
-
-Retain applicable original copyright, license and attribution notices; confirm the provenance and redistribution rights of the question bank and adapted resources before wider publication. No repository-wide license is asserted here.
+Third-party educational materials and applicable license notices are documented in [CREDITS.md](CREDITS.md).
 
 ---
 
