@@ -21,6 +21,7 @@ import {
 import { QUESTIONS, QUESTION_MODULES } from '../data/questions';
 import type { Question } from '../types';
 import { notifyProgressChanged, useCloudProgressVersion } from '../utils/cloudSync';
+import { useLanguage } from '../context/LanguageContext';
 
 const PASS_RATE = 0.72;
 const KEY_HIST = 'saa-c03-history-v1';
@@ -143,6 +144,7 @@ function aggregateHistory(hist: AttemptRecord[]): Record<string, [number, number
 }
 
 function ExplanationBox({ q, isCorrect }: { q: Question; isCorrect?: boolean }) {
+  const { t } = useLanguage();
   const borderClass =
     isCorrect === undefined
       ? 'border-amber-500'
@@ -155,7 +157,7 @@ function ExplanationBox({ q, isCorrect }: { q: Question; isCorrect?: boolean }) 
     >
       <div>
         <h4 className="font-bold text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider mb-1.5">
-          ✅ Respuesta{q.answer.length > 1 ? 's' : ''} correcta{q.answer.length > 1 ? 's' : ''}
+          {t.simulator.explanation.correctAnswer(q.answer.length > 1)}
         </h4>
         <ul className="space-y-1.5">
           {q.answer.map((a) => (
@@ -172,7 +174,7 @@ function ExplanationBox({ q, isCorrect }: { q: Question; isCorrect?: boolean }) 
       {q.why && q.why.length > 0 ? (
         <div>
           <h4 className="font-bold text-amber-600 dark:text-amber-400 text-xs uppercase tracking-wider mb-1.5">
-            💡 Por qué es correcta
+            {t.simulator.explanation.whyCorrect}
           </h4>
           <ul className="space-y-1 text-slate-700 dark:text-slate-300">
             {q.why.map((line, i) => (
@@ -190,7 +192,7 @@ function ExplanationBox({ q, isCorrect }: { q: Question; isCorrect?: boolean }) 
       {q.others && q.others.length > 0 && (
         <div>
           <h4 className="font-bold text-rose-600 dark:text-rose-400 text-xs uppercase tracking-wider mb-1.5">
-            ❌ Por qué las demás opciones no aplican
+            {t.simulator.explanation.whyOthersWrong}
           </h4>
           <ul className="space-y-1.5 text-slate-700 dark:text-slate-300">
             {q.others.map((o, i) => (
@@ -209,6 +211,7 @@ function ExplanationBox({ q, isCorrect }: { q: Question; isCorrect?: boolean }) 
 }
 
 export function SimulatorPage() {
+  const { lang, t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const [view, setView] = useState<'home' | 'weak' | 'exam' | 'results'>('home');
   const [session, setSession] = useState<ExamSession | null>(null);
@@ -236,7 +239,7 @@ export function SimulatorPage() {
     if (found) {
       const rest = QUESTIONS.filter((q) => q.module === found.module && q.id !== found.id);
       const list = [found, ...rest];
-      beginSession(list, `Módulo: ${found.module} (desde búsqueda)`, true, 0);
+      beginSession(list, t.simulator.sessionTitles.fromSearch(found.module), true, 0);
       setSearchParams({}, { replace: true });
     }
   }, [searchParams]);
@@ -361,11 +364,11 @@ export function SimulatorPage() {
 
   function startMode(mode: 'full' | 'quick' | 'all' | 'weak' | 'module', mod?: string) {
     if (mode === 'full') {
-      beginSession(shuffle(QUESTIONS).slice(0, 65), 'Simulacro completo (65 preguntas)', false, 130 * 60);
+      beginSession(shuffle(QUESTIONS).slice(0, 65), t.simulator.sessionTitles.mock, false, 130 * 60);
     } else if (mode === 'quick') {
-      beginSession(shuffle(QUESTIONS).slice(0, 20), 'Práctica rápida (20 preguntas)', true, 0);
+      beginSession(shuffle(QUESTIONS).slice(0, 20), t.simulator.sessionTitles.quick, true, 0);
     } else if (mode === 'all') {
-      beginSession(shuffle(QUESTIONS), `Banco completo (${QUESTIONS.length} preguntas)`, true, 0);
+      beginSession(shuffle(QUESTIONS), t.simulator.sessionTitles.full(QUESTIONS.length), true, 0);
     } else if (mode === 'weak') {
       const defaults = weakPlan.rows
         .filter((r) => r.missed.length > 0 || (r.acc !== null && r.acc < 0.85))
@@ -528,8 +531,8 @@ export function SimulatorPage() {
     if (!session) return;
     const unanswered = session.qs.length - Object.keys(session.ans).length;
     const msg = unanswered
-      ? `Tienes ${unanswered} pregunta(s) sin responder. ¿Deseas finalizar y ver tus resultados?`
-      : '¿Finalizar el examen y ver tus resultados?';
+      ? t.simulator.exam.finishConfirmUnanswered(unanswered)
+      : t.simulator.exam.finishConfirmAll;
     if (window.confirm(msg)) {
       finishSession();
     }
@@ -553,7 +556,7 @@ export function SimulatorPage() {
       if (x.f) flags.push(j);
     });
     setSession({
-      title: `${rec.title} · ${new Date(rec.date).toLocaleDateString('es-ES')}`,
+      title: `${rec.title} · ${new Date(rec.date).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-ES')}`,
       feedback: false,
       limit: 0,
       left: 0,
@@ -585,7 +588,7 @@ export function SimulatorPage() {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `saa-c03-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `saa-c03-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -602,7 +605,7 @@ export function SimulatorPage() {
         if (!file) return;
         const data = JSON.parse(await file.text());
         if (data.app !== 'saa-c03-simulator' || !Array.isArray(data.history)) {
-          throw new Error('Formato inválido');
+          throw new Error('Invalid format');
         }
         const cur = store.get<AttemptRecord[]>(KEY_HIST, []);
         const seen = new Set(cur.map((r) => `${r.date}:${r.title}`));
@@ -624,9 +627,13 @@ export function SimulatorPage() {
           store.set(KEY_REV, rv);
         }
         setRefreshTick((t) => t + 1);
-        window.alert(`Respaldo importado correctamente (${add.length} intento(s) nuevo(s)).`);
+        window.alert(
+          lang === 'en'
+            ? `Backup imported successfully (${add.length} new attempt${add.length === 1 ? '' : 's'}).`
+            : `Respaldo importado correctamente (${add.length} intento(s) nuevo(s)).`
+        );
       } catch {
-        window.alert('El archivo seleccionado no es un respaldo válido del simulador.');
+        window.alert(t.simulator.importError);
       }
     };
     input.click();
@@ -641,18 +648,18 @@ export function SimulatorPage() {
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-xl font-extrabold flex items-center gap-2">
               <Target className="w-5 h-5 text-amber-500" />
-              Práctica de Áreas Débiles
+              {t.simulator.weakView.title}
             </h1>
             <button
               type="button"
               onClick={() => setView('home')}
               className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
             >
-              Volver
+              {t.simulator.weakView.back}
             </button>
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Tus módulos con menor precisión aparecen primero. La sesión incluirá todas las preguntas que fallaste recientemente en los temas seleccionados.
+            {t.simulator.weakView.subtitle}
           </p>
 
           <div className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -693,14 +700,22 @@ export function SimulatorPage() {
                   </div>
                   <div className="text-right text-xs shrink-0">
                     {pct === null ? (
-                      <span className="text-slate-400">Sin intentos</span>
+                      <span className="text-slate-400">
+                        {lang === 'en' ? 'No attempts' : 'Sin intentos'}
+                      </span>
                     ) : (
                       <span className={`font-bold ${pct >= 72 ? 'text-emerald-500' : 'text-rose-500'}`}>
-                        {pct}% precisión
+                        {t.simulator.weakView.accuracyLabel(pct)}
                       </span>
                     )}
                     <div className={r.missed.length ? 'text-rose-500 font-medium' : 'text-slate-400'}>
-                      {r.missed.length ? `${r.missed.length} por repasar` : 'Sin fallos'}
+                      {r.missed.length
+                        ? lang === 'en'
+                          ? `${r.missed.length} to review`
+                          : `${r.missed.length} por repasar`
+                        : lang === 'en'
+                        ? 'No misses'
+                        : 'Sin fallos'}
                     </div>
                   </div>
                 </label>
@@ -715,21 +730,21 @@ export function SimulatorPage() {
               onClick={() =>
                 beginSession(
                   drillPreview,
-                  `Repaso de áreas débiles (${drillPreview.length} preguntas)`,
+                  t.simulator.sessionTitles.weakDrill(drillPreview.length),
                   true,
                   0
                 )
               }
               className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold text-sm cursor-pointer"
             >
-              Iniciar repaso ({drillPreview.length} preguntas)
+              {t.simulator.weakView.startBtn(drillPreview.length)}
             </button>
             <button
               type="button"
               onClick={() => setView('home')}
               className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium cursor-pointer"
             >
-              Cancelar
+              {lang === 'en' ? 'Cancel' : 'Cancelar'}
             </button>
           </div>
         </div>
@@ -771,7 +786,9 @@ export function SimulatorPage() {
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
-            {session.limit ? `${fmtTime(session.left)} restante` : fmtTime(session.elapsed)}
+            {session.limit
+              ? `${fmtTime(session.left)} ${lang === 'en' ? 'left' : 'restante'}`
+              : fmtTime(session.elapsed)}
           </div>
 
           <button
@@ -780,7 +797,7 @@ export function SimulatorPage() {
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-amber-500/60 cursor-pointer"
           >
             {session.paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-            {session.paused ? 'Reanudar' : 'Pausar'}
+            {session.paused ? t.simulator.exam.resume : t.simulator.exam.pause}
           </button>
 
           <button
@@ -792,25 +809,27 @@ export function SimulatorPage() {
             }}
             className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-amber-500/60 cursor-pointer"
           >
-            Guardar y salir
+            {t.simulator.exam.saveAndExit}
           </button>
         </div>
 
         {session.paused ? (
           <div className="max-w-lg mx-auto my-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-4">
-            <h2 className="text-xl font-extrabold">⏸ Examen en pausa</h2>
+            <h2 className="text-xl font-extrabold">{t.simulator.exam.pausedTitle}</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              El temporizador está detenido y las preguntas ocultas. El tiempo en pausa no se contabiliza.
+              {t.simulator.exam.pausedDesc}
             </p>
             <p className="text-sm font-mono">
-              Tiempo usado: <strong>{fmtTime(session.elapsed)}</strong> · {answered}/{total} respondidas
+              {lang === 'en' ? 'Elapsed time:' : 'Tiempo usado:'}{' '}
+              <strong>{fmtTime(session.elapsed)}</strong> · {answered}/{total}{' '}
+              {lang === 'en' ? 'answered' : 'respondidas'}
             </p>
             <button
               type="button"
               onClick={togglePause}
               className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
             >
-              ▶ Reanudar examen (P)
+              {t.simulator.exam.resumeExamBtn}
             </button>
           </div>
         ) : (
@@ -819,14 +838,14 @@ export function SimulatorPage() {
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 sm:p-7 space-y-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
-                  Pregunta {session.i + 1} de {total}
+                  {t.simulator.exam.questionOf(session.i + 1, total)}
                 </span>
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400">
                   {q.module}
                 </span>
                 {q.multi && (
                   <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                    Selecciona {q.answer.length}
+                    {t.simulator.exam.chooseCount(q.answer.length)}
                   </span>
                 )}
                 <button
@@ -839,7 +858,9 @@ export function SimulatorPage() {
                   }`}
                 >
                   <Flag className="w-3.5 h-3.5" />
-                  {session.flags.includes(session.i) ? 'Marcada' : 'Marcar para revisión'}
+                  {session.flags.includes(session.i)
+                    ? t.simulator.exam.flagged
+                    : t.simulator.exam.flagForReview}
                 </button>
               </div>
 
@@ -849,7 +870,9 @@ export function SimulatorPage() {
 
               {q.multi && (
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Elige exactamente {q.answer.length} opciones. Debes acertar todas para obtener el punto.
+                  {lang === 'en'
+                    ? `Select exactly ${q.answer.length} options. All must be correct to earn credit.`
+                    : `Elige exactamente ${q.answer.length} opciones. Debes acertar todas para obtener el punto.`}
                 </p>
               )}
 
@@ -907,7 +930,13 @@ export function SimulatorPage() {
                     }`}
                   >
                     {ok ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                    {ok ? '¡Correcto!' : 'Incorrecto'}
+                    {ok
+                      ? lang === 'en'
+                        ? 'Correct!'
+                        : '¡Correcto!'
+                      : lang === 'en'
+                      ? 'Incorrect'
+                      : 'Incorrecto'}
                   </div>
                   <ExplanationBox q={q} isCorrect={ok} />
                 </div>
@@ -921,7 +950,7 @@ export function SimulatorPage() {
                   onClick={() => goTo(session.i - 1)}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold disabled:opacity-40 cursor-pointer"
                 >
-                  <ChevronLeft className="w-4 h-4" /> Anterior
+                  <ChevronLeft className="w-4 h-4" /> {t.simulator.exam.previous}
                 </button>
 
                 <div className="flex items-center gap-2">
@@ -932,7 +961,7 @@ export function SimulatorPage() {
                       onClick={checkAnswer}
                       className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold text-sm cursor-pointer"
                     >
-                      Comprobar respuesta
+                      {t.simulator.exam.checkAnswer}
                     </button>
                   )}
 
@@ -946,7 +975,7 @@ export function SimulatorPage() {
                           : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
                       }`}
                     >
-                      Siguiente <ChevronRight className="w-4 h-4" />
+                      {t.simulator.exam.next} <ChevronRight className="w-4 h-4" />
                     </button>
                   ) : (
                     <button
@@ -954,7 +983,7 @@ export function SimulatorPage() {
                       onClick={handleTryFinish}
                       className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer"
                     >
-                      Finalizar examen
+                      {t.simulator.exam.finishExam}
                     </button>
                   )}
                 </div>
@@ -964,7 +993,7 @@ export function SimulatorPage() {
             {/* Question Palette Sidebar */}
             <aside className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 space-y-4 lg:sticky lg:top-20">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-sm">Mapa de preguntas</h3>
+                <h3 className="font-bold text-sm">{t.simulator.exam.navigatorTitle}</h3>
                 <span className="text-xs font-mono text-slate-400">
                   {answered}/{total}
                 </span>
@@ -999,12 +1028,22 @@ export function SimulatorPage() {
 
               <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1">
                 <p>
-                  {answered} respondidas · {total - answered} pendientes · {session.flags.length}{' '}
-                  marcadas
+                  {lang === 'en'
+                    ? `${answered} answered · ${total - answered} remaining · ${session.flags.length} flagged`
+                    : `${answered} respondidas · ${total - answered} pendientes · ${session.flags.length} marcadas`}
                 </p>
                 <p className="text-[11px] text-slate-400">
-                  Atajos: <kbd>A–F</kbd> elegir · <kbd>←/→</kbd> navegar · <kbd>M</kbd> marcar ·{' '}
-                  <kbd>P</kbd> pausar
+                  {lang === 'en' ? (
+                    <>
+                      Shortcuts: <kbd>A–F</kbd> select · <kbd>←/→</kbd> navigate · <kbd>M</kbd>{' '}
+                      flag · <kbd>P</kbd> pause
+                    </>
+                  ) : (
+                    <>
+                      Atajos: <kbd>A–F</kbd> elegir · <kbd>←/→</kbd> navegar · <kbd>M</kbd> marcar ·{' '}
+                      <kbd>P</kbd> pausar
+                    </>
+                  )}
                 </p>
               </div>
 
@@ -1013,7 +1052,7 @@ export function SimulatorPage() {
                 onClick={handleTryFinish}
                 className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
               >
-                Finalizar examen
+                {t.simulator.exam.finishExam}
               </button>
             </aside>
           </div>
@@ -1051,23 +1090,30 @@ export function SimulatorPage() {
               </div>
               <div className="space-y-1">
                 <h1 className="text-xl font-extrabold">
-                  {passed ? '🎉 ¡Buen trabajo!' : 'Sigue practicando'}
+                  {passed
+                    ? lang === 'en'
+                      ? '🎉 Great job!'
+                      : '🎉 ¡Buen trabajo!'
+                    : lang === 'en'
+                    ? 'Keep practicing'
+                    : 'Sigue practicando'}
                 </h1>
                 <p className="text-sm">
                   <strong>
-                    {correct} de {total}
+                    {lang === 'en' ? `${correct} of ${total}` : `${correct} de ${total}`}
                   </strong>{' '}
-                  respuestas correctas
+                  {lang === 'en' ? 'correct answers' : 'respuestas correctas'}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Tiempo: <strong>{fmtTime(session.elapsed)}</strong> · Nota de referencia: 72% (720/1000)
+                  {t.simulator.results.timeLabel}: <strong>{fmtTime(session.elapsed)}</strong> ·{' '}
+                  {lang === 'en' ? 'Passing target: 72% (720/1000)' : 'Nota de referencia: 72% (720/1000)'}
                 </p>
                 <span
                   className={`inline-block text-xs font-bold ${
                     passed ? 'text-emerald-500' : 'text-rose-500'
                   }`}
                 >
-                  {passed ? 'Por encima del puntaje de aprobación' : 'Por debajo del puntaje de aprobación'}
+                  {passed ? t.simulator.results.abovePass : t.simulator.results.belowPass}
                 </span>
               </div>
             </div>
@@ -1079,7 +1125,7 @@ export function SimulatorPage() {
                   onClick={() =>
                     beginSession(
                       session.qs.filter((q, idx) => !isRight(q, session.ans[idx])),
-                      'Reintento: preguntas incorrectas',
+                      lang === 'en' ? 'Retry: incorrect questions' : 'Reintento: preguntas incorrectas',
                       true,
                       0
                     )
@@ -1087,7 +1133,9 @@ export function SimulatorPage() {
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  Reintentar {total - correct} incorrectas
+                  {lang === 'en'
+                    ? `Retry ${total - correct} incorrect`
+                    : `Reintentar ${total - correct} incorrectas`}
                 </button>
               )}
               <button
@@ -1095,23 +1143,23 @@ export function SimulatorPage() {
                 onClick={() => setView('home')}
                 className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
               >
-                Volver al inicio del simulador
+                {t.simulator.results.backToSim}
               </button>
             </div>
           </div>
 
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-6 space-y-3">
-            <h2 className="font-bold text-base">Precisión por módulo</h2>
+            <h2 className="font-bold text-base">{t.simulator.results.accuracyByModule}</h2>
             <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
               {domainKeys.map((d) => {
-                const [c, t] = byDomain[d];
-                const p = t ? Math.round((100 * c) / t) : 0;
+                const [c, tot] = byDomain[d];
+                const p = tot ? Math.round((100 * c) / tot) : 0;
                 return (
                   <div key={d} className="space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="font-medium">{d}</span>
                       <span className="font-mono font-bold">
-                        {c}/{t} · {p}%
+                        {c}/{tot} · {p}%
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -1131,15 +1179,15 @@ export function SimulatorPage() {
 
         {/* Review Filter */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-bold text-base">Revisión detallada de respuestas</h2>
+          <h2 className="font-bold text-base">{t.simulator.results.detailedReview}</h2>
           <select
             value={resultFilter}
             onChange={(e) => setResultFilter(e.target.value as 'all' | 'wrong' | 'flag')}
             className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-semibold"
           >
-            <option value="all">Todas ({total})</option>
-            <option value="wrong">Solo incorrectas ({total - correct})</option>
-            <option value="flag">Solo marcadas ({session.flags.length})</option>
+            <option value="all">{t.simulator.results.filterAll(total)}</option>
+            <option value="wrong">{t.simulator.results.filterWrong(total - correct)}</option>
+            <option value="flag">{t.simulator.results.filterFlagged(session.flags.length)}</option>
           </select>
         </div>
 
@@ -1153,13 +1201,17 @@ export function SimulatorPage() {
               >
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
-                    P{idx + 1}
+                    {lang === 'en' ? `Q${idx + 1}` : `P${idx + 1}`}
                   </span>
                   <span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-semibold">
                     {q.module}
                   </span>
                   <span className={`font-bold ${ok ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {ok ? '✅ Correcta' : sel.length ? '❌ Incorrecta' : '⚠ Sin responder'}
+                    {ok
+                      ? t.simulator.results.statusCorrect
+                      : sel.length
+                      ? t.simulator.results.statusWrong
+                      : t.simulator.results.statusUnanswered}
                   </span>
                 </div>
                 <p className="font-medium text-sm sm:text-base whitespace-pre-line">{q.q}</p>
@@ -1184,7 +1236,9 @@ export function SimulatorPage() {
                         <span>
                           {q.options[k]}
                           {isSel && (
-                            <em className="text-xs text-slate-500 ml-1.5">(tu respuesta)</em>
+                            <em className="text-xs text-slate-500 ml-1.5">
+                              ({lang === 'en' ? 'your answer' : 'tu respuesta'})
+                            </em>
                           )}
                         </span>
                       </div>
@@ -1215,13 +1269,13 @@ export function SimulatorPage() {
       {/* Banner */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-slate-900 to-slate-800 text-white p-6">
         <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
-          Simulador de Examen SAA-C03 · ChathurangaVKD
+          {t.simulator.eyebrow}
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
-          Practica con {QUESTIONS.length} preguntas estilo examen
+          {t.simulator.title(QUESTIONS.length)}
         </h1>
         <p className="text-sm text-slate-300 mt-1 max-w-2xl">
-          Distribuidas en {QUESTION_MODULES.length} módulos temáticos. Realiza simulacros cronometrados de 65 preguntas o practica por módulo con retroalimentación inmediata y explicaciones detalladas.
+          {t.simulator.subtitle(QUESTION_MODULES.length)}
         </p>
       </div>
 
@@ -1231,10 +1285,15 @@ export function SimulatorPage() {
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-amber-500 shrink-0" />
             <div>
-              <div className="font-bold text-sm">Tienes un examen sin terminar</div>
+              <div className="font-bold text-sm">
+                {lang === 'en' ? 'You have an unfinished exam' : 'Tienes un examen sin terminar'}
+              </div>
               <div className="text-xs text-slate-600 dark:text-slate-300">
-                {draft.title} · {Object.keys(draft.ans).length}/{draft.qs.length} respondidas
-                {draft.limit ? ` · ${fmtTime(draft.left)} restante` : ''}
+                {draft.title} · {Object.keys(draft.ans).length}/{draft.qs.length}{' '}
+                {lang === 'en' ? 'answered' : 'respondidas'}
+                {draft.limit
+                  ? ` · ${fmtTime(draft.left)} ${lang === 'en' ? 'left' : 'restante'}`
+                  : ''}
               </div>
             </div>
           </div>
@@ -1242,14 +1301,18 @@ export function SimulatorPage() {
             <button
               type="button"
               onClick={() => {
-                if (window.confirm('¿Descartar el examen en curso?')) {
+                if (
+                  window.confirm(
+                    lang === 'en' ? 'Discard the exam in progress?' : '¿Descartar el examen en curso?'
+                  )
+                ) {
                   store.del(KEY_DRAFT);
                   setRefreshTick((t) => t + 1);
                 }
               }}
               className="px-3 py-1.5 rounded-lg border border-rose-500/40 text-rose-600 dark:text-rose-400 text-xs font-semibold cursor-pointer"
             >
-              Descartar
+              {t.simulator.discardBtn}
             </button>
             <button
               type="button"
@@ -1259,7 +1322,7 @@ export function SimulatorPage() {
               }}
               className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
             >
-              Reanudar ▶
+              {t.simulator.resumeBtn}
             </button>
           </div>
         </div>
@@ -1268,12 +1331,12 @@ export function SimulatorPage() {
       {/* KPI Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
         {[
-          { label: 'Intentos', value: String(history.length) },
-          { label: 'Mejor puntaje', value: bestPct !== null ? `${bestPct}%` : '–' },
-          { label: 'Promedio', value: avgPct !== null ? `${avgPct}%` : '–' },
-          { label: 'Respondidas', value: `${seenCount}/${QUESTIONS.length}` },
-          { label: 'Correctas', value: String(okCount), cls: 'text-emerald-500' },
-          { label: 'Tiempo total', value: fmtLong(totalSecs) },
+          { label: t.simulator.stats.attempts, value: String(history.length) },
+          { label: lang === 'en' ? 'Best score' : 'Mejor puntaje', value: bestPct !== null ? `${bestPct}%` : '–' },
+          { label: lang === 'en' ? 'Average' : 'Promedio', value: avgPct !== null ? `${avgPct}%` : '–' },
+          { label: t.simulator.stats.answered, value: `${seenCount}/${QUESTIONS.length}` },
+          { label: t.simulator.stats.correct, value: String(okCount), cls: 'text-emerald-500' },
+          { label: lang === 'en' ? 'Total time' : 'Tiempo total', value: fmtLong(totalSecs) },
         ].map((kpi) => (
           <div
             key={kpi.label}
@@ -1292,7 +1355,7 @@ export function SimulatorPage() {
         <div className="space-y-6">
           {/* Exam Modes */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 space-y-4">
-            <h2 className="font-bold text-base">Iniciar una práctica</h2>
+            <h2 className="font-bold text-base">{t.simulator.startPracticeHeading}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
@@ -1300,9 +1363,9 @@ export function SimulatorPage() {
                 className="text-left p-4 rounded-xl border-2 border-amber-500/70 bg-amber-500/10 hover:bg-amber-500/15 transition-colors space-y-1 cursor-pointer"
               >
                 <Clock className="w-5 h-5 text-amber-500" />
-                <div className="font-bold text-sm">Simulacro completo</div>
+                <div className="font-bold text-sm">{t.simulator.modes.mockTitle}</div>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  65 preguntas · 130 min · resultados al final. Igual que el examen real.
+                  {t.simulator.modes.mockDesc}
                 </p>
               </button>
 
@@ -1312,9 +1375,9 @@ export function SimulatorPage() {
                 className="text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/60 bg-slate-50/70 dark:bg-slate-950/50 transition-colors space-y-1 cursor-pointer"
               >
                 <Zap className="w-5 h-5 text-sky-500" />
-                <div className="font-bold text-sm">Práctica rápida</div>
+                <div className="font-bold text-sm">{t.simulator.modes.quickTitle}</div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  20 preguntas aleatorias · sin límite · feedback inmediato.
+                  {t.simulator.modes.quickDesc}
                 </p>
               </button>
 
@@ -1324,9 +1387,9 @@ export function SimulatorPage() {
                 className="text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/60 bg-slate-50/70 dark:bg-slate-950/50 transition-colors space-y-1 cursor-pointer"
               >
                 <BookOpen className="w-5 h-5 text-violet-500" />
-                <div className="font-bold text-sm">Banco completo</div>
+                <div className="font-bold text-sm">{t.simulator.modes.fullTitle}</div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Las {QUESTIONS.length} preguntas · sin límite · feedback inmediato.
+                  {t.simulator.modes.fullDesc(QUESTIONS.length)}
                 </p>
               </button>
 
@@ -1337,11 +1400,11 @@ export function SimulatorPage() {
                 className="text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/60 disabled:opacity-45 bg-slate-50/70 dark:bg-slate-950/50 transition-colors space-y-1 cursor-pointer disabled:cursor-not-allowed"
               >
                 <Target className="w-5 h-5 text-rose-500" />
-                <div className="font-bold text-sm">Repaso de áreas débiles</div>
+                <div className="font-bold text-sm">{t.simulator.modes.weakTitle}</div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {weakPlan.ready
-                    ? `${weakPlan.totalMissed} pregunta(s) falladas por repasar`
-                    : 'Disponible después de tu primer intento.'}
+                    ? t.simulator.modes.weakDescCount(weakPlan.totalMissed)
+                    : t.simulator.modes.weakDescLocked}
                 </p>
               </button>
             </div>
@@ -1349,7 +1412,7 @@ export function SimulatorPage() {
 
           {/* Practice by Module */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 space-y-3">
-            <h2 className="font-bold text-base">Practicar por módulo</h2>
+            <h2 className="font-bold text-base">{t.simulator.byModuleHeading}</h2>
             <div className="divide-y divide-slate-200 dark:divide-slate-800">
               {QUESTION_MODULES.map((mod) => {
                 const modQs = QUESTIONS.filter((q) => q.module === mod);
@@ -1379,7 +1442,11 @@ export function SimulatorPage() {
                         onClick={() => startMode('module', mod)}
                         className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-xs font-semibold cursor-pointer"
                       >
-                        {seen >= modQs.length ? 'Practicar de nuevo' : seen ? 'Continuar' : 'Iniciar'}
+                        {seen >= modQs.length
+                          ? t.simulator.moduleActions.again
+                          : seen
+                          ? t.simulator.moduleActions.continue
+                          : t.simulator.moduleActions.start}
                       </button>
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -1399,18 +1466,18 @@ export function SimulatorPage() {
 
         {/* History & Backup */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 space-y-4">
-          <h2 className="font-bold text-base">Historial de resultados</h2>
+          <h2 className="font-bold text-base">{t.simulator.historyHeading}</h2>
           {history.length === 0 ? (
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Aún no hay intentos guardados. Tus puntajes y precisión por tema aparecerán aquí.
+              {t.simulator.historyEmpty}
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
-                    <th className="text-left py-2">Fecha</th>
-                    <th className="text-left py-2">Examen</th>
+                    <th className="text-left py-2">{t.simulator.tableHeaders.date}</th>
+                    <th className="text-left py-2">{t.simulator.tableHeaders.exam}</th>
                     <th className="text-right py-2">%</th>
                     <th className="text-right py-2"></th>
                   </tr>
@@ -1423,7 +1490,7 @@ export function SimulatorPage() {
                     .map((r) => (
                       <tr key={`${r.date}-${r.title}`}>
                         <td className="py-2 whitespace-nowrap text-slate-500">
-                          {new Date(r.date).toLocaleDateString('es-ES')}
+                          {new Date(r.date).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-ES')}
                         </td>
                         <td className="py-2 pr-2 max-w-[140px] truncate">{r.title}</td>
                         <td
@@ -1440,7 +1507,7 @@ export function SimulatorPage() {
                               onClick={() => reviewPastAttempt(r.date)}
                               className="text-amber-600 dark:text-amber-400 hover:underline font-semibold cursor-pointer"
                             >
-                              Revisar
+                              {t.simulator.reviewBtn}
                             </button>
                           ) : (
                             '–'
@@ -1459,20 +1526,20 @@ export function SimulatorPage() {
               onClick={exportBackup}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-amber-500 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" /> Exportar respaldo
+              <Download className="w-3.5 h-3.5" /> {t.simulator.exportBtn}
             </button>
             <button
               type="button"
               onClick={importBackup}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-amber-500 cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5" /> Importar respaldo
+              <Upload className="w-3.5 h-3.5" /> {t.simulator.importBtn}
             </button>
             {history.length > 0 && (
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm('¿Eliminar todo el historial del simulador en este navegador?')) {
+                  if (window.confirm(t.simulator.clearHistoryConfirm)) {
                     store.del(KEY_HIST);
                     store.del(KEY_QS);
                     store.del(KEY_REV);
@@ -1481,12 +1548,12 @@ export function SimulatorPage() {
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 text-xs font-semibold cursor-pointer"
               >
-                <Trash2 className="w-3.5 h-3.5" /> Borrar historial
+                <Trash2 className="w-3.5 h-3.5" /> {t.simulator.clearHistoryBtn}
               </button>
             )}
           </div>
           <p className="text-[11px] text-slate-400">
-            Los resultados se guardan localmente en tu navegador (localStorage). Exporta un respaldo JSON para moverlos a otro dispositivo.
+            {t.simulator.syncNote}
           </p>
         </div>
       </div>

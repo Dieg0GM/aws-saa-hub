@@ -3,10 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { GitBranch, ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { DIAGRAM_MODULES, getDiagramModuleById } from '../data/diagramsIndex';
 import { MarkdownRenderer, extractHeadings } from '../components/MarkdownRenderer';
+import { useLanguage } from '../context/LanguageContext';
 
 export function DiagramsPage() {
   const { moduleId } = useParams<{ moduleId?: string }>();
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const activeMod = moduleId ? getDiagramModuleById(moduleId) : undefined;
   const activeIdx = activeMod ? DIAGRAM_MODULES.findIndex((d) => d.id === activeMod.id) : -1;
@@ -31,13 +33,13 @@ export function DiagramsPage() {
       <div className="max-w-6xl mx-auto space-y-6 pb-12">
         <div>
           <div className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Arquitectura Visual · ChathurangaVKD
+            {t.diagrams.eyebrow}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
-            Diagramas de Arquitectura ({total} diagramas Mermaid)
+            {t.diagrams.title(total)}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Los {DIAGRAM_MODULES.length} módulos de diagramas visuales renderizados directamente en Mermaid. Haz clic en cualquier diagrama para ampliarlo o inspeccionar su código fuente.
+            {t.diagrams.subtitle(DIAGRAM_MODULES.length)}
           </p>
         </div>
 
@@ -50,7 +52,7 @@ export function DiagramsPage() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  Módulo {mod.number}
+                  {t.diagrams.moduleBadge} {mod.number}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-mono text-slate-500 dark:text-slate-400">
                   <GitBranch className="w-3.5 h-3.5 text-emerald-500" />
@@ -61,7 +63,7 @@ export function DiagramsPage() {
                 {mod.title}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 flex-1">
-                {mod.description}
+                {t.diagrams.descriptions[mod.id] ?? mod.description}
               </p>
             </Link>
           ))}
@@ -79,12 +81,12 @@ export function DiagramsPage() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/60 text-xs font-semibold transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
-            Todos los módulos
+            {t.diagrams.allModules}
           </Link>
           <select
             value={activeMod.id}
             onChange={(e) => navigate(`/diagramas/${e.target.value}`)}
-            aria-label="Seleccionar módulo de diagramas"
+            aria-label={t.diagrams.selectAria}
             className="max-w-[260px] sm:max-w-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium outline-none focus:border-emerald-500"
           >
             {DIAGRAM_MODULES.map((d) => (
@@ -96,7 +98,7 @@ export function DiagramsPage() {
         </div>
 
         <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
-          {activeMod.diagramCount} diagramas Mermaid
+          {t.diagrams.mermaidCount(activeMod.diagramCount)}
         </span>
       </div>
 
@@ -112,7 +114,7 @@ export function DiagramsPage() {
               >
                 <ChevronLeft className="w-4 h-4 text-emerald-500" />
                 <span>
-                  <span className="text-xs text-slate-400 block">Anterior</span>
+                  <span className="text-xs text-slate-400 block">{t.diagrams.previous}</span>
                   {prevMod.number} · {prevMod.title}
                 </span>
               </Link>
@@ -125,7 +127,7 @@ export function DiagramsPage() {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 text-sm font-semibold text-emerald-700 dark:text-emerald-300 transition-colors"
               >
                 <span className="text-right">
-                  <span className="text-xs opacity-75 block">Siguiente</span>
+                  <span className="text-xs opacity-75 block">{t.diagrams.next}</span>
                   {nextMod.number} · {nextMod.title}
                 </span>
                 <ChevronRight className="w-4 h-4" />
@@ -138,7 +140,7 @@ export function DiagramsPage() {
           <aside className="hidden xl:block sticky top-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
               <List className="w-3.5 h-3.5" />
-              Diagramas del módulo
+              {t.diagrams.moduleToc}
             </div>
             <ul className="space-y-1.5 text-xs">
               {headings.map((h, i) => (

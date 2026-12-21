@@ -2,6 +2,7 @@ import { GUIDES } from './guidesIndex';
 import { QUESTIONS } from './questions';
 import { PLAYBOOKS } from './playbooksMeta';
 import { DIAGRAM_MODULES } from './diagramsIndex';
+import { TRANSLATIONS, type Language } from '../i18n/translations';
 import type { SearchItemKind, SearchResult } from '../types';
 
 export function normalizeText(str: string): string {
@@ -34,49 +35,56 @@ interface IndexedEntry {
   questionId?: string;
 }
 
-let cachedIndex: IndexedEntry[] | null = null;
+const cachedIndex: Partial<Record<Language, IndexedEntry[]>> = {};
 
-function buildIndex(): IndexedEntry[] {
-  if (cachedIndex) return cachedIndex;
+function buildIndex(lang: Language): IndexedEntry[] {
+  const existing = cachedIndex[lang];
+  if (existing) return existing;
+  const t = TRANSLATIONS[lang];
   const items: IndexedEntry[] = [];
 
   for (const g of GUIDES) {
     const clean = stripMarkdown(g.content);
+    const meta = t.guides.meta[g.id];
+    const title = meta?.title ?? g.title;
+    const summary = meta?.summary ?? g.summary;
     items.push({
       id: `guide:${g.id}`,
       kind: 'guide',
-      title: `${g.number} · ${g.title}`,
-      subtitle: `Guía Rápida · ${g.summary}`,
+      title: `${g.number} · ${title}`,
+      subtitle: `${t.search.subtitleGuide} · ${summary}`,
       href: `/guias/${g.id}`,
-      titleNorm: normalizeText(`${g.number} ${g.title} ${g.summary}`),
+      titleNorm: normalizeText(`${g.number} ${title} ${g.title} ${summary} ${g.summary}`),
       bodyRaw: clean,
       bodyNorm: normalizeText(clean),
     });
   }
 
   for (const p of PLAYBOOKS) {
-    const body = `${p.description} ${p.keywords.join(' ')}`;
+    const desc = t.playbooks.descriptions[p.id] ?? p.description;
+    const body = `${desc} ${p.keywords.join(' ')}`;
     items.push({
       id: `playbook:${p.id}`,
       kind: 'playbook',
       title: `Playbook: ${p.title}`,
-      subtitle: `Módulo ${p.moduleNum} · ${p.lessonsCount} lecciones · ${p.quizCount} preguntas`,
+      subtitle: t.search.subtitlePlaybook(p.moduleNum, p.lessonsCount, p.quizCount),
       href: `/playbooks/${p.id}`,
       titleNorm: normalizeText(`${p.title} ${p.keywords.join(' ')}`),
       bodyRaw: body,
-      bodyNorm: normalizeText(body),
+      bodyNorm: normalizeText(`${body} ${p.description}`),
     });
   }
 
   for (const d of DIAGRAM_MODULES) {
     const clean = stripMarkdown(d.content);
+    const desc = t.diagrams.descriptions[d.id] ?? d.description;
     items.push({
       id: `diagram:${d.id}`,
       kind: 'diagram',
-      title: `Diagramas ${d.number} · ${d.title}`,
-      subtitle: `${d.diagramCount} diagramas Mermaid · ${d.description}`,
+      title: `${t.search.titleDiagramPrefix} ${d.number} · ${d.title}`,
+      subtitle: `${t.search.subtitleDiagram(d.diagramCount)} · ${desc}`,
       href: `/diagramas/${d.id}`,
-      titleNorm: normalizeText(`${d.title} ${d.description}`),
+      titleNorm: normalizeText(`${d.title} ${desc} ${d.description}`),
       bodyRaw: clean,
       bodyNorm: normalizeText(clean),
     });
@@ -89,7 +97,7 @@ function buildIndex(): IndexedEntry[] {
       id: `question:${q.id}`,
       kind: 'question',
       title: q.q.length > 110 ? q.q.slice(0, 107) + '…' : q.q,
-      subtitle: `Pregunta #${q.id} · ${q.module}`,
+      subtitle: t.search.subtitleQuestion(q.id, q.module),
       href: `/simulador?q=${encodeURIComponent(q.id)}`,
       titleNorm: normalizeText(`${q.id} ${q.module} ${q.q}`),
       bodyRaw: body,
@@ -98,7 +106,7 @@ function buildIndex(): IndexedEntry[] {
     });
   }
 
-  cachedIndex = items;
+  cachedIndex[lang] = items;
   return items;
 }
 
@@ -121,12 +129,13 @@ function makeSnippet(raw: string, norm: string, terms: string[]): string {
 export function searchAll(
   query: string,
   filter: SearchItemKind | 'all' = 'all',
-  limit = 40
+  limit = 40,
+  lang: Language = 'en'
 ): SearchResult[] {
   const qNorm = normalizeText(query.trim());
   if (!qNorm) return [];
   const terms = qNorm.split(/\s+/).filter(Boolean);
-  const index = buildIndex();
+  const index = buildIndex(lang);
   const results: SearchResult[] = [];
 
   for (const entry of index) {

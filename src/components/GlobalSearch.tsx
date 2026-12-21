@@ -10,15 +10,8 @@ import {
   CornerDownLeft,
 } from 'lucide-react';
 import { searchAll } from '../data/searchIndex';
+import { useLanguage } from '../context/LanguageContext';
 import type { SearchItemKind } from '../types';
-
-const FILTER_TABS: { id: SearchItemKind | 'all'; label: string }[] = [
-  { id: 'all', label: 'Todos' },
-  { id: 'guide', label: 'Guías Rápidas' },
-  { id: 'question', label: 'Preguntas' },
-  { id: 'playbook', label: 'Playbooks' },
-  { id: 'diagram', label: 'Diagramas' },
-];
 
 const QUICK_SUGGESTIONS = [
   'VPC Peering',
@@ -46,27 +39,22 @@ function KindIcon({ kind }: { kind: SearchItemKind }) {
   }
 }
 
-function KindBadge({ kind }: { kind: SearchItemKind }) {
+function KindBadge({ kind, label }: { kind: SearchItemKind; label: string }) {
   const styles: Record<SearchItemKind, string> = {
     guide: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
     question: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
     playbook: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
     diagram: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
   };
-  const labels: Record<SearchItemKind, string> = {
-    guide: 'Guía',
-    question: 'Pregunta',
-    playbook: 'Playbook',
-    diagram: 'Diagramas',
-  };
   return (
     <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${styles[kind]}`}>
-      {labels[kind]}
+      {label}
     </span>
   );
 }
 
 export function GlobalSearch() {
+  const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<SearchItemKind | 'all'>('all');
@@ -74,7 +62,15 @@ export function GlobalSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
-  const results = useMemo(() => searchAll(query, filter, 35), [query, filter]);
+  const filterTabs: { id: SearchItemKind | 'all'; label: string }[] = [
+    { id: 'all', label: t.search.tabs.all },
+    { id: 'guide', label: t.search.tabs.guide },
+    { id: 'question', label: t.search.tabs.question },
+    { id: 'playbook', label: t.search.tabs.playbook },
+    { id: 'diagram', label: t.search.tabs.diagram },
+  ];
+
+  const results = useMemo(() => searchAll(query, filter, 35, lang), [query, filter, lang]);
 
   useEffect(() => {
     setSelectedIdx(0);
@@ -134,11 +130,11 @@ export function GlobalSearch() {
         type="button"
         onClick={() => setOpen(true)}
         className="flex items-center gap-2.5 w-full max-w-md px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/90 hover:border-amber-500/60 text-sm text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
-        aria-label="Búsqueda global instantánea"
+        aria-label={t.search.buttonAria}
       >
         <Search className="w-4 h-4 text-slate-400 shrink-0" />
         <span className="truncate flex-1 text-left">
-          Buscar servicio AWS, guía, pregunta o diagrama…
+          {t.search.buttonPlaceholder}
         </span>
         <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-medium rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400">
           Ctrl K
@@ -163,7 +159,7 @@ export function GlobalSearch() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ej: VPC Peering, S3 Intelligent-Tiering, IAM Roles, Multi-AZ…"
+                placeholder={t.search.inputPlaceholder}
                 className="flex-1 bg-transparent outline-none text-base text-slate-900 dark:text-white placeholder:text-slate-400"
               />
               {query && (
@@ -171,7 +167,7 @@ export function GlobalSearch() {
                   type="button"
                   onClick={() => setQuery('')}
                   className="p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
-                  aria-label="Limpiar búsqueda"
+                  aria-label={t.search.clearAria}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -187,7 +183,7 @@ export function GlobalSearch() {
 
             {/* Filter Tabs */}
             <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 overflow-x-auto bg-slate-50/70 dark:bg-slate-950/40">
-              {FILTER_TABS.map((tab) => (
+              {filterTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
@@ -208,7 +204,7 @@ export function GlobalSearch() {
               {!query.trim() ? (
                 <div className="p-4 space-y-3">
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Búsquedas frecuentes de servicios AWS
+                    {t.search.frequentHeading}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {QUICK_SUGGESTIONS.map((term) => (
@@ -223,12 +219,12 @@ export function GlobalSearch() {
                     ))}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 pt-2">
-                    Filtra al instante entre 38 Guías Rápidas, 298 preguntas del simulador, 14 Playbooks interactivos y 13 módulos de Diagramas.
+                    {t.search.emptyHint}
                   </p>
                 </div>
               ) : results.length === 0 ? (
                 <div className="p-10 text-center text-slate-500 dark:text-slate-400 text-sm">
-                  No se encontraron coincidencias para <strong>&ldquo;{query}&rdquo;</strong>.
+                  {t.search.noResultsPrefix} <strong>&ldquo;{query}&rdquo;</strong>.
                 </div>
               ) : (
                 <ul className="space-y-1">
@@ -252,7 +248,7 @@ export function GlobalSearch() {
                             <span className="font-semibold text-sm text-slate-900 dark:text-white truncate">
                               {item.title}
                             </span>
-                            <KindBadge kind={item.kind} />
+                            <KindBadge kind={item.kind} label={t.search.badges[item.kind]} />
                           </div>
                           <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                             {item.subtitle}
@@ -273,11 +269,11 @@ export function GlobalSearch() {
 
             {/* Footer */}
             <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-              <span>{query.trim() ? `${results.length} resultado(s)` : 'Búsqueda instantánea sin acentos'}</span>
+              <span>{query.trim() ? t.search.resultsCount(results.length) : t.search.footerHint}</span>
               <div className="hidden sm:flex items-center gap-3">
-                <span>↑↓ navegar</span>
-                <span>↵ abrir</span>
-                <span>ESC cerrar</span>
+                <span>{t.search.keyNav}</span>
+                <span>{t.search.keyOpen}</span>
+                <span>{t.search.keyClose}</span>
               </div>
             </div>
           </div>

@@ -13,6 +13,7 @@ import { GUIDES, GUIDE_CATEGORIES, getGuideById } from '../data/guidesIndex';
 import { normalizeText } from '../data/searchIndex';
 import { MarkdownRenderer, extractHeadings } from '../components/MarkdownRenderer';
 import { notifyProgressChanged, useCloudProgressVersion } from '../utils/cloudSync';
+import { useLanguage } from '../context/LanguageContext';
 
 const READ_KEY = 'aws-saa-hub-read-guides';
 
@@ -29,6 +30,7 @@ function loadReadSet(): Set<string> {
 export function GuidesPage() {
   const { guideId } = useParams<{ guideId?: string }>();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [filterText, setFilterText] = useState('');
   const [readIds, setReadIds] = useState<Set<string>>(() => loadReadSet());
   const cloudVersion = useCloudProgressVersion();
@@ -68,16 +70,24 @@ export function GuidesPage() {
     });
   }
 
+  const getGuideTitle = (id: string, fallback: string) => t.guides.meta[id]?.title ?? fallback;
+  const getGuideSummary = (id: string, fallback: string) => t.guides.meta[id]?.summary ?? fallback;
+
   const filteredGuides = useMemo(() => {
     const q = normalizeText(filterText.trim());
     if (!q) return GUIDES;
-    return GUIDES.filter(
-      (g) =>
+    return GUIDES.filter((g) => {
+      const locTitle = t.guides.meta[g.id]?.title ?? g.title;
+      const locSummary = t.guides.meta[g.id]?.summary ?? g.summary;
+      return (
+        normalizeText(locTitle).includes(q) ||
         normalizeText(g.title).includes(q) ||
+        normalizeText(locSummary).includes(q) ||
         normalizeText(g.summary).includes(q) ||
         g.number.includes(q)
-    );
-  }, [filterText]);
+      );
+    });
+  }, [filterText, t]);
 
   // Index View (when no guideId selected)
   if (!activeGuide) {
@@ -87,13 +97,13 @@ export function GuidesPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              Guías Temáticas SAA-C03 · RonitSachdev
+              {t.guides.eyebrow}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
-              Guías Rápidas ({GUIDES.length})
+              {t.guides.title(GUIDES.length)}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-              Explicaciones directas con analogías del mundo real, trampas frecuentes del examen, patrones de preguntas y tarjetas de bolsillo ordenadas por peso en el examen.
+              {t.guides.subtitle}
             </p>
           </div>
           <div className="w-full md:w-72">
@@ -103,7 +113,7 @@ export function GuidesPage() {
                 type="text"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
-                placeholder="Filtrar guía (ej. VPC, S3, KMS…)"
+                placeholder={t.guides.filterPlaceholder}
                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm outline-none focus:border-amber-500"
               />
             </div>
@@ -115,7 +125,7 @@ export function GuidesPage() {
           <div className="flex items-center gap-3">
             <BookOpen className="w-5 h-5 text-amber-500 shrink-0" />
             <div className="text-sm">
-              <strong>{readIds.size}</strong> de <strong>{GUIDES.length}</strong> guías completadas{' '}
+              <strong>{t.guides.completedOf(readIds.size, GUIDES.length)}</strong>{' '}
               <span className="text-slate-400">({pct}%)</span>
             </div>
           </div>
@@ -136,7 +146,7 @@ export function GuidesPage() {
               <section key={cat.id} className="space-y-3">
                 <h2 className="text-base font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
                   <span>{cat.icon}</span>
-                  <span>{cat.name}</span>
+                  <span>{t.guides.categories[cat.id] ?? cat.name}</span>
                   <span className="text-xs font-mono font-normal text-slate-400">
                     ({list.length})
                   </span>
@@ -160,15 +170,15 @@ export function GuidesPage() {
                           </span>
                           {isRead && (
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Leída
+                              <CheckCircle2 className="w-3.5 h-3.5" /> {t.guides.readBadge}
                             </span>
                           )}
                         </div>
                         <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                          {g.title}
+                          {getGuideTitle(g.id, g.title)}
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 flex-1">
-                          {g.summary}
+                          {getGuideSummary(g.id, g.summary)}
                         </p>
                       </Link>
                     );
@@ -195,17 +205,17 @@ export function GuidesPage() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-500/60 text-xs font-semibold transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
-            Todas las guías
+            {t.guides.allGuides}
           </Link>
           <select
             value={activeGuide.id}
             onChange={(e) => navigate(`/guias/${e.target.value}`)}
-            aria-label="Seleccionar guía"
+            aria-label={t.guides.selectGuideAria}
             className="max-w-[260px] sm:max-w-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium outline-none focus:border-amber-500"
           >
             {GUIDES.map((g) => (
               <option key={g.id} value={g.id}>
-                {g.number} · {g.title}
+                {g.number} · {getGuideTitle(g.id, g.title)}
               </option>
             ))}
           </select>
@@ -221,7 +231,7 @@ export function GuidesPage() {
           }`}
         >
           {isRead ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
-          {isRead ? 'Marcada como leída' : 'Marcar como leída'}
+          {isRead ? t.guides.markedAsRead : t.guides.markAsRead}
         </button>
       </div>
 
@@ -238,8 +248,8 @@ export function GuidesPage() {
               >
                 <ChevronLeft className="w-4 h-4 text-amber-500" />
                 <span>
-                  <span className="text-xs text-slate-400 block">Anterior</span>
-                  {prevGuide.number} · {prevGuide.title}
+                  <span className="text-xs text-slate-400 block">{t.guides.previous}</span>
+                  {prevGuide.number} · {getGuideTitle(prevGuide.id, prevGuide.title)}
                 </span>
               </Link>
             ) : (
@@ -251,8 +261,8 @@ export function GuidesPage() {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-sm font-semibold text-amber-700 dark:text-amber-300 transition-colors"
               >
                 <span className="text-right">
-                  <span className="text-xs opacity-75 block">Siguiente</span>
-                  {nextGuide.number} · {nextGuide.title}
+                  <span className="text-xs opacity-75 block">{t.guides.next}</span>
+                  {nextGuide.number} · {getGuideTitle(nextGuide.id, nextGuide.title)}
                 </span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
@@ -265,7 +275,7 @@ export function GuidesPage() {
           <aside className="hidden xl:block sticky top-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
               <List className="w-3.5 h-3.5" />
-              En esta guía
+              {t.guides.inThisGuide}
             </div>
             <ul className="space-y-1.5 text-xs">
               {headings.map((h, i) => (
