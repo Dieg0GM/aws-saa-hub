@@ -249,27 +249,9 @@ export function Layout() {
             </div>
 
             <div className="mt-auto pt-4 px-2 text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
-              <p>
-                {t.sidebar.creditsPrefix}{' '}
-                <a
-                  href="https://github.com/ChathurangaVKD/AWS-Certified-Solutions-Architect-Associate-SAA-C03"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-amber-500"
-                >
-                  ChathurangaVKD
-                </a>{' '}
-                (MIT) {t.sidebar.creditsAnd}{' '}
-                <a
-                  href="https://github.com/RonitSachdev/aws-saa-c03-guides"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-amber-500"
-                >
-                  RonitSachdev
-                </a>{' '}
-                (CC BY 4.0).
-              </p>
+              <a href="/credits.html" className="underline hover:text-amber-500">
+                {t.sidebar.creditsLink}
+              </a>
               <p className="mt-1.5">{t.sidebar.disclaimer}</p>
             </div>
           </div>
